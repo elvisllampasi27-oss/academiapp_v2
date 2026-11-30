@@ -1,8 +1,6 @@
-import '../../../../core/presentation/puma_tutor.dart';
-
-/// Lo que dice el puma al terminar un quiz: un gesto y una frase según el
-/// resultado. Cercano y con humor ligero, nunca burlón.
-typedef MensajePuma = ({GestoPuma gesto, String texto});
+/// Lo que se le dice al alumno al terminar un quiz: una frase según el
+/// resultado. Cercana y con humor ligero, nunca burlona.
+typedef MensajePuma = ({String texto});
 
 MensajePuma mensajeDelPuma({
   required int correctas,
@@ -11,7 +9,7 @@ MensajePuma mensajeDelPuma({
   int? primeraFallada,
 }) {
   if (total <= 0) {
-    return (gesto: GestoPuma.atento, texto: 'Aquí tienes tu corrección.');
+    return (texto: 'Aquí tienes tu corrección.');
   }
   final falladas = total - correctas;
   final fraccion = correctas / total;
@@ -23,14 +21,10 @@ MensajePuma mensajeDelPuma({
       : 'las $falladas que fallaste';
 
   if (falladas == 0) {
-    return (
-      gesto: GestoPuma.contento,
-      texto: '¡Perfecto! $tema ya es territorio tuyo. Sigue así.',
-    );
+    return (texto: '¡Perfecto! $tema ya es territorio tuyo. Sigue así.');
   }
   if (fraccion >= 0.7) {
     return (
-      gesto: GestoPuma.contento,
       texto:
           '¡Muy bien! Casi lo tienes. Repasa $lasQueFallaste y '
           'quedas listo.$empieza',
@@ -38,14 +32,12 @@ MensajePuma mensajeDelPuma({
   }
   if (fraccion >= 0.4) {
     return (
-      gesto: GestoPuma.atento,
       texto:
           'Vas por buen camino. Mira con calma $lasQueFallaste: ahí '
           'está lo que te falta.$empieza',
     );
   }
   return (
-    gesto: GestoPuma.animo,
     texto:
         'Tranquilo, para eso es la práctica. Revisemos juntos '
         '$lasQueFallaste y vuelve a intentarlo.$empieza',

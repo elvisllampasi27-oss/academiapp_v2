@@ -276,7 +276,8 @@ class FondoAutenticacion extends StatelessWidget {
   }
 }
 
-/// Barra superior: volver (si hay) y la marca al centro.
+/// Barra superior: solo el botón de volver (si hay). Ocupa su alto aunque
+/// no haya botón, para que la tarjeta no salte al deshabilitarlo.
 class BarraAutenticacion extends StatelessWidget {
   final VoidCallback? alVolver;
 
@@ -284,39 +285,25 @@ class BarraAutenticacion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 44,
-          height: 44,
-          child: alVolver == null
-              ? null
-              : Vidrio(
-                  suave: true,
-                  radio: BorderRadius.circular(22),
-                  child: IconButton(
-                    tooltip: 'Volver',
-                    color: Colors.white,
-                    iconSize: 20,
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: alVolver,
-                  ),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: alVolver == null
+            ? null
+            : Vidrio(
+                suave: true,
+                radio: BorderRadius.circular(22),
+                child: IconButton(
+                  tooltip: 'Volver',
+                  color: Colors.white,
+                  iconSize: 20,
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: alVolver,
                 ),
-        ),
-        const Expanded(
-          child: Text(
-            'Sinchi',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-            ),
-          ),
-        ),
-        const SizedBox(width: 44),
-      ],
+              ),
+      ),
     );
   }
 }

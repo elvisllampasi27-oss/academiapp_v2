@@ -5,7 +5,7 @@ import '../../../../core/presentation/texto_con_latex.dart';
 import '../../domain/entities/mensaje_tutor.dart';
 import '../conversacion_tutor.dart';
 import '../../../../core/presentation/animaciones.dart';
-import '../../../../core/presentation/puma_tutor.dart';
+import '../../../../core/presentation/emblema_sinchi.dart';
 import '../../../../core/presentation/voz_puma.dart';
 
 /// Chat de dudas con el tutor, dentro de la pantalla del tema.
@@ -37,16 +37,16 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
         }
       });
     },
-    // Cada palabra dicha: el puma abre y cierra la boca.
+    // Cada palabra dicha: late el emblema.
     alPalabra: () {
-      if (mounted) setState(() => _silabas++);
+      if (mounted) setState(() => _palabras++);
     },
   );
   bool _hayVoz = false;
 
-  /// Respuesta que el puma está leyendo en voz alta (si alguna).
+  /// Respuesta que se está leyendo en voz alta (si alguna).
   MensajeTutor? _leyendo;
-  int _silabas = 0;
+  int _palabras = 0;
 
   @override
   void initState() {
@@ -57,7 +57,7 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
     });
   }
 
-  /// Al pasar la app a segundo plano, el puma se calla.
+  /// Al pasar la app a segundo plano, deja de leer.
   @override
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     if (estado != AppLifecycleState.resumed && _leyendo != null) {
@@ -90,13 +90,6 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  /// La cara del puma según lo que pasa en el chat.
-  GestoPuma _gesto(ConversacionTutor conversacion) {
-    if (conversacion.pensando) return GestoPuma.pensando;
-    if (conversacion.error != null) return GestoPuma.serio;
-    return GestoPuma.atento;
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -113,13 +106,12 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
               padding: const EdgeInsets.fromLTRB(18, 12, 6, 10),
               child: Row(
                 children: [
-                  // El puma es la cara del tutor: piensa mientras espera la
-                  // respuesta y mueve la boca al leerla.
-                  PumaTutor(
-                    gesto: _gesto(conversacion),
-                    tamano: 52,
+                  // La ventana sale de este emblema y vuelve a él; mientras
+                  // lee en voz alta, gira y late con cada palabra.
+                  EmblemaSinchi(
+                    tamano: 44,
                     hablando: _leyendo != null,
-                    silabas: _silabas,
+                    palabras: _palabras,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -256,10 +248,7 @@ class _Bienvenida extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const EntradaDifuminada(child: PumaTutor(tamano: 112)),
-            const SizedBox(height: 12),
             EntradaDifuminada(
-              retraso: const Duration(milliseconds: 150),
               child: Text(
                 'Escribe lo que no entendiste de «$tituloTema»: un paso, '
                 'un concepto o un ejercicio.',

@@ -8,6 +8,7 @@ import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_
 import 'package:academiapp_v2/features/academic/domain/services/obtener_material_tema_service.dart';
 import 'package:academiapp_v2/features/academic/presentation/pages/tema_page.dart';
 import 'package:academiapp_v2/core/presentation/video/reproductor_clase.dart';
+import 'package:academiapp_v2/core/presentation/emblema_sinchi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -236,6 +237,8 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
+    // El botón de dudas lleva el emblema del puma.
+    expect(find.byType(EmblemaSinchi), findsOneWidget);
     await tester.tap(find.text('Resolver dudas'));
     await tester.pumpAndSettle();
 
