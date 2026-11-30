@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -12,19 +11,18 @@ class AccionGota {
 
   /// Dibujo propio en lugar del [icono] (ocupa la gota entera).
   final Widget? figura;
-  final FutureOr<void> Function() alPresionar;
+  final VoidCallback alPresionar;
 
-  /// Si es true, el menú sigue abierto hasta que termina [alPresionar] (por
-  /// ejemplo, una ventana que se abre desde la gota y al cerrarse vuelve a
-  /// ella) y recién entonces se recoge.
-  final bool esperarAlCerrar;
+  /// Si es true, el menú no se recoge al elegirla: sirve para una ventana
+  /// que sale de la gota y al cerrarse vuelve a encogerse en ella.
+  final bool mantenerAbierto;
 
   const AccionGota({
     required this.etiqueta,
     this.icono,
     this.figura,
     required this.alPresionar,
-    this.esperarAlCerrar = false,
+    this.mantenerAbierto = false,
   }) : assert(icono != null || figura != null);
 }
 
@@ -61,14 +59,9 @@ class _MenuGotaState extends State<MenuGota>
 
   void _alternar() => _abierto ? _animacion.reverse() : _animacion.forward();
 
-  Future<void> _elegir(AccionGota accion) async {
-    if (!accion.esperarAlCerrar) {
-      _animacion.reverse();
-      accion.alPresionar();
-      return;
-    }
-    await accion.alPresionar();
-    if (mounted) _animacion.reverse();
+  void _elegir(AccionGota accion) {
+    if (!accion.mantenerAbierto) _animacion.reverse();
+    accion.alPresionar();
   }
 
   /// Avance (con rebote) de la gota [i]: salen escalonadas.
@@ -227,9 +220,11 @@ class _MenuGotaState extends State<MenuGota>
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => _elegir(accion),
-                  child:
-                      accion.figura ??
-                      Icon(accion.icono, color: ColoresApp.fondo, size: 22),
+                  // La figura (puede moverse) solo existe mientras la gota
+                  // se ve.
+                  child: accion.figura == null
+                      ? Icon(accion.icono, color: ColoresApp.fondo, size: 22)
+                      : (visible > 0 ? accion.figura : null),
                 ),
               ),
             ),

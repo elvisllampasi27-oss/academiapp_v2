@@ -8,7 +8,7 @@ import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_
 import 'package:academiapp_v2/features/academic/domain/services/obtener_material_tema_service.dart';
 import 'package:academiapp_v2/features/academic/presentation/pages/tema_page.dart';
 import 'package:academiapp_v2/core/presentation/video/reproductor_clase.dart';
-import 'package:academiapp_v2/core/presentation/emblema_sinchi.dart';
+import 'package:academiapp_v2/core/presentation/esfera_de_puntos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -228,27 +228,36 @@ void main() {
     // La separata va en el menú, no en la lista.
     expect(find.text('Más material'), findsNothing);
 
+    // La esfera del botón de dudas gira siempre (como un GIF): con el menú
+    // abierto se avanza con pump, no con pumpAndSettle.
+    const unRato = Duration(seconds: 1);
+
     await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
+    await tester.pump(unRato);
     await tester.tap(find.text('Separata'));
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(); // el menú se recoge y la esfera se va
 
     expect(abiertos.single.path, '/separata.pdf');
+    expect(find.byType(EsferaDePuntos), findsNothing);
 
     await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-    // El botón de dudas lleva el emblema del puma.
-    expect(find.byType(EmblemaSinchi), findsOneWidget);
+    await tester.pump(unRato);
+    // El botón de dudas lleva la esfera de puntos.
+    expect(find.byType(EsferaDePuntos), findsOneWidget);
     await tester.tap(find.text('Resolver dudas'));
+    // Con el chat abierto, la esfera del botón queda quieta.
     await tester.pumpAndSettle();
 
     expect(find.text('panel de dudas'), findsOneWidget);
     expect(reproductor.pausas, 1);
 
     await tester.tap(find.text('panel de dudas'));
-    await tester.pumpAndSettle();
+    await tester.pump(unRato);
 
+    // La ventana se encoge en la esfera y el menú sigue abierto (la esfera
+    // solo existe mientras se ve su gota).
     expect(find.text('panel de dudas'), findsNothing);
+    expect(find.byType(EsferaDePuntos), findsOneWidget);
   });
 
   testWidgets('tema sin material avisa que se esta preparando', (tester) async {

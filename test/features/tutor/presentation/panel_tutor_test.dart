@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:academiapp_v2/core/presentation/emblema_sinchi.dart';
+import 'package:academiapp_v2/core/presentation/esfera_de_puntos.dart';
 import 'package:academiapp_v2/core/presentation/voz_puma.dart';
 import 'package:academiapp_v2/features/tutor/domain/entities/mensaje_tutor.dart';
 import 'package:academiapp_v2/features/tutor/domain/entities/respuesta_tutor.dart';
@@ -58,8 +58,8 @@ void main() {
   });
   tearDown(() => VozPuma.crear = crearOriginal);
 
-  EmblemaSinchi emblema(WidgetTester tester) =>
-      tester.widget<EmblemaSinchi>(find.byType(EmblemaSinchi));
+  EsferaDePuntos esfera(WidgetTester tester) =>
+      tester.widget<EsferaDePuntos>(find.byType(EsferaDePuntos));
 
   testWidgets('busca mientras espera y luego lee la respuesta', (tester) async {
     final tutor = TutorEnEspera();
@@ -82,9 +82,9 @@ void main() {
       ),
     );
     await tester.pump();
-    // Un solo emblema (en el encabezado), quieto mientras no habla.
-    expect(find.byType(EmblemaSinchi), findsOneWidget);
-    expect(emblema(tester).hablando, isFalse);
+    // Una sola esfera (en el encabezado), sin hablar.
+    expect(find.byType(EsferaDePuntos), findsOneWidget);
+    expect(esfera(tester).hablando, isFalse);
 
     await tester.enterText(find.byType(TextField), '¿Qué es P(1)?');
     await tester.tap(find.byTooltip('Enviar'));
@@ -106,18 +106,18 @@ void main() {
     await tester.pump();
     expect(voz.leidos, [r'Es $\frac{12}{4}$']);
     expect(find.text('Callar'), findsOneWidget);
-    expect(emblema(tester).hablando, isTrue);
+    expect(esfera(tester).hablando, isTrue);
 
-    // Cada palabra dicha hace latir el emblema.
-    final antes = emblema(tester).palabras;
+    // Cada palabra dicha hace latir la esfera.
+    final antes = esfera(tester).palabras;
     voz.alPalabra();
     await tester.pump();
-    expect(emblema(tester).palabras, antes + 1);
+    expect(esfera(tester).palabras, antes + 1);
 
     await tester.tap(find.text('Callar'));
     await tester.pump();
     expect(find.text('Escuchar'), findsOneWidget);
-    expect(emblema(tester).hablando, isFalse);
+    expect(esfera(tester).hablando, isFalse);
 
     await tester.pumpWidget(const SizedBox());
     expect(voz.cerrada, isTrue); // al cerrar el chat deja de hablar
