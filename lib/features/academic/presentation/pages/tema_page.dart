@@ -296,9 +296,7 @@ class _TemaPageState extends State<TemaPage> {
       if (organizado != null && widget.dudas != null)
         AccionGota(
           etiqueta: 'Resolver dudas',
-          figura: Center(
-            child: EmblemaSinchi(key: _llaveEmblema, tamano: 42),
-          ),
+          figura: Center(child: EmblemaSinchi(key: _llaveEmblema, tamano: 42)),
           alPresionar: _abrirDudas,
           esperarAlCerrar: true,
         ),

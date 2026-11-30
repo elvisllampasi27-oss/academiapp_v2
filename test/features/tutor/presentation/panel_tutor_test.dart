@@ -61,9 +61,7 @@ void main() {
   EmblemaSinchi emblema(WidgetTester tester) =>
       tester.widget<EmblemaSinchi>(find.byType(EmblemaSinchi));
 
-  testWidgets('busca mientras espera y luego lee la respuesta', (
-    tester,
-  ) async {
+  testWidgets('busca mientras espera y luego lee la respuesta', (tester) async {
     final tutor = TutorEnEspera();
     final conversacion = ConversacionTutor(
       servicio: tutor,

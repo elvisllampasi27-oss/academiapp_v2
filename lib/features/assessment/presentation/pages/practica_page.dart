@@ -543,53 +543,50 @@ class _MensajeDelResultadoState extends State<_MensajeDelResultado>
     final colores = Theme.of(context).colorScheme;
     return EntradaDifuminada(
       child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-              decoration: BoxDecoration(
-                color: colores.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: colores.outlineVariant),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: AnimatedSize(
-                      duration: sinAnimaciones(context)
-                          ? Duration.zero
-                          : const Duration(milliseconds: 250),
-                      alignment: Alignment.topLeft,
-                      child: _listo
-                          ? EntradaDifuminada(
-                              key: const ValueKey('frase'),
-                              child: Text(
-                                widget.mensaje.texto,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  height: 1.4,
-                                ),
-                              ),
-                            )
-                          : Text(
-                              'Revisando tus respuestas…',
-                              style: TextStyle(color: colores.onSurfaceVariant),
-                            ),
-                    ),
-                  ),
-                  // Voz opcional: apagada hasta que el alumno la pide.
-                  if (_listo && _hayVoz)
-                    IconButton(
-                      tooltip: _hablando ? 'Callar' : 'Escuchar',
-                      visualDensity: VisualDensity.compact,
-                      icon: Icon(
-                        _hablando
-                            ? Icons.stop_circle_outlined
-                            : Icons.volume_up_outlined,
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        decoration: BoxDecoration(
+          color: colores.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: colores.outlineVariant),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AnimatedSize(
+                duration: sinAnimaciones(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 250),
+                alignment: Alignment.topLeft,
+                child: _listo
+                    ? EntradaDifuminada(
+                        key: const ValueKey('frase'),
+                        child: Text(
+                          widget.mensaje.texto,
+                          style: const TextStyle(fontSize: 15, height: 1.4),
+                        ),
+                      )
+                    : Text(
+                        'Revisando tus respuestas…',
+                        style: TextStyle(color: colores.onSurfaceVariant),
                       ),
-                      onPressed: _alternarVoz,
-                    ),
-                ],
               ),
             ),
+            // Voz opcional: apagada hasta que el alumno la pide.
+            if (_listo && _hayVoz)
+              IconButton(
+                tooltip: _hablando ? 'Callar' : 'Escuchar',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  _hablando
+                      ? Icons.stop_circle_outlined
+                      : Icons.volume_up_outlined,
+                ),
+                onPressed: _alternarVoz,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

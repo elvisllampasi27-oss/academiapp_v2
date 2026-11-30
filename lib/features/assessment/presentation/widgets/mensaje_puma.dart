@@ -21,9 +21,7 @@ MensajePuma mensajeDelPuma({
       : 'las $falladas que fallaste';
 
   if (falladas == 0) {
-    return (
-      texto: '¡Perfecto! $tema ya es territorio tuyo. Sigue así.',
-    );
+    return (texto: '¡Perfecto! $tema ya es territorio tuyo. Sigue así.');
   }
   if (fraccion >= 0.7) {
     return (

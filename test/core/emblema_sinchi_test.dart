@@ -44,9 +44,7 @@ void main() {
         const MaterialApp(
           home: MediaQuery(
             data: MediaQueryData(disableAnimations: true),
-            child: Scaffold(
-              body: EmblemaSinchi(hablando: true, palabras: 3),
-            ),
+            child: Scaffold(body: EmblemaSinchi(hablando: true, palabras: 3)),
           ),
         ),
       );
