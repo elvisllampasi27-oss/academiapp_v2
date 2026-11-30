@@ -22,6 +22,8 @@ import '../../../../core/presentation/video/reproductor_clase.dart';
 import '../../../../core/presentation/video/reproductor_youtube.dart';
 import '../../../../core/presentation/animaciones.dart';
 import '../../../../core/presentation/carga_puma.dart';
+import '../../../../core/presentation/emblema_sinchi.dart';
+import '../../../../core/presentation/zoom_desde.dart';
 
 typedef AbrirEnlace = Future<bool> Function(Uri enlace);
 
@@ -256,28 +258,25 @@ class _TemaPageState extends State<TemaPage> {
     }
   }
 
+  /// Emblema del botón "Resolver dudas": de ahí sale la ventana (zoom) y
+  /// ahí vuelve a encogerse al cerrarla.
+  final _llaveEmblema = GlobalKey();
+
   Future<void> _abrirDudas() {
     _control.pausar();
+    final origen = centroEnPantalla(_llaveEmblema);
 
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Cerrar dudas',
       barrierColor: Colors.black.withValues(alpha: 0.6),
-      transitionDuration: const Duration(milliseconds: 220),
+      transitionDuration: const Duration(milliseconds: 340),
       pageBuilder: (contexto, _, _) => _VentanaDudas(
         child: widget.dudas!(() => Navigator.of(contexto).pop()),
       ),
-      transitionBuilder: (_, animacion, _, hijo) => FadeTransition(
-        opacity: animacion,
-        child: SlideTransition(
-          position: Tween(
-            begin: const Offset(0, 0.03),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: animacion, curve: Curves.easeOut)),
-          child: hijo,
-        ),
-      ),
+      transitionBuilder: (_, animacion, _, hijo) =>
+          TransicionZoom(animacion: animacion, origen: origen, child: hijo),
     );
   }
 
@@ -297,8 +296,11 @@ class _TemaPageState extends State<TemaPage> {
       if (organizado != null && widget.dudas != null)
         AccionGota(
           etiqueta: 'Resolver dudas',
-          icono: Icons.chat_bubble_outline,
+          figura: Center(
+            child: EmblemaSinchi(key: _llaveEmblema, tamano: 42),
+          ),
           alPresionar: _abrirDudas,
+          esperarAlCerrar: true,
         ),
       if (organizado?.separata case final separata?)
         AccionGota(

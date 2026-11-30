@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,14 +8,24 @@ import 'colores_app.dart';
 
 class AccionGota {
   final String etiqueta;
-  final IconData icono;
-  final VoidCallback alPresionar;
+  final IconData? icono;
+
+  /// Dibujo propio en lugar del [icono] (ocupa la gota entera).
+  final Widget? figura;
+  final FutureOr<void> Function() alPresionar;
+
+  /// Si es true, el menú sigue abierto hasta que termina [alPresionar] (por
+  /// ejemplo, una ventana que se abre desde la gota y al cerrarse vuelve a
+  /// ella) y recién entonces se recoge.
+  final bool esperarAlCerrar;
 
   const AccionGota({
     required this.etiqueta,
-    required this.icono,
+    this.icono,
+    this.figura,
     required this.alPresionar,
-  });
+    this.esperarAlCerrar = false,
+  }) : assert(icono != null || figura != null);
 }
 
 /// Botón "+" flotante cuyas opciones salen como gotas (efecto gooey).
@@ -50,9 +61,14 @@ class _MenuGotaState extends State<MenuGota>
 
   void _alternar() => _abierto ? _animacion.reverse() : _animacion.forward();
 
-  void _elegir(AccionGota accion) {
-    _animacion.reverse();
-    accion.alPresionar();
+  Future<void> _elegir(AccionGota accion) async {
+    if (!accion.esperarAlCerrar) {
+      _animacion.reverse();
+      accion.alPresionar();
+      return;
+    }
+    await accion.alPresionar();
+    if (mounted) _animacion.reverse();
   }
 
   /// Avance (con rebote) de la gota [i]: salen escalonadas.
@@ -211,7 +227,9 @@ class _MenuGotaState extends State<MenuGota>
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => _elegir(accion),
-                  child: Icon(accion.icono, color: ColoresApp.fondo, size: 22),
+                  child:
+                      accion.figura ??
+                      Icon(accion.icono, color: ColoresApp.fondo, size: 22),
                 ),
               ),
             ),

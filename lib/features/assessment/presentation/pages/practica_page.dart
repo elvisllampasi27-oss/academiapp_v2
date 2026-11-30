@@ -11,7 +11,6 @@ import '../../../../core/presentation/texto_con_latex.dart';
 import '../../../../core/presentation/imagen_figura.dart';
 import '../../../../core/presentation/animaciones.dart';
 import '../../../../core/presentation/carga_puma.dart';
-import '../../../../core/presentation/puma_tutor.dart';
 import '../../../../core/presentation/voz_puma.dart';
 import '../widgets/mensaje_puma.dart';
 
@@ -414,7 +413,7 @@ class _VistaResultado extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        _PumaDelResultado(
+        _MensajeDelResultado(
           mensaje: mensajeDelPuma(
             correctas: resultado.respuestasCorrectas,
             total: resultado.totalPreguntas,
@@ -464,18 +463,18 @@ class _VistaResultado extends StatelessWidget {
   }
 }
 
-/// El puma comenta el resultado: primero "revisa" (mira hacia arriba) y
-/// enseguida pone su gesto y dice su frase en un globo.
-class _PumaDelResultado extends StatefulWidget {
+/// Comentario del resultado: primero "Revisando…" y enseguida la frase,
+/// que se puede escuchar.
+class _MensajeDelResultado extends StatefulWidget {
   final MensajePuma mensaje;
 
-  const _PumaDelResultado({required this.mensaje});
+  const _MensajeDelResultado({required this.mensaje});
 
   @override
-  State<_PumaDelResultado> createState() => _PumaDelResultadoState();
+  State<_MensajeDelResultado> createState() => _MensajeDelResultadoState();
 }
 
-class _PumaDelResultadoState extends State<_PumaDelResultado>
+class _MensajeDelResultadoState extends State<_MensajeDelResultado>
     with WidgetsBindingObserver {
   static const _revisando = Duration(milliseconds: 700);
 
@@ -489,14 +488,10 @@ class _PumaDelResultadoState extends State<_PumaDelResultado>
         _hablando = hablando;
       });
     },
-    // Cada palabra dicha: el puma abre y cierra la boca.
-    alPalabra: () {
-      if (mounted) setState(() => _silabas++);
-    },
+    alPalabra: () {},
   );
   bool _hayVoz = false;
   bool _hablando = false;
-  int _silabas = 0;
 
   @override
   void initState() {
@@ -547,28 +542,11 @@ class _PumaDelResultadoState extends State<_PumaDelResultado>
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
     return EntradaDifuminada(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          PumaTutor(
-            gesto: _listo ? widget.mensaje.gesto : GestoPuma.pensando,
-            tamano: 104,
-            hablando: _hablando,
-            silabas: _silabas,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 18),
+      child: Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
               decoration: BoxDecoration(
                 color: colores.surfaceContainerHigh,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(18),
-                  topRight: Radius.circular(18),
-                  bottomRight: Radius.circular(18),
-                  bottomLeft: Radius.circular(4),
-                ),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: colores.outlineVariant),
               ),
               child: Row(
@@ -612,9 +590,6 @@ class _PumaDelResultadoState extends State<_PumaDelResultado>
                 ],
               ),
             ),
-          ),
-        ],
-      ),
     );
   }
 }

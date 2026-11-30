@@ -5,6 +5,7 @@ import '../../../../core/presentation/texto_con_latex.dart';
 import '../../domain/entities/mensaje_tutor.dart';
 import '../conversacion_tutor.dart';
 import '../../../../core/presentation/animaciones.dart';
+import '../../../../core/presentation/emblema_sinchi.dart';
 import '../../../../core/presentation/voz_puma.dart';
 
 /// Chat de dudas con el tutor, dentro de la pantalla del tema.
@@ -36,12 +37,16 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
         }
       });
     },
-    alPalabra: () {},
+    // Cada palabra dicha: late el emblema.
+    alPalabra: () {
+      if (mounted) setState(() => _palabras++);
+    },
   );
   bool _hayVoz = false;
 
   /// Respuesta que se está leyendo en voz alta (si alguna).
   MensajeTutor? _leyendo;
+  int _palabras = 0;
 
   @override
   void initState() {
@@ -101,6 +106,14 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
               padding: const EdgeInsets.fromLTRB(18, 12, 6, 10),
               child: Row(
                 children: [
+                  // La ventana sale de este emblema y vuelve a él; mientras
+                  // lee en voz alta, gira y late con cada palabra.
+                  EmblemaSinchi(
+                    tamano: 44,
+                    hablando: _leyendo != null,
+                    palabras: _palabras,
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
