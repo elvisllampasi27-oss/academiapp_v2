@@ -1,3 +1,5 @@
+import '../../../core/enlaces.dart';
+
 enum EstadoSolicitudDocente {
   pendiente('En revisión'),
   aprobada('Aprobada'),
@@ -92,10 +94,12 @@ const maxEnlacesDocente = 3;
 String celularLimpio(String escrito) =>
     escrito.replaceAll(RegExp(r'[\s-]'), '').replaceFirst(RegExp(r'^\+51'), '');
 
-/// Los enlaces escritos, sin vacíos ni repetidos.
+/// Los enlaces escritos, sin vacíos ni repetidos. Cada uno se saca del
+/// texto que se pegó (lo que copia TikTok al compartir) y queda con https;
+/// lo que no tiene un enlace queda tal cual, para avisar cuál falla.
 List<String> enlacesLimpios(Iterable<String> escritos) => {
   for (final e in escritos)
-    if (e.trim().isNotEmpty) e.trim(),
+    if (e.trim().isNotEmpty) enlaceHttps(e) ?? e.trim(),
 }.toList();
 
 /// Qué falta para enviar la solicitud (null si está completa).

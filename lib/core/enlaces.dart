@@ -8,6 +8,35 @@ bool esEnlaceImagen(String url) {
       (uri.host == 'localhost' || uri.host == '127.0.0.1');
 }
 
+/// Saca el enlace de lo que pegó la persona y lo deja con https.
+///
+/// Al compartir desde TikTok (y otras apps) se copia un texto con el enlace
+/// en medio ("Mira este video de @ana en TikTok https://vm.tiktok.com/…"),
+/// y a veces se escribe sin https ("tiktok.com/@ana") o con http. Devuelve
+/// el primer enlace, empezando con https://, o null si no hay ninguno.
+String? enlaceHttps(String escrito) {
+  final texto = escrito.trim();
+  final encontrado = _conEsquema.firstMatch(texto)?.group(0);
+  String? resto;
+  if (encontrado != null) {
+    resto = encontrado.replaceFirst(_esquema, '');
+  } else if (_dominio.hasMatch(texto)) {
+    // Una sola palabra que parece un dominio ("tiktok.com/@ana").
+    resto = texto;
+  }
+  if (resto == null) return null;
+  // Quita los signos que quedan pegados si el enlace estaba en una frase.
+  final enlace = 'https://${resto.replaceFirst(_signosAlFinal, '')}';
+  final uri = Uri.tryParse(enlace);
+  if (uri == null || !uri.host.contains('.')) return null;
+  return enlace;
+}
+
+final _conEsquema = RegExp(r'https?://\S+', caseSensitive: false);
+final _esquema = RegExp('^https?://', caseSensitive: false);
+final _dominio = RegExp(r'^[\w-]+(\.[\w-]+)*\.[a-zA-Z]{2,}([/?#]\S*)?$');
+final _signosAlFinal = RegExp(r'''[)\].,;:!?'"»”’]+$''');
+
 /// Política de privacidad publicada en Firebase Hosting
 /// (hosting/privacidad/index.html). Play Store pide este enlace.
 const enlacePoliticaPrivacidad =

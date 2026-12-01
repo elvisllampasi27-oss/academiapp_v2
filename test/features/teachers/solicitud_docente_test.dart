@@ -79,6 +79,27 @@ void main() {
       );
     });
 
+    test('saca los enlaces de lo que se pega', () {
+      // Así llega lo que copia TikTok al compartir, o un enlace sin https.
+      const pegados = [
+        'Mira el perfil de @ana en TikTok https://www.tiktok.com/@ana',
+        'youtube.com/@ana',
+      ];
+      const limpios = [
+        'https://www.tiktok.com/@ana',
+        'https://youtube.com/@ana',
+      ];
+      expect(enlacesLimpios(pegados), limpios);
+
+      final error = errorSolicitudDocente(
+        celular: '987654321',
+        cursos: 'Historia',
+        enlaces: enlacesLimpios(pegados),
+        mensaje: _mensaje,
+      );
+      expect(error, isNull);
+    });
+
     test('se lee de Firestore; un estado desconocido no sirve', () {
       final s = solicitudDesdeMapa('u1', {
         'nombre': 'Ana',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/enlaces.dart';
 import '../../../core/presentation/colores_app.dart';
 import '../../../core/presentation/formato_fecha.dart';
 import '../domain/en_vivo.dart';
@@ -80,10 +81,12 @@ class _ProgramarEnVivoPageState extends State<ProgramarEnVivoPage> {
   }
 
   Future<void> _enviar() async {
+    // Lo que copia TikTok al compartir trae texto antes del enlace.
+    final enlace = enlaceHttps(_enlace.text) ?? _enlace.text.trim();
     final error = errorEnVivo(
       titulo: _titulo.text,
       plataforma: _plataforma,
-      enlace: _enlace.text,
+      enlace: enlace,
       inicio: _inicio,
       ahora: widget.ahora(),
     );
@@ -99,7 +102,7 @@ class _ProgramarEnVivoPageState extends State<ProgramarEnVivoPage> {
         docenteNombre: widget.nombre,
         titulo: _titulo.text,
         plataforma: _plataforma,
-        enlace: _enlace.text,
+        enlace: enlace,
         inicio: _inicio,
         duracionMinutos: _duracion,
         cursoNombre: _curso.text,
