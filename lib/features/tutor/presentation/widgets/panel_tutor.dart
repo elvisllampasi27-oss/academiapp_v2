@@ -106,7 +106,7 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
               padding: const EdgeInsets.fromLTRB(18, 12, 6, 10),
               child: Row(
                 children: [
-                  // Mientras lee en voz alta, gira más rápido y late con
+                  // Mientras lee en voz alta se queda quieta y late con
                   // cada palabra.
                   EsferaDePuntos(
                     tamano: 40,

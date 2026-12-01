@@ -36,22 +36,29 @@ void main() {
 
     await tester.pump(const Duration(seconds: 1));
     expect(tester.hasRunningAnimations, isTrue);
-    expect(
-      _giro(antes, _pintor(tester).angulo()),
-      closeTo(2 * math.pi / 9, 0.01),
-    );
+    final giro = _giro(antes, _pintor(tester).angulo());
+    expect(giro, closeTo(2 * math.pi / 9, 0.01));
   });
 
-  testWidgets('hablando gira 3 veces más rápido', (tester) async {
+  testWidgets('hablando se queda quieta', (tester) async {
     await tester.pumpWidget(_esfera(hablando: true));
     await tester.pump();
     final antes = _pintor(tester).angulo();
 
     await tester.pump(const Duration(seconds: 1));
-    expect(
-      _giro(antes, _pintor(tester).angulo()),
-      closeTo(3 * 2 * math.pi / 9, 0.01),
-    );
+    expect(_pintor(tester).angulo(), antes);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('al callar vuelve a girar', (tester) async {
+    await tester.pumpWidget(_esfera(hablando: true));
+    await tester.pumpWidget(_esfera());
+    await tester.pump();
+    final antes = _pintor(tester).angulo();
+
+    await tester.pump(const Duration(seconds: 1));
+    final giro = _giro(antes, _pintor(tester).angulo());
+    expect(giro, closeTo(2 * math.pi / 9, 0.01));
   });
 
   testWidgets('cada palabra la hace latir un instante', (tester) async {

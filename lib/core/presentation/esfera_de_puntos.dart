@@ -8,9 +8,9 @@ import 'animaciones.dart' show sinAnimaciones;
 /// con la espiral de Fibonacci y los de adelante se ven más grandes y
 /// fuertes. Es el logo del panel y el ícono del tutor ("Resolver dudas").
 ///
-/// Para el tutor es la cara de la voz: mientras [hablando], gira más
-/// rápido, y cada vez que cambia [palabras] (una palabra dicha) los puntos
-/// laten.
+/// Para el tutor es la cara de la voz: mientras [hablando] se queda quieta
+/// y cada vez que cambia [palabras] (una palabra dicha) los puntos laten.
+/// Al callar vuelve a girar desde donde quedó.
 ///
 /// Si el sistema pide reducir animaciones, queda quieta.
 class EsferaDePuntos extends StatefulWidget {
@@ -43,9 +43,8 @@ class EsferaDePuntos extends StatefulWidget {
   static const oroAtrasEnClaro = Color(0xFFE0A450);
   static const oroAdelanteEnClaro = Color(0xFFB86E1E);
 
-  /// Una vuelta completa en reposo; hablando va 3 veces más rápido.
+  /// Lo que tarda una vuelta completa.
   static const vuelta = Duration(seconds: 9);
-  static const rapidezHablando = 3.0;
 
   @override
   State<EsferaDePuntos> createState() => _EsferaDePuntosState();
@@ -62,7 +61,7 @@ class _EsferaDePuntosState extends State<EsferaDePuntos>
     duration: const Duration(milliseconds: 280),
   );
 
-  /// Ángulo acumulado: al cambiar de rapidez no da saltos.
+  /// Ángulo acumulado: al volver a girar sigue desde donde quedó.
   double _angulo = 0;
   Duration? _anterior;
   bool _quieto = false;
@@ -80,22 +79,14 @@ class _EsferaDePuntosState extends State<EsferaDePuntos>
         ? Duration.zero
         : ahora - _anterior!;
     _anterior = ahora;
-    final rapidez = widget.hablando ? EsferaDePuntos.rapidezHablando : 1.0;
-    _angulo =
-        (_angulo +
-            2 *
-                math.pi *
-                rapidez *
-                paso.inMicroseconds /
-                EsferaDePuntos.vuelta.inMicroseconds) %
-        (2 * math.pi);
+    final vuelta = EsferaDePuntos.vuelta.inMicroseconds;
+    final giro = 2 * math.pi * paso.inMicroseconds / vuelta;
+    _angulo = (_angulo + giro) % (2 * math.pi);
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _quieto = sinAnimaciones(context);
-    if (_quieto) {
+  /// Gira en reposo; mientras habla se queda quieta (solo late).
+  void _ajustarGiro() {
+    if (_quieto || widget.hablando) {
       _giro.stop();
     } else if (!_giro.isAnimating) {
       _anterior = null;
@@ -104,8 +95,16 @@ class _EsferaDePuntosState extends State<EsferaDePuntos>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _quieto = sinAnimaciones(context);
+    _ajustarGiro();
+  }
+
+  @override
   void didUpdateWidget(EsferaDePuntos viejo) {
     super.didUpdateWidget(viejo);
+    _ajustarGiro();
     if (widget.palabras != viejo.palabras && !_quieto) {
       _latido.forward(from: 0);
     }
