@@ -229,11 +229,17 @@ void main() {
     expect(find.text('Más material'), findsNothing);
 
     // La esfera del botón de dudas gira siempre (como un GIF): con el menú
-    // abierto se avanza con pump, no con pumpAndSettle.
-    const unRato = Duration(seconds: 1);
+    // abierto nunca queda todo quieto, así que no sirve pumpAndSettle. Se
+    // avanza un segundo cuadro a cuadro (una animación recién pedida arranca
+    // en el cuadro siguiente; con un solo salto de 1 s ni empezaba).
+    Future<void> unRato() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
 
     await tester.tap(find.byIcon(Icons.add));
-    await tester.pump(unRato);
+    await unRato();
     await tester.tap(find.text('Separata'));
     await tester.pumpAndSettle(); // el menú se recoge y la esfera se va
 
@@ -241,7 +247,7 @@ void main() {
     expect(find.byType(EsferaDePuntos), findsNothing);
 
     await tester.tap(find.byIcon(Icons.add));
-    await tester.pump(unRato);
+    await unRato();
     // El botón de dudas lleva la esfera de puntos.
     expect(find.byType(EsferaDePuntos), findsOneWidget);
     await tester.tap(find.text('Resolver dudas'));
@@ -252,7 +258,7 @@ void main() {
     expect(reproductor.pausas, 1);
 
     await tester.tap(find.text('panel de dudas'));
-    await tester.pump(unRato);
+    await unRato();
 
     // La ventana se encoge en la esfera y el menú sigue abierto (la esfera
     // solo existe mientras se ve su gota).
