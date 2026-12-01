@@ -286,6 +286,42 @@ void main() {
     });
   });
 
+  testWidgets('acepta lo que copia TikTok al compartir', (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final repositorio = _Repositorio([]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProgramarEnVivoPage(
+          uid: 'profe',
+          nombre: 'Ana',
+          repositorio: repositorio,
+          ahora: () => DateTime(2026, 11, 8, 10),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Título'),
+      'Repaso de los incas',
+    );
+    // TikTok viene elegido. Esto es lo que copia la app al compartir.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Enlace del en vivo'),
+      'Mira el LIVE de @ana en TikTok https://vm.tiktok.com/ZMab/',
+    );
+    await tester.tap(find.text('Enviar para revisión'));
+    await tester.pumpAndSettle();
+
+    expect(
+      repositorio.programados.single['enlace'],
+      'https://vm.tiktok.com/ZMab/',
+    );
+  });
+
   testWidgets('la página del docente: redes, en vivos y clases', (
     tester,
   ) async {
