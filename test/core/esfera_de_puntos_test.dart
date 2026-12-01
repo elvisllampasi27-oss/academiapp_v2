@@ -17,20 +17,16 @@ Widget _esfera({bool hablando = false, int palabras = 0}) => MaterialApp(
   ),
 );
 
-PintorEsferaDePuntos _pintor(WidgetTester tester) =>
-    tester
-            .widget<CustomPaint>(
-              find.descendant(
-                of: find.byType(EsferaDePuntos),
-                matching: find.byType(CustomPaint),
-              ),
-            )
-            .painter!
-        as PintorEsferaDePuntos;
+PintorEsferaDePuntos _pintor(WidgetTester tester) {
+  final lienzo = find.descendant(
+    of: find.byType(EsferaDePuntos),
+    matching: find.byType(CustomPaint),
+  );
+  return tester.widget<CustomPaint>(lienzo).painter! as PintorEsferaDePuntos;
+}
 
-/// Cuánto giró entre dos ángulos (en radianes), aunque haya dado la vuelta.
-double _giro(double antes, double despues) =>
-    (despues - antes) % (2 * math.pi);
+/// Cuánto giró de [a] a [b] (en radianes), aunque haya dado la vuelta.
+double _giro(double a, double b) => (b - a) % (2 * math.pi);
 
 void main() {
   testWidgets('gira sola, como un GIF: una vuelta cada 9 s', (tester) async {
@@ -72,19 +68,21 @@ void main() {
   });
 
   testWidgets('con animaciones reducidas queda quieta', (tester) async {
-    Widget esfera(int palabras) => MaterialApp(
-      home: MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: Scaffold(
-          body: EsferaDePuntos(
-            atras: EsferaDePuntos.oroAtras,
-            adelante: EsferaDePuntos.oroAdelante,
-            hablando: true,
-            palabras: palabras,
+    Widget esfera(int palabras) {
+      return MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: EsferaDePuntos(
+              atras: EsferaDePuntos.oroAtras,
+              adelante: EsferaDePuntos.oroAdelante,
+              hablando: true,
+              palabras: palabras,
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
     await tester.pumpWidget(esfera(0));
     await tester.pumpWidget(esfera(1));
     await tester.pump(const Duration(milliseconds: 100));
