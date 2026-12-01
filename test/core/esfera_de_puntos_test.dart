@@ -90,6 +90,7 @@ void main() {
         ),
       );
     }
+
     await tester.pumpWidget(esfera(0));
     await tester.pumpWidget(esfera(1));
     await tester.pump(const Duration(milliseconds: 100));
