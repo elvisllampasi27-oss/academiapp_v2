@@ -5,7 +5,7 @@ import '../../../../core/presentation/texto_con_latex.dart';
 import '../../domain/entities/mensaje_tutor.dart';
 import '../conversacion_tutor.dart';
 import '../../../../core/presentation/animaciones.dart';
-import '../../../../core/presentation/emblema_sinchi.dart';
+import '../../../../core/presentation/esfera_de_puntos.dart';
 import '../../../../core/presentation/voz_puma.dart';
 
 /// Chat de dudas con el tutor, dentro de la pantalla del tema.
@@ -37,7 +37,7 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
         }
       });
     },
-    // Cada palabra dicha: late el emblema.
+    // Cada palabra dicha: late la esfera.
     alPalabra: () {
       if (mounted) setState(() => _palabras++);
     },
@@ -106,10 +106,12 @@ class _PanelTutorState extends State<PanelTutor> with WidgetsBindingObserver {
               padding: const EdgeInsets.fromLTRB(18, 12, 6, 10),
               child: Row(
                 children: [
-                  // La ventana sale de este emblema y vuelve a él; mientras
-                  // lee en voz alta, gira y late con cada palabra.
-                  EmblemaSinchi(
-                    tamano: 44,
+                  // Mientras lee en voz alta se queda quieta y late con
+                  // cada palabra.
+                  EsferaDePuntos(
+                    tamano: 40,
+                    atras: EsferaDePuntos.oroAtras,
+                    adelante: EsferaDePuntos.oroAdelante,
                     hablando: _leyendo != null,
                     palabras: _palabras,
                   ),

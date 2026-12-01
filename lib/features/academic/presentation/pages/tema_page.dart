@@ -22,7 +22,7 @@ import '../../../../core/presentation/video/reproductor_clase.dart';
 import '../../../../core/presentation/video/reproductor_youtube.dart';
 import '../../../../core/presentation/animaciones.dart';
 import '../../../../core/presentation/carga_puma.dart';
-import '../../../../core/presentation/emblema_sinchi.dart';
+import '../../../../core/presentation/esfera_de_puntos.dart';
 import '../../../../core/presentation/zoom_desde.dart';
 
 typedef AbrirEnlace = Future<bool> Function(Uri enlace);
@@ -258,15 +258,20 @@ class _TemaPageState extends State<TemaPage> {
     }
   }
 
-  /// Emblema del botón "Resolver dudas": de ahí sale la ventana (zoom) y
-  /// ahí vuelve a encogerse al cerrarla.
-  final _llaveEmblema = GlobalKey();
+  /// Esfera del botón "Resolver dudas": de ahí sale la ventana (zoom) y ahí
+  /// vuelve a encogerse al cerrarla.
+  final _llaveEsfera = GlobalKey();
 
-  Future<void> _abrirDudas() {
+  /// Con el chat abierto, la esfera del botón (tapada por la ventana) se
+  /// queda quieta: solo se mueve la del encabezado del chat.
+  bool _dudasAbiertas = false;
+
+  Future<void> _abrirDudas() async {
     _control.pausar();
-    final origen = centroEnPantalla(_llaveEmblema);
+    final origen = centroEnPantalla(_llaveEsfera);
+    setState(() => _dudasAbiertas = true);
 
-    return showGeneralDialog<void>(
+    await showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Cerrar dudas',
@@ -278,6 +283,7 @@ class _TemaPageState extends State<TemaPage> {
       transitionBuilder: (_, animacion, _, hijo) =>
           TransicionZoom(animacion: animacion, origen: origen, child: hijo),
     );
+    if (mounted) setState(() => _dudasAbiertas = false);
   }
 
   @override
@@ -296,9 +302,20 @@ class _TemaPageState extends State<TemaPage> {
       if (organizado != null && widget.dudas != null)
         AccionGota(
           etiqueta: 'Resolver dudas',
-          figura: Center(child: EmblemaSinchi(key: _llaveEmblema, tamano: 42)),
+          figura: TickerMode(
+            enabled: !_dudasAbiertas,
+            child: Center(
+              child: EsferaDePuntos(
+                key: _llaveEsfera,
+                atras: EsferaDePuntos.oroAtrasEnClaro,
+                adelante: EsferaDePuntos.oroAdelanteEnClaro,
+              ),
+            ),
+          ),
           alPresionar: _abrirDudas,
-          esperarAlCerrar: true,
+          // Al cerrar el chat, la ventana vuelve a encogerse en la esfera y
+          // el menú sigue abierto como estaba.
+          mantenerAbierto: true,
         ),
       if (organizado?.separata case final separata?)
         AccionGota(
