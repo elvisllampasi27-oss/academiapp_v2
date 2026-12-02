@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/presentation/colores_app.dart';
 import '../../../core/presentation/formato_fecha.dart';
+import '../../../core/presentation/icono_cerebro_play.dart';
 import '../domain/relevancia_seminario.dart';
 import '../domain/seminario.dart';
 
@@ -37,6 +38,10 @@ class TarjetaSeminario extends StatelessWidget {
       ),
     };
 
+    final colorIcono = estado == EstadoSeminario.enVivo || destacado
+        ? ColoresApp.naranja
+        : ColoresApp.apagado;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -54,13 +59,11 @@ class TarjetaSeminario extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             child: Row(
               children: [
-                Icon(
-                  icono,
-                  size: 22,
-                  color: estado == EstadoSeminario.enVivo || destacado
-                      ? ColoresApp.naranja
-                      : ColoresApp.apagado,
-                ),
+                // Los grabados: el play dentro de un cerebro.
+                if (estado == EstadoSeminario.grabado)
+                  IconoCerebroPlay(tamano: 24, color: colorIcono)
+                else
+                  Icon(icono, size: 22, color: colorIcono),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

@@ -58,7 +58,7 @@ void main() {
     expect(abiertos, ['algebra']);
   });
 
-  testWidgets('filtra por área y busca sin tildes', (tester) async {
+  testWidgets('filtra por área', (tester) async {
     await _mostrar(
       tester,
       CursosPage(
@@ -74,10 +74,11 @@ void main() {
     expect(find.text('Álgebra'), findsOneWidget);
 
     await tester.tap(find.text('Todos'));
-    await tester.enterText(find.byType(TextField), 'polinomio');
     await tester.pump();
+    expect(find.text('Lenguaje'), findsOneWidget);
     expect(find.text('Álgebra'), findsOneWidget);
-    expect(find.text('Lenguaje'), findsNothing);
+    // Sin título grande ni buscador: arranca directo con los cursos.
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('los temas no publicados no se pueden abrir', (tester) async {

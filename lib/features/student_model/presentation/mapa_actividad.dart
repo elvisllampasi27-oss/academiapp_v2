@@ -6,7 +6,7 @@ import '../domain/entities/actividad_alumno.dart';
 
 /// "Tu actividad", al estilo de los cuadritos de GitHub: cada columna es un
 /// día de la matrícula (de su inicio a su fin) y cada fila una franja de
-/// 3 horas del día. Cuanto más celeste, más preguntas respondió. Los días
+/// 3 horas del día. Cuanto más violeta, más preguntas respondió. Los días
 /// que faltan se ven vacíos, así se nota hasta cuándo va la matrícula.
 class MapaActividad extends StatelessWidget {
   final ActividadAlumno actividad;
@@ -182,10 +182,10 @@ class _Cuadritos extends CustomPainter {
   ];
 
   static Color colorDe(int nivel) => switch (nivel) {
-    1 => ColoresApp.celeste.withValues(alpha: 0.28),
-    2 => ColoresApp.celeste.withValues(alpha: 0.5),
-    3 => ColoresApp.celeste.withValues(alpha: 0.75),
-    4 => ColoresApp.celeste,
+    1 => ColoresApp.perfil.withValues(alpha: 0.28),
+    2 => ColoresApp.perfil.withValues(alpha: 0.5),
+    3 => ColoresApp.perfil.withValues(alpha: 0.75),
+    4 => ColoresApp.perfil,
     _ => const Color(0x12FFFFFF),
   };
 

@@ -99,6 +99,14 @@ test('perfil: cambia su nombre, pero no su plan, rol ni estado', async () => {
   await assertFails(updateDoc(doc(alumno(), 'usuarios/alumno'), { estado: 'suspendido' }));
 });
 
+test('perfil: elige su avatar, solo entre los animales de la app', async () => {
+  await assertSucceeds(updateDoc(doc(alumno(), 'usuarios/alumno'), { avatar: 'colibri' }));
+  await assertSucceeds(updateDoc(doc(alumno(), 'usuarios/alumno'), { avatar: 'condor' }));
+  await assertFails(updateDoc(doc(alumno(), 'usuarios/alumno'), { avatar: 'dragon' }));
+  await assertFails(updateDoc(doc(alumno(), 'usuarios/alumno'), { avatar: 42 }));
+  await assertFails(updateDoc(doc(otro(), 'usuarios/alumno'), { avatar: 'llama' }));
+});
+
 test('perfil: la última actividad solo con la hora del servidor', async () => {
   await assertSucceeds(updateDoc(doc(alumno(), 'usuarios/alumno'), { ultimaActividad: serverTimestamp() }));
   await assertFails(updateDoc(doc(alumno(), 'usuarios/alumno'), { ultimaActividad: new Date('2030-01-01') }));

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/presentation/avatar_constelacion.dart';
+import '../../core/presentation/chip_icono.dart';
 import '../../core/presentation/colores_app.dart';
 import '../../core/presentation/formato_fecha.dart';
 import '../../features/academic/domain/entities/contexto_dia_estudiante.dart';
@@ -10,6 +12,7 @@ import '../../features/adaptive_engine/domain/entities/item_mi_ruta.dart';
 import '../../features/adaptive_engine/domain/entities/recomendacion.dart';
 import '../../features/enrollment/domain/pausa_plan.dart';
 import '../../core/presentation/animaciones.dart';
+import '../../core/presentation/texto.dart';
 
 /// Inicio: lo primero que ve el estudiante es SU ruta de hoy
 /// y lo que le conviene reforzar.
@@ -49,6 +52,9 @@ class InicioPage extends StatelessWidget {
   /// Abre Premium (desde el aviso de pausa).
   final VoidCallback? onAbrirPremium;
 
+  /// Su avatar de constelación (arriba a la derecha; abre el perfil).
+  final ValueNotifier<AnimalAvatar>? avatar;
+
   const InicioPage({
     super.key,
     required this.nombre,
@@ -67,6 +73,7 @@ class InicioPage extends StatelessWidget {
     this.retomaEl,
     this.pausa,
     this.onAbrirPremium,
+    this.avatar,
   });
 
   /// El lunes en que retoma, si todavía no llega.
@@ -96,10 +103,6 @@ class InicioPage extends StatelessWidget {
     final retoma = _retomaPendiente;
     // En pausa o esperando el lunes, el día del calendario no es el suyo.
     final numeroDia = pausa != null || retoma != null ? null : dia.dia?.numero;
-    final encabezado = numeroDia == null
-        ? fechaCorta(hoy)
-        : '${fechaCorta(hoy)} · Día académico $numeroDia';
-    final primerNombre = nombre.trim().split(RegExp(r'\s+')).first;
 
     final practicados = {for (final item in ruta) ?item.temaId};
 
@@ -113,36 +116,12 @@ class InicioPage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
         children: enCascada([
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      encabezado,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: ColoresApp.apagado,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Hola, $primerNombre',
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.6,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _Avatar(inicial: primerNombre, alPresionar: onAbrirPerfil),
-            ],
+          // Sin saludo: solo su avatar, que lleva al perfil.
+          Align(
+            alignment: Alignment.centerRight,
+            child: _Avatar(avatar: avatar, alPresionar: onAbrirPerfil),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           ?avisos,
           ?enVivos,
           ?examen,
@@ -158,6 +137,7 @@ class InicioPage extends StatelessWidget {
           else ...[
             _TarjetaHoy(
               dia: dia,
+              numeroDia: numeroDia,
               practicados: practicados,
               curso: _curso,
               onAbrirTema: onAbrirTema,
@@ -169,22 +149,11 @@ class InicioPage extends StatelessWidget {
               _BarraSemana(semana: semana, practicados: practicados, hoy: hoy),
           ],
           const SizedBox(height: 24),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Para reforzar',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-              ),
-              TextButton(
-                onPressed: onVerRuta,
-                style: TextButton.styleFrom(
-                  foregroundColor: ColoresApp.apagado,
-                ),
-                child: const Text('Ver ruta'),
-              ),
-            ],
+          TituloSeccion(
+            icono: ChipIcono.icono(Icons.track_changes, ColoresApp.naranja),
+            titulo: 'Para reforzar',
+            accion: 'Ver ruta',
+            alAccion: onVerRuta,
           ),
           const SizedBox(height: 6),
           if (refuerzos.isEmpty)
@@ -214,11 +183,15 @@ class InicioPage extends StatelessWidget {
   }
 }
 
+/// Su avatar de constelación, en un círculo con borde dorado fino.
 class _Avatar extends StatelessWidget {
-  final String inicial;
+  final ValueNotifier<AnimalAvatar>? avatar;
   final VoidCallback alPresionar;
 
-  const _Avatar({required this.inicial, required this.alPresionar});
+  const _Avatar({required this.avatar, required this.alPresionar});
+
+  /// Si todavía no eligió: el cóndor.
+  static final _condor = ValueNotifier(AnimalAvatar.condor);
 
   @override
   Widget build(BuildContext context) {
@@ -230,20 +203,63 @@ class _Avatar extends StatelessWidget {
         onTap: alPresionar,
         customBorder: const CircleBorder(),
         child: Container(
-          width: 44,
-          height: 44,
+          width: 46,
+          height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: ColoresApp.panel,
-            border: Border.all(color: ColoresApp.borde),
+            color: ColoresApp.doradoClaro.withValues(alpha: 0.08),
+            border: Border.all(
+              color: ColoresApp.doradoClaro.withValues(alpha: 0.5),
+              width: 0.6,
+            ),
           ),
-          child: Text(
-            inicial.isEmpty ? '?' : inicial[0].toUpperCase(),
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          child: ValueListenableBuilder<AnimalAvatar>(
+            valueListenable: avatar ?? _condor,
+            builder: (context, animal, _) =>
+                AvatarConstelacion(animal: animal, tamano: 34),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Título de una sección del inicio: su ícono, el nombre y un enlace.
+class TituloSeccion extends StatelessWidget {
+  final Widget icono;
+  final String titulo;
+  final String? accion;
+  final VoidCallback? alAccion;
+
+  const TituloSeccion({
+    super.key,
+    required this.icono,
+    required this.titulo,
+    this.accion,
+    this.alAccion,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accion = this.accion;
+    return Row(
+      children: [
+        icono,
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            titulo,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+        ),
+        if (accion != null)
+          TextButton(
+            onPressed: alAccion,
+            style: TextButton.styleFrom(foregroundColor: ColoresApp.apagado),
+            child: Text(accion),
+          ),
+      ],
     );
   }
 }
@@ -398,6 +414,9 @@ class _TarjetaRetoma extends StatelessWidget {
 
 class _TarjetaHoy extends StatelessWidget {
   final ContextoDiaEstudiante dia;
+
+  /// Su día académico (null en pausa o antes de retomar).
+  final int? numeroDia;
   final Set<String> practicados;
   final Curso? Function(String? id) curso;
   final void Function(Tema tema, Curso? curso) onAbrirTema;
@@ -407,6 +426,7 @@ class _TarjetaHoy extends StatelessWidget {
 
   const _TarjetaHoy({
     required this.dia,
+    this.numeroDia,
     required this.practicados,
     required this.curso,
     required this.onAbrirTema,
@@ -449,11 +469,37 @@ class _TarjetaHoy extends StatelessWidget {
           if (tema.id == actividad.temaId) tema,
     ];
 
+    final numero = numeroDia;
+    final titulo = Row(
+      children: [
+        ChipIcono.icono(Icons.calendar_today_outlined, ColoresApp.inicio),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Text(
+            'Tu ruta de hoy',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+        ),
+        if (numero != null)
+          Text(
+            'Día $numero',
+            style: const TextStyle(fontSize: 12.5, color: ColoresApp.inicio),
+          ),
+      ],
+    );
+
     if (temas.isEmpty) {
-      return const _Panel(
-        child: Text(
-          'Los temas de hoy todavía no han sido publicados.',
-          style: TextStyle(color: ColoresApp.apagado),
+      return _Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            titulo,
+            const SizedBox(height: 10),
+            const Text(
+              'Los temas de hoy todavía no han sido publicados.',
+              style: TextStyle(color: ColoresApp.apagado),
+            ),
+          ],
         ),
       );
     }
@@ -464,22 +510,18 @@ class _TarjetaHoy extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Tu ruta de hoy',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-              ),
-              Text(
-                '$hechos de ${temas.length} temas',
-                style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
-              ),
-            ],
+          titulo,
+          const SizedBox(height: 10),
+          Text(
+            '$hechos de ${temas.length} temas',
+            style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
           ),
-          const SizedBox(height: 12),
-          BarraProgreso(valor: hechos / temas.length, minHeight: 6),
+          const SizedBox(height: 8),
+          BarraProgreso(
+            valor: hechos / temas.length,
+            minHeight: 6,
+            color: ColoresApp.inicio,
+          ),
           const SizedBox(height: 8),
           for (final (i, tema) in temas.indexed)
             FilaEntrante(
@@ -593,7 +635,6 @@ class _TarjetaRefuerzo extends StatelessWidget {
   Widget build(BuildContext context) {
     final temaActual = tema;
     final cursoActual = curso(temaActual?.cursoId);
-    final porcentaje = (item.estado.valor * 100).round();
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -609,54 +650,73 @@ class _TarjetaRefuerzo extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: ColoresApp.borde),
           ),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'REFORZAR',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: ColoresApp.naranja,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'Dominio $porcentaje %',
+              if (cursoActual != null) ...[
+                ChipIcono(
+                  color: ColoresApp.naranja,
+                  tamano: 42,
+                  child: Text(
+                    siglas(cursoActual.nombre),
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: ColoresApp.apagado,
+                      color: ColoresApp.naranja,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                temaActual?.titulo ?? item.estado.habilidadId,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${cursoActual?.nombre ?? ''} · ${item.cantidadEvidencias} respuestas',
-                style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
-              ),
-              const SizedBox(height: 10),
-              BarraProgreso(
-                valor: item.estado.valor,
-                minHeight: 5,
-                color: ColoresApp.naranja,
-              ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(child: _detalleRefuerzo(temaActual, cursoActual)),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _detalleRefuerzo(Tema? temaActual, Curso? cursoActual) {
+    final porcentaje = (item.estado.valor * 100).round();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'REFORZAR',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: ColoresApp.naranja,
+                ),
+              ),
+            ),
+            Text(
+              'Dominio $porcentaje %',
+              style: const TextStyle(fontSize: 12, color: ColoresApp.apagado),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          temaActual?.titulo ?? item.estado.habilidadId,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          '${cursoActual?.nombre ?? ''} · ${item.cantidadEvidencias} respuestas',
+          style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
+        ),
+        const SizedBox(height: 10),
+        BarraProgreso(
+          valor: item.estado.valor,
+          minHeight: 5,
+          color: ColoresApp.naranja,
+        ),
+      ],
     );
   }
 }

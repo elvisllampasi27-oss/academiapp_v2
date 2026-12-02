@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/presentation/avatar_constelacion.dart';
+import '../core/presentation/colores_app.dart';
 import '../features/academic/domain/entities/curriculo.dart';
 import '../features/academic/domain/entities/curso.dart';
 import '../features/academic/domain/entities/tema.dart';
@@ -65,6 +67,11 @@ class HomeEstudiante extends StatefulWidget {
 class _HomeEstudianteState extends State<HomeEstudiante> {
   late Future<ContextoAcademico?> _contextoAcademico;
   final ValueNotifier<int> _pestana = ValueNotifier(0);
+
+  /// Su avatar: se ve en Inicio y en Perfil, y se cambia desde Perfil.
+  late final ValueNotifier<AnimalAvatar> _avatar = ValueNotifier(
+    AnimalAvatar.desde(widget.usuario.avatar),
+  );
   int _recargas = 0;
 
   /// Si el puma del arranque ya terminó de formarse y se entró a la app.
@@ -98,7 +105,17 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
   void dispose() {
     _compras?.cancel();
     _pestana.dispose();
+    _avatar.dispose();
     super.dispose();
+  }
+
+  /// Cambia el avatar al instante y lo guarda en su perfil. Si no se pudo
+  /// guardar, igual queda en esta sesión.
+  void _cambiarAvatar(AnimalAvatar animal) {
+    _avatar.value = animal;
+    widget.dependencias.avatares
+        ?.guardarAvatar(widget.usuario.uid, animal.name)
+        .catchError((Object _) {});
   }
 
   /// Vuelve a leer el día y la ruta (p. ej. al volver de practicar un tema).
@@ -278,6 +295,8 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Inicio',
               icono: Icons.home_outlined,
+              color: ColoresApp.inicio,
+              burbujas: true,
               contenido: InicioPage(
                 nombre: widget.usuario.nombre,
                 hoy: DateTime.now(),
@@ -290,6 +309,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 onAbrirTema: (tema, curso) => _abrirTema(contexto, tema, curso),
                 onVerRuta: () => _pestana.value = 3,
                 onAbrirPerfil: () => _pestana.value = 4,
+                avatar: _avatar,
                 avisos: AvisosInicio(
                   repositorio: _d.avisos,
                   versionId: contexto.matricula.versionId,
@@ -326,6 +346,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Cursos',
               icono: Icons.grid_view_rounded,
+              color: ColoresApp.cursos,
               contenido: CursosPage(
                 curriculo: contexto.curriculo,
                 publicados: contexto.publicados,
@@ -335,6 +356,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Exámenes',
               icono: Icons.assignment_outlined,
+              color: ColoresApp.examenes,
               contenido: ExamenesPage(
                 repositorio: _d.examenes,
                 servicio: _d.servicioExamenes,
@@ -353,13 +375,17 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Progreso',
               icono: Icons.insights_outlined,
+              color: ColoresApp.progreso,
               contenido: _miRuta(contexto, titulo: 'Progreso'),
             ),
             PestanaApp(
               etiqueta: 'Perfil',
               icono: Icons.person_outline,
+              color: ColoresApp.perfil,
               contenido: PerfilPage(
                 usuario: widget.usuario,
+                avatar: _avatar,
+                onCambiarAvatar: _cambiarAvatar,
                 onCerrarSesion: widget.onCerrarSesion,
                 actividad: ActividadAlumno.desde(
                   fechas: contexto.actividad,

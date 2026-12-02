@@ -1,11 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/usuario_academiapp.dart';
+import '../../domain/repositories/preferencia_avatar.dart';
 import '../../domain/repositories/registro_actividad.dart';
 import '../../domain/repositories/repositorio_usuario.dart';
 
 class RepositorioUsuarioFirestore
-    implements RepositorioUsuario, RegistroActividad {
+    implements RepositorioUsuario, RegistroActividad, PreferenciaAvatar {
   final FirebaseFirestore firestore;
 
   RepositorioUsuarioFirestore({FirebaseFirestore? firestore})
@@ -48,6 +49,7 @@ class RepositorioUsuarioFirestore
       estado: EstadoUsuario.values.byName(datos['estado'] as String),
       fechaCreacion: (datos['fechaCreacion'] as Timestamp).toDate(),
       carreraPostulada: datos['carreraPostulada'] as String?,
+      avatar: datos['avatar'] as String?,
     );
   }
 
@@ -55,4 +57,8 @@ class RepositorioUsuarioFirestore
   Future<void> registrar(String uid) => _usuarios.doc(uid).update({
     'ultimaActividad': FieldValue.serverTimestamp(),
   });
+
+  @override
+  Future<void> guardarAvatar(String uid, String avatar) =>
+      _usuarios.doc(uid).update({'avatar': avatar});
 }

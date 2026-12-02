@@ -13,6 +13,9 @@ class UsuarioAcademiApp {
   /// Carrera a la que postula. Opcional: cuentas antiguas no la tienen.
   final String? carreraPostulada;
 
+  /// Animal de su avatar de constelación (p. ej. "condor"). Opcional.
+  final String? avatar;
+
   const UsuarioAcademiApp({
     required this.uid,
     required this.correo,
@@ -21,5 +24,6 @@ class UsuarioAcademiApp {
     required this.estado,
     required this.fechaCreacion,
     this.carreraPostulada,
+    this.avatar,
   });
 }

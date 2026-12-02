@@ -2,16 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../core/presentation/colores_app.dart';
 import '../core/presentation/animaciones.dart';
+import '../core/presentation/fondo_aurora.dart';
 
 class PestanaApp {
   final String etiqueta;
   final IconData icono;
   final Widget contenido;
 
+  /// Color de la sección: su botón en la barra y el fondo de aurora.
+  final Color color;
+
+  /// Círculos que aparecen y se desvanecen en el fondo (solo en Inicio).
+  final bool burbujas;
+
   const PestanaApp({
     required this.etiqueta,
     required this.icono,
     required this.contenido,
+    this.color = ColoresApp.celeste,
+    this.burbujas = false,
   });
 }
 
@@ -41,22 +50,33 @@ class _EstudianteShellState extends State<EstudianteShell> {
       valueListenable: widget.indice,
       builder: (context, actual, _) {
         _visitadas.add(actual);
+        final elegida = widget.pestanas[actual];
 
         return Scaffold(
           extendBody: true,
-          // Al cambiar de pestaña la página reaparece con un desenfoque
-          // corto. No se vuelve a crear: conserva su estado y no relee nada.
-          body: ReaparicionDifuminada(
-            disparo: actual,
-            child: IndexedStack(
-              index: actual,
-              children: [
-                for (final (i, pestana) in widget.pestanas.indexed)
-                  _visitadas.contains(i)
-                      ? pestana.contenido
-                      : const SizedBox.shrink(),
-              ],
-            ),
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              FondoAurora(color: elegida.color, burbujas: elegida.burbujas),
+              // Al cambiar de pestaña la página reaparece con un desenfoque
+              // corto. No se vuelve a crear: conserva su estado y no relee
+              // nada. Las pestañas ocultas no animan (no gastan batería).
+              ReaparicionDifuminada(
+                disparo: actual,
+                child: IndexedStack(
+                  index: actual,
+                  children: [
+                    for (final (i, pestana) in widget.pestanas.indexed)
+                      TickerMode(
+                        enabled: i == actual,
+                        child: _visitadas.contains(i)
+                            ? pestana.contenido
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
           bottomNavigationBar: BarraNavegacionApp(
             pestanas: widget.pestanas,
@@ -69,10 +89,10 @@ class _EstudianteShellState extends State<EstudianteShell> {
   }
 }
 
-/// Barra flotante al estilo de la versión anterior: una pastilla de bordes
-/// suaves; la pestaña elegida se marca con el celeste del puma (el color de
-/// la marca) y muestra su nombre, las demás solo el ícono. Sin desenfoque (dentro de la app los paneles son
-/// planos para que los celulares de gama baja vayan fluidos).
+/// Barra flotante: una pastilla de borde fino. Cada pestaña tiene su color
+/// (el de su sección); la elegida se enciende en el suyo y muestra su
+/// nombre, las demás solo el ícono. Sin desenfoque (dentro de la app los
+/// paneles son planos para que los celulares de gama baja vayan fluidos).
 class BarraNavegacionApp extends StatelessWidget {
   final List<PestanaApp> pestanas;
   final int actual;
@@ -96,7 +116,7 @@ class BarraNavegacionApp extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xF21A1B22),
           borderRadius: BorderRadius.circular(32),
-          border: Border.all(color: const Color(0x40FFFFFF)),
+          border: Border.all(color: const Color(0x2EFFFFFF), width: 0.6),
           boxShadow: const [
             BoxShadow(
               color: Color(0x66000000),
@@ -137,6 +157,7 @@ class _ItemBarra extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final duracion = sinAnimaciones(context) ? Duration.zero : _duracion;
+    final color = pestana.color;
 
     return Semantics(
       button: true,
@@ -155,10 +176,11 @@ class _ItemBarra extends StatelessWidget {
             vertical: 10,
           ),
           decoration: BoxDecoration(
-            color: activo ? const Color(0x2E7CC4FF) : const Color(0x007CC4FF),
+            color: color.withValues(alpha: activo ? 0.16 : 0),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: activo ? const Color(0x597CC4FF) : const Color(0x007CC4FF),
+              color: color.withValues(alpha: activo ? 0.5 : 0),
+              width: 0.6,
             ),
           ),
           child: Row(
@@ -167,7 +189,7 @@ class _ItemBarra extends StatelessWidget {
               Icon(
                 pestana.icono,
                 size: 22,
-                color: activo ? ColoresApp.celeste : Colors.white54,
+                color: activo ? color : color.withValues(alpha: 0.7),
               ),
               // El nombre aparece (y la pastilla crece) solo en la elegida.
               AnimatedSize(
@@ -179,8 +201,8 @@ class _ItemBarra extends StatelessWidget {
                         child: Text(
                           pestana.etiqueta,
                           maxLines: 1,
-                          style: const TextStyle(
-                            color: ColoresApp.celeste,
+                          style: TextStyle(
+                            color: color,
                             fontWeight: FontWeight.w700,
                             fontSize: 12.5,
                           ),

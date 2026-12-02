@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/presentation/avatar_constelacion.dart';
 import '../../../../core/presentation/colores_app.dart';
 import '../../domain/entities/usuario_academiapp.dart';
 import '../../../../core/presentation/animaciones.dart';
@@ -23,6 +24,10 @@ class PerfilPage extends StatelessWidget {
   /// "Eliminar mi cuenta" (null: no se muestra).
   final VoidCallback? onEliminarCuenta;
 
+  /// Su avatar de constelación y cómo cambiarlo (null: no se cambia).
+  final ValueNotifier<AnimalAvatar>? avatar;
+  final ValueChanged<AnimalAvatar>? onCambiarAvatar;
+
   const PerfilPage({
     super.key,
     required this.usuario,
@@ -33,14 +38,27 @@ class PerfilPage extends StatelessWidget {
     this.onDocente,
     this.actividad,
     this.onEliminarCuenta,
+    this.avatar,
+    this.onCambiarAvatar,
   });
+
+  /// Si todavía no eligió: el cóndor.
+  static final _condor = ValueNotifier(AnimalAvatar.condor);
+
+  Future<void> _elegirAvatar(BuildContext context, AnimalAvatar actual) async {
+    final elegido = await showModalBottomSheet<AnimalAvatar>(
+      context: context,
+      backgroundColor: const Color(0xFF15161B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => _ElegirAvatar(actual: actual),
+    );
+    if (elegido != null && elegido != actual) onCambiarAvatar?.call(elegido);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final inicial = usuario.nombre.trim().isEmpty
-        ? '?'
-        : usuario.nombre.trim()[0].toUpperCase();
-
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -48,20 +66,31 @@ class PerfilPage extends StatelessWidget {
         children: enCascada([
           Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: ColoresApp.panel,
-                  border: Border.all(color: ColoresApp.borde),
-                ),
-                child: Text(
-                  inicial,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+              ValueListenableBuilder<AnimalAvatar>(
+                valueListenable: avatar ?? _condor,
+                builder: (context, animal, _) => Semantics(
+                  button: onCambiarAvatar != null,
+                  label: 'Avatar: ${animal.nombre}',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onCambiarAvatar == null
+                        ? null
+                        : () => _elegirAvatar(context, animal),
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: ColoresApp.doradoClaro.withValues(alpha: 0.07),
+                        border: Border.all(
+                          color: ColoresApp.perfil.withValues(alpha: 0.7),
+                          width: 0.6,
+                        ),
+                      ),
+                      child: AvatarConstelacion(animal: animal, tamano: 48),
+                    ),
                   ),
                 ),
               ),
@@ -85,6 +114,24 @@ class PerfilPage extends StatelessWidget {
                         color: ColoresApp.apagado,
                       ),
                     ),
+                    if (onCambiarAvatar != null)
+                      GestureDetector(
+                        onTap: () => _elegirAvatar(
+                          context,
+                          avatar?.value ?? AnimalAvatar.condor,
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.only(top: 6),
+                          child: Text(
+                            'Cambiar avatar',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: ColoresApp.perfil,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -110,7 +157,7 @@ class PerfilPage extends StatelessWidget {
             ),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.mail_outline),
+              leading: const Icon(Icons.mail_outline, color: ColoresApp.perfil),
               title: const Text('Correo'),
               subtitle: Text(usuario.correo),
             ),
@@ -118,7 +165,10 @@ class PerfilPage extends StatelessWidget {
           if (onReportar != null)
             Card(
               child: ListTile(
-                leading: const Icon(Icons.outlined_flag),
+                leading: const Icon(
+                  Icons.outlined_flag,
+                  color: ColoresApp.perfil,
+                ),
                 title: const Text('Reportar un problema'),
                 subtitle: const Text('Algo no funciona o está mal'),
                 trailing: const Icon(Icons.chevron_right),
@@ -128,7 +178,10 @@ class PerfilPage extends StatelessWidget {
           if (onMisReportes != null)
             Card(
               child: ListTile(
-                leading: const Icon(Icons.forum_outlined),
+                leading: const Icon(
+                  Icons.forum_outlined,
+                  color: ColoresApp.perfil,
+                ),
                 title: const Text('Mis reportes'),
                 subtitle: const Text('Su estado y la respuesta del equipo'),
                 trailing: const Icon(Icons.chevron_right),
@@ -140,7 +193,7 @@ class PerfilPage extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(
                   Icons.school_outlined,
-                  color: ColoresApp.celeste,
+                  color: ColoresApp.perfil,
                 ),
                 title: const Text('¿Eres docente?'),
                 subtitle: const Text('Solicita tu cuenta o envía tus clases'),
@@ -150,7 +203,10 @@ class PerfilPage extends StatelessWidget {
             ),
           const Card(
             child: ListTile(
-              leading: Icon(Icons.privacy_tip_outlined),
+              leading: Icon(
+                Icons.privacy_tip_outlined,
+                color: ColoresApp.perfil,
+              ),
               title: Text('Política de privacidad'),
               subtitle: Text('Qué datos guardamos y para qué'),
               trailing: Icon(Icons.open_in_new),
@@ -180,6 +236,106 @@ class PerfilPage extends StatelessWidget {
               ),
             ),
         ]),
+      ),
+    );
+  }
+}
+
+/// Elegir el animal del avatar: los cinco, vivos, en una grilla.
+class _ElegirAvatar extends StatelessWidget {
+  final AnimalAvatar actual;
+
+  const _ElegirAvatar({required this.actual});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Elige tu avatar',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 12,
+              runSpacing: 14,
+              children: [
+                for (final animal in AnimalAvatar.values)
+                  _OpcionAvatar(
+                    animal: animal,
+                    elegido: animal == actual,
+                    alPresionar: () => Navigator.of(context).pop(animal),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OpcionAvatar extends StatelessWidget {
+  final AnimalAvatar animal;
+  final bool elegido;
+  final VoidCallback alPresionar;
+
+  const _OpcionAvatar({
+    required this.animal,
+    required this.elegido,
+    required this.alPresionar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: elegido,
+      label: animal.nombre,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: alPresionar,
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          width: 92,
+          child: Column(
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: elegido
+                      ? ColoresApp.perfil.withValues(alpha: 0.14)
+                      : ColoresApp.doradoClaro.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: elegido
+                        ? ColoresApp.perfil
+                        : ColoresApp.doradoClaro.withValues(alpha: 0.35),
+                    width: elegido ? 1.2 : 0.6,
+                  ),
+                ),
+                child: AvatarConstelacion(animal: animal, tamano: 52),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                animal.nombre,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: elegido ? ColoresApp.perfil : const Color(0xFFE4E4E7),
+                  fontWeight: elegido ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

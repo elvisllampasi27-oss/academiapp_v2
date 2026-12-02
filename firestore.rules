@@ -43,11 +43,17 @@ service cloud.firestore {
 
       // "ultimaActividad" solo con la hora del servidor (la usa el panel).
       // El nombre y la carrera se revisan solo si cambian: un perfil viejo
-      // con un nombre largo igual puede registrar su actividad.
+      // con un nombre largo igual puede registrar su actividad. El avatar,
+      // solo uno de los animales de la app.
       allow update: if request.auth != null
                     && request.auth.uid == userId
                     && request.resource.data.diff(resource.data).affectedKeys()
-                         .hasOnly(['nombre', 'carreraPostulada', 'ultimaActividad'])
+                         .hasOnly(['nombre', 'carreraPostulada', 'ultimaActividad',
+                                   'avatar'])
+                    && (!request.resource.data.diff(resource.data).affectedKeys()
+                          .hasAny(['avatar'])
+                        || request.resource.data.avatar in
+                             ['condor', 'colibri', 'llama', 'zorro', 'vizcacha'])
                     && (!request.resource.data.diff(resource.data).affectedKeys()
                           .hasAny(['ultimaActividad'])
                         || request.resource.data.ultimaActividad == request.time)
