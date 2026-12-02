@@ -19,9 +19,9 @@ class BotonGoogle extends StatelessWidget {
       child: OutlinedButton(
         onPressed: cargando ? null : alPresionar,
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white.withValues(alpha: 0.08),
+          backgroundColor: const Color(0x0AFFFFFF),
           foregroundColor: Colors.white,
-          side: const BorderSide(color: Color(0x47FFFFFF)),
+          side: const BorderSide(color: Color(0x47FFFFFF), width: 0.6),
           shape: const StadiumBorder(),
         ),
         child: cargando
