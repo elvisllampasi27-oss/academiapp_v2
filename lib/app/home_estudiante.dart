@@ -77,6 +77,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
   /// Temporal: qué sol se ve de fondo, para elegir entre los dos en el
   /// celular (se cambia desde Perfil). Luego queda solo el elegido.
   final ValueNotifier<EstiloSol> _sol = ValueNotifier(EstiloSol.haciaAfuera);
+  final ValueNotifier<double> _tamanoSol = ValueNotifier(0.7);
   int _recargas = 0;
 
   /// Si el puma del arranque ya terminó de formarse y se entró a la app.
@@ -112,6 +113,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
     _pestana.dispose();
     _avatar.dispose();
     _sol.dispose();
+    _tamanoSol.dispose();
     super.dispose();
   }
 
@@ -297,9 +299,10 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
         return EstudianteShell(
           indice: _pestana,
-          fondo: ValueListenableBuilder<EstiloSol>(
-            valueListenable: _sol,
-            builder: (context, estilo, _) => FondoSol(estilo: estilo),
+          fondo: ListenableBuilder(
+            listenable: Listenable.merge([_sol, _tamanoSol]),
+            builder: (context, _) =>
+                FondoSol(estilo: _sol.value, tamano: _tamanoSol.value),
           ),
           pestanas: [
             PestanaApp(
@@ -396,6 +399,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 avatar: _avatar,
                 onCambiarAvatar: _cambiarAvatar,
                 sol: _sol,
+                tamanoSol: _tamanoSol,
                 onCerrarSesion: widget.onCerrarSesion,
                 actividad: ActividadAlumno.desde(
                   fechas: contexto.actividad,

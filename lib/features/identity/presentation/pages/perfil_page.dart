@@ -31,6 +31,7 @@ class PerfilPage extends StatelessWidget {
 
   /// Temporal: para probar los dos soles de fondo (null: no se muestra).
   final ValueNotifier<EstiloSol>? sol;
+  final ValueNotifier<double>? tamanoSol;
 
   const PerfilPage({
     super.key,
@@ -45,6 +46,7 @@ class PerfilPage extends StatelessWidget {
     this.avatar,
     this.onCambiarAvatar,
     this.sol,
+    this.tamanoSol,
   });
 
   /// Si todavía no eligió: el cóndor.
@@ -211,7 +213,7 @@ class PerfilPage extends StatelessWidget {
           ),
           if (sol case final sol?) ...[
             const SizedBox(height: 16),
-            _ProbarSol(sol: sol),
+            _ProbarSol(sol: sol, tamano: tamanoSol),
           ],
           const SizedBox(height: 16),
           Align(
@@ -344,30 +346,54 @@ class _OpcionAvatar extends StatelessWidget {
 /// Temporal: elegir entre los dos soles de fondo para verlos en el celular.
 class _ProbarSol extends StatelessWidget {
   final ValueNotifier<EstiloSol> sol;
+  final ValueNotifier<double>? tamano;
 
-  const _ProbarSol({required this.sol});
+  const _ProbarSol({required this.sol, this.tamano});
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<EstiloSol>(
-      valueListenable: sol,
-      builder: (context, actual, _) => Row(
+    final tamano = this.tamano;
+    return ListenableBuilder(
+      listenable: Listenable.merge([sol, if (tamano != null) tamano]),
+      builder: (context, _) => Column(
         children: [
-          const Expanded(
-            child: Text(
-              'Probar fondo',
-              style: TextStyle(color: ColoresApp.apagado),
-            ),
-          ),
-          for (final estilo in EstiloSol.values)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: ChoiceChip(
-                label: Text(estilo.letra),
-                selected: estilo == actual,
-                showCheckmark: false,
-                onSelected: (_) => sol.value = estilo,
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Probar fondo',
+                  style: TextStyle(color: ColoresApp.apagado),
+                ),
               ),
+              for (final estilo in EstiloSol.values)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: ChoiceChip(
+                    label: Text(estilo.letra),
+                    selected: estilo == sol.value,
+                    showCheckmark: false,
+                    onSelected: (_) => sol.value = estilo,
+                  ),
+                ),
+            ],
+          ),
+          if (tamano != null)
+            Row(
+              children: [
+                Text(
+                  'Tamaño ${(tamano.value * 100).round()} %',
+                  style: const TextStyle(color: ColoresApp.apagado),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: tamano.value,
+                    min: 0.3,
+                    max: 1.0,
+                    divisions: 14,
+                    onChanged: (valor) => tamano.value = valor,
+                  ),
+                ),
+              ],
             ),
         ],
       ),

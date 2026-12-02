@@ -23,13 +23,23 @@ enum EstiloSol {
 class FondoSol extends StatelessWidget {
   final EstiloSol estilo;
 
-  const FondoSol({super.key, this.estilo = EstiloSol.haciaAfuera});
+  /// Diámetro del sol como fracción del ancho de la pantalla.
+  final double tamano;
+
+  const FondoSol({
+    super.key,
+    this.estilo = EstiloSol.haciaAfuera,
+    this.tamano = 0.7,
+  });
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: RepaintBoundary(
-        child: CustomPaint(painter: _PintorSol(estilo), size: Size.infinite),
+        child: CustomPaint(
+          painter: _PintorSol(estilo, tamano),
+          size: Size.infinite,
+        ),
       ),
     );
   }
@@ -37,16 +47,17 @@ class FondoSol extends StatelessWidget {
 
 class _PintorSol extends CustomPainter {
   final EstiloSol estilo;
+  final double tamano;
 
-  const _PintorSol(this.estilo);
+  const _PintorSol(this.estilo, this.tamano);
 
   static const _blanco = Color(0xFFFFFFFF);
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Casi del ancho de la pantalla (con tope en pantallas anchas), con su
-    // centro afuera, arriba a la derecha.
-    final diametro = math.min(size.width * 0.97, 520.0);
+    // Una fracción del ancho de la pantalla (con tope en pantallas anchas),
+    // con su centro afuera, arriba a la derecha.
+    final diametro = math.min(size.width * tamano, 540 * tamano);
     final radio = diametro / 2;
     final centro = Offset(
       size.width + diametro * 0.45 - radio,
@@ -144,5 +155,6 @@ class _PintorSol extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PintorSol anterior) => anterior.estilo != estilo;
+  bool shouldRepaint(_PintorSol anterior) =>
+      anterior.estilo != estilo || anterior.tamano != tamano;
 }
