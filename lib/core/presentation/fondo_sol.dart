@@ -81,7 +81,8 @@ class _PintorSol extends CustomPainter {
   }
 
   /// Luz por dentro del borde: lo que queda del círculo si se le quita el
-  /// mismo círculo corrido a la derecha, difuminado y recortado adentro.
+  /// mismo círculo corrido a la derecha (una media luna fina), difuminado y
+  /// recortado adentro.
   void _bordeInterior(
     Canvas canvas,
     Offset centro,
@@ -92,11 +93,13 @@ class _PintorSol extends CustomPainter {
   ) {
     final disco = Rect.fromCircle(center: centro, radius: radio);
     final corrido = disco.shift(corrimiento);
-    final media = Path.combine(
-      PathOperation.difference,
-      Path()..addRect(disco.inflate(radio)),
-      Path()..addOval(corrido),
-    );
+    // Un rectángulo grande con un hueco del tamaño del círculo corrido
+    // (par-impar: lo que se superpone queda vacío). Así funciona igual en
+    // la web y en el celular.
+    final media = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(disco.inflate(radio))
+      ..addOval(corrido);
     final luz = Paint()
       ..color = _blanco.withValues(alpha: alfa)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
