@@ -6,8 +6,8 @@ import '../../domain/entities/curriculo.dart';
 import '../../domain/entities/curso.dart';
 import '../../../../core/presentation/animaciones.dart';
 
-/// Pestaña Cursos: grilla de cursos con filtro por área, en el color de la
-/// sección (azul). Sin título ni buscador: arranca directo con los cursos.
+/// Pestaña Cursos: grilla de cursos con filtro por área. Sin título ni
+/// buscador: arranca directo con los cursos.
 class CursosPage extends StatefulWidget {
   final Curriculo curriculo;
   final Set<String> publicados;
@@ -139,12 +139,10 @@ class _Chip extends StatelessWidget {
         showCheckmark: false,
         shape: const StadiumBorder(),
         side: BorderSide(
-          color: activo
-              ? Colors.transparent
-              : ColoresApp.cursos.withValues(alpha: 0.35),
+          color: activo ? Colors.transparent : ColoresApp.bordeFuerte,
           width: 0.6,
         ),
-        selectedColor: ColoresApp.cursos,
+        selectedColor: ColoresApp.texto,
         backgroundColor: Colors.transparent,
         labelStyle: TextStyle(
           fontWeight: FontWeight.w600,
@@ -171,13 +169,10 @@ class _TarjetaCurso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: ColoresApp.cursos.withValues(alpha: 0.05),
+      color: ColoresApp.panel,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: ColoresApp.cursos.withValues(alpha: 0.25),
-          width: 0.6,
-        ),
+        side: const BorderSide(color: ColoresApp.borde),
       ),
       child: InkWell(
         onTap: alPresionar,
@@ -197,7 +192,7 @@ class _TarjetaCurso extends StatelessWidget {
                       height: 34,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: ColoresApp.cursos.withValues(alpha: 0.14),
+                        color: const Color(0x1AFFFFFF),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -205,7 +200,6 @@ class _TarjetaCurso extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: ColoresApp.cursos,
                         ),
                       ),
                     ),
@@ -232,7 +226,7 @@ class _TarjetaCurso extends StatelessWidget {
               const SizedBox(height: 6),
               BarraProgreso(
                 valor: total == 0 ? 0 : publicados / total,
-                color: ColoresApp.cursos,
+                color: ColoresApp.texto,
               ),
             ],
           ),

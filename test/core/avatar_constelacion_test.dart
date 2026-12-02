@@ -58,7 +58,8 @@ void main() {
     );
 
     // Los avatares se mueven siempre: se avanza el reloj en vez de esperar
-    // a que todo se quede quieto.
+    // a que todo se quede quieto (y a que termine la entrada en cascada).
+    await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.text('Cambiar avatar'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Elige tu avatar'), findsOneWidget);

@@ -150,7 +150,7 @@ class InicioPage extends StatelessWidget {
           ],
           const SizedBox(height: 24),
           TituloSeccion(
-            icono: ChipIcono.icono(Icons.track_changes, ColoresApp.naranja),
+            icono: ChipIcono.icono(Icons.track_changes, ColoresApp.texto),
             titulo: 'Para reforzar',
             accion: 'Ver ruta',
             alAccion: onVerRuta,
@@ -472,7 +472,7 @@ class _TarjetaHoy extends StatelessWidget {
     final numero = numeroDia;
     final titulo = Row(
       children: [
-        ChipIcono.icono(Icons.calendar_today_outlined, ColoresApp.inicio),
+        ChipIcono.icono(Icons.calendar_today_outlined, ColoresApp.texto),
         const SizedBox(width: 10),
         const Expanded(
           child: Text(
@@ -483,7 +483,7 @@ class _TarjetaHoy extends StatelessWidget {
         if (numero != null)
           Text(
             'Día $numero',
-            style: const TextStyle(fontSize: 12.5, color: ColoresApp.inicio),
+            style: const TextStyle(fontSize: 12.5, color: ColoresApp.apagado),
           ),
       ],
     );
@@ -520,7 +520,7 @@ class _TarjetaHoy extends StatelessWidget {
           BarraProgreso(
             valor: hechos / temas.length,
             minHeight: 6,
-            color: ColoresApp.inicio,
+            color: ColoresApp.texto,
           ),
           const SizedBox(height: 8),
           for (final (i, tema) in temas.indexed)

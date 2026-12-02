@@ -93,10 +93,10 @@ class _SeminariosInicioState extends State<SeminariosInicio> {
                       Row(
                         children: [
                           const ChipIcono(
-                            color: ColoresApp.examenes,
+                            color: ColoresApp.texto,
                             child: IconoCerebroPlay(
                               tamano: 18,
-                              color: ColoresApp.examenes,
+                              color: ColoresApp.texto,
                             ),
                           ),
                           const SizedBox(width: 10),

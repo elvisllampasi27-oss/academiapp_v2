@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/presentation/avatar_constelacion.dart';
 import '../../../../core/presentation/colores_app.dart';
+import '../../../../core/presentation/fondo_sol.dart';
 import '../../domain/entities/usuario_academiapp.dart';
 import '../../../../core/presentation/animaciones.dart';
 import '../../../student_model/domain/entities/actividad_alumno.dart';
@@ -28,6 +29,9 @@ class PerfilPage extends StatelessWidget {
   final ValueNotifier<AnimalAvatar>? avatar;
   final ValueChanged<AnimalAvatar>? onCambiarAvatar;
 
+  /// Temporal: para probar los dos soles de fondo (null: no se muestra).
+  final ValueNotifier<EstiloSol>? sol;
+
   const PerfilPage({
     super.key,
     required this.usuario,
@@ -40,6 +44,7 @@ class PerfilPage extends StatelessWidget {
     this.onEliminarCuenta,
     this.avatar,
     this.onCambiarAvatar,
+    this.sol,
   });
 
   /// Si todavía no eligió: el cóndor.
@@ -85,7 +90,7 @@ class PerfilPage extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: ColoresApp.doradoClaro.withValues(alpha: 0.07),
                         border: Border.all(
-                          color: ColoresApp.perfil.withValues(alpha: 0.7),
+                          color: ColoresApp.doradoClaro.withValues(alpha: 0.5),
                           width: 0.6,
                         ),
                       ),
@@ -127,7 +132,7 @@ class PerfilPage extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: ColoresApp.perfil,
+                              color: Colors.white,
                             ),
                           ),
                         ),
@@ -157,7 +162,7 @@ class PerfilPage extends StatelessWidget {
             ),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.mail_outline, color: ColoresApp.perfil),
+              leading: const Icon(Icons.mail_outline),
               title: const Text('Correo'),
               subtitle: Text(usuario.correo),
             ),
@@ -165,10 +170,7 @@ class PerfilPage extends StatelessWidget {
           if (onReportar != null)
             Card(
               child: ListTile(
-                leading: const Icon(
-                  Icons.outlined_flag,
-                  color: ColoresApp.perfil,
-                ),
+                leading: const Icon(Icons.outlined_flag),
                 title: const Text('Reportar un problema'),
                 subtitle: const Text('Algo no funciona o está mal'),
                 trailing: const Icon(Icons.chevron_right),
@@ -178,10 +180,7 @@ class PerfilPage extends StatelessWidget {
           if (onMisReportes != null)
             Card(
               child: ListTile(
-                leading: const Icon(
-                  Icons.forum_outlined,
-                  color: ColoresApp.perfil,
-                ),
+                leading: const Icon(Icons.forum_outlined),
                 title: const Text('Mis reportes'),
                 subtitle: const Text('Su estado y la respuesta del equipo'),
                 trailing: const Icon(Icons.chevron_right),
@@ -193,7 +192,7 @@ class PerfilPage extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(
                   Icons.school_outlined,
-                  color: ColoresApp.perfil,
+                  color: ColoresApp.celeste,
                 ),
                 title: const Text('¿Eres docente?'),
                 subtitle: const Text('Solicita tu cuenta o envía tus clases'),
@@ -203,16 +202,17 @@ class PerfilPage extends StatelessWidget {
             ),
           const Card(
             child: ListTile(
-              leading: Icon(
-                Icons.privacy_tip_outlined,
-                color: ColoresApp.perfil,
-              ),
+              leading: Icon(Icons.privacy_tip_outlined),
               title: Text('Política de privacidad'),
               subtitle: Text('Qué datos guardamos y para qué'),
               trailing: Icon(Icons.open_in_new),
               onTap: abrirPoliticaPrivacidad,
             ),
           ),
+          if (sol case final sol?) ...[
+            const SizedBox(height: 16),
+            _ProbarSol(sol: sol),
+          ],
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,
@@ -312,11 +312,11 @@ class _OpcionAvatar extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: elegido
-                      ? ColoresApp.perfil.withValues(alpha: 0.14)
+                      ? Colors.white.withValues(alpha: 0.12)
                       : ColoresApp.doradoClaro.withValues(alpha: 0.06),
                   border: Border.all(
                     color: elegido
-                        ? ColoresApp.perfil
+                        ? Colors.white
                         : ColoresApp.doradoClaro.withValues(alpha: 0.35),
                     width: elegido ? 1.2 : 0.6,
                   ),
@@ -329,13 +329,47 @@ class _OpcionAvatar extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12.5,
-                  color: elegido ? ColoresApp.perfil : const Color(0xFFE4E4E7),
+                  color: elegido ? Colors.white : const Color(0xFFE4E4E7),
                   fontWeight: elegido ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Temporal: elegir entre los dos soles de fondo para verlos en el celular.
+class _ProbarSol extends StatelessWidget {
+  final ValueNotifier<EstiloSol> sol;
+
+  const _ProbarSol({required this.sol});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<EstiloSol>(
+      valueListenable: sol,
+      builder: (context, actual, _) => Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'Probar fondo',
+              style: TextStyle(color: ColoresApp.apagado),
+            ),
+          ),
+          for (final estilo in EstiloSol.values)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: ChoiceChip(
+                label: Text(estilo.letra),
+                selected: estilo == actual,
+                showCheckmark: false,
+                onSelected: (_) => sol.value = estilo,
+              ),
+            ),
+        ],
       ),
     );
   }

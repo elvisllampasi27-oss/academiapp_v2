@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/presentation/avatar_constelacion.dart';
 import '../core/presentation/colores_app.dart';
+import '../core/presentation/fondo_sol.dart';
 import '../features/academic/domain/entities/curriculo.dart';
 import '../features/academic/domain/entities/curso.dart';
 import '../features/academic/domain/entities/tema.dart';
@@ -72,6 +73,10 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
   late final ValueNotifier<AnimalAvatar> _avatar = ValueNotifier(
     AnimalAvatar.desde(widget.usuario.avatar),
   );
+
+  /// Temporal: qué sol se ve de fondo, para elegir entre los dos en el
+  /// celular (se cambia desde Perfil). Luego queda solo el elegido.
+  final ValueNotifier<EstiloSol> _sol = ValueNotifier(EstiloSol.haciaAfuera);
   int _recargas = 0;
 
   /// Si el puma del arranque ya terminó de formarse y se entró a la app.
@@ -106,6 +111,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
     _compras?.cancel();
     _pestana.dispose();
     _avatar.dispose();
+    _sol.dispose();
     super.dispose();
   }
 
@@ -291,12 +297,15 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
         return EstudianteShell(
           indice: _pestana,
+          fondo: ValueListenableBuilder<EstiloSol>(
+            valueListenable: _sol,
+            builder: (context, estilo, _) => FondoSol(estilo: estilo),
+          ),
           pestanas: [
             PestanaApp(
               etiqueta: 'Inicio',
               icono: Icons.home_outlined,
               color: ColoresApp.inicio,
-              burbujas: true,
               contenido: InicioPage(
                 nombre: widget.usuario.nombre,
                 hoy: DateTime.now(),
@@ -386,6 +395,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 usuario: widget.usuario,
                 avatar: _avatar,
                 onCambiarAvatar: _cambiarAvatar,
+                sol: _sol,
                 onCerrarSesion: widget.onCerrarSesion,
                 actividad: ActividadAlumno.desde(
                   fechas: contexto.actividad,
