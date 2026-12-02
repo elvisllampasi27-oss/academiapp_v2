@@ -11,19 +11,15 @@ import '../../../../core/presentation/tipografia.dart';
 /// baja vayan fluidos.
 
 const _bordeVidrio = Color(0x47FFFFFF);
-const _bordeCampo = Color(0x38FFFFFF);
-const _rellenoCampo = Color(0x14FFFFFF);
+const _bordeFino = 0.6;
+const _rellenoVidrio = Color(0x0AFFFFFF);
 const _rellenoVentana = Color(0x99000000);
 const _textoSuave = Color(0xFFD4D4D8);
 const _desenfoque = 20.0;
 
-/// Vidrio líquido: casi transparente (desenfoque leve y colores un poco más
-/// vivos detrás), con un canto de luz que brilla más arriba a la izquierda y
-/// abajo a la derecha, un reflejo suave arriba y algo de grosor abajo.
-///
-/// La refracción real (que deforme lo de atrás como una lente) necesita un
-/// shader propio que no funciona bien en la web ni en gama baja; este es el
-/// mismo aspecto sin ese costo.
+/// Vidrio como los widgets de la pantalla de bloqueo del celular: casi
+/// transparente, bien desenfocado y con un borde fino y parejo (el mismo de
+/// la ventana para elegir carrera). Sin reflejos ni cantos de luz.
 class Vidrio extends StatelessWidget {
   final Widget child;
   final BorderRadius radio;
@@ -48,125 +44,28 @@ class Vidrio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desenfoque = suave ? 4.0 : 7.0;
+    final desenfoque = suave ? 10.0 : _desenfoque;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radio,
-        boxShadow: suave
-            ? null
-            : const [
-                BoxShadow(
-                  color: Color(0x4D000000),
-                  blurRadius: 40,
-                  offset: Offset(0, 18),
-                ),
-              ],
-      ),
-      child: ClipRRect(
-        borderRadius: radio,
-        child: BackdropFilter(
-          filter: ImageFilter.compose(
-            outer: _saturar,
-            inner: ImageFilter.blur(sigmaX: desenfoque, sigmaY: desenfoque),
+    return ClipRRect(
+      borderRadius: radio,
+      child: BackdropFilter(
+        filter: ImageFilter.compose(
+          outer: _saturar,
+          inner: ImageFilter.blur(sigmaX: desenfoque, sigmaY: desenfoque),
+        ),
+        child: Container(
+          width: double.infinity,
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: radio,
+            color: _rellenoVidrio,
+            border: Border.all(color: _bordeVidrio, width: _bordeFino),
           ),
-          child: CustomPaint(
-            painter: _LuzLiquida(radio: radio, suave: suave, frente: false),
-            foregroundPainter: _LuzLiquida(
-              radio: radio,
-              suave: suave,
-              frente: true,
-            ),
-            child: Container(
-              width: double.infinity,
-              padding: padding,
-              decoration: BoxDecoration(
-                borderRadius: radio,
-                color: suave
-                    ? const Color(0x0DFFFFFF)
-                    : const Color(0x12FFFFFF),
-              ),
-              child: child,
-            ),
-          ),
+          child: child,
         ),
       ),
     );
   }
-}
-
-/// Las luces del vidrio líquido. Detrás del contenido: el reflejo de arriba
-/// y el grosor de abajo. Delante: el canto de luz.
-class _LuzLiquida extends CustomPainter {
-  final BorderRadius radio;
-  final bool suave;
-  final bool frente;
-
-  const _LuzLiquida({
-    required this.radio,
-    required this.suave,
-    required this.frente,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final forma = radio.toRRect(rect);
-
-    if (!frente) {
-      // Reflejo: luz que entra por arriba y se apaga hacia el medio.
-      canvas.drawRRect(
-        forma,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x26FFFFFF), Color(0x00FFFFFF)],
-            stops: [0, 0.38],
-          ).createShader(rect),
-      );
-      // Grosor: el borde de abajo un poco más oscuro, como vidrio grueso.
-      canvas.drawRRect(
-        forma,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.bottomCenter,
-            end: Alignment.topCenter,
-            colors: [Color(0x1F000000), Color(0x00000000)],
-            stops: [0, 0.22],
-          ).createShader(rect),
-      );
-      return;
-    }
-
-    // Canto de luz: fuerte arriba a la izquierda, casi nada a los lados y
-    // un segundo brillo abajo a la derecha.
-    final ancho = suave ? 1.0 : 1.4;
-    canvas.drawRRect(
-      forma.deflate(ancho / 2),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = ancho
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xD9FFFFFF),
-            Color(0x33FFFFFF),
-            Color(0x0FFFFFFF),
-            Color(0x33FFFFFF),
-            Color(0x99FFFFFF),
-          ],
-          stops: [0, 0.22, 0.5, 0.78, 1],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_LuzLiquida anterior) =>
-      anterior.radio != radio ||
-      anterior.suave != suave ||
-      anterior.frente != frente;
 }
 
 /// Letra de las pantallas de acceso: la misma de toda la app (Comic Neue).
@@ -400,8 +299,8 @@ class _CampoVidrioState extends State<CampoVidrio> {
   Widget build(BuildContext context) {
     final campo = Container(
       decoration: BoxDecoration(
-        color: _rellenoCampo,
-        border: Border.all(color: _bordeCampo),
+        color: _rellenoVidrio,
+        border: Border.all(color: _bordeVidrio, width: _bordeFino),
         borderRadius: BorderRadius.circular(16),
       ),
       child: TextField(
@@ -507,8 +406,8 @@ class SelectorVidrio extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
           decoration: BoxDecoration(
-            color: _rellenoCampo,
-            border: Border.all(color: _bordeCampo),
+            color: _rellenoVidrio,
+            border: Border.all(color: _bordeVidrio, width: _bordeFino),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -594,7 +493,7 @@ class _HojaSeleccionVidrioState extends State<_HojaSeleccionVidrio> {
           decoration: BoxDecoration(
             color: _rellenoVentana,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: _bordeVidrio, width: 0.6),
+            border: Border.all(color: _bordeVidrio, width: _bordeFino),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -616,7 +515,7 @@ class _HojaSeleccionVidrioState extends State<_HojaSeleccionVidrio> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.08),
-                    border: Border.all(color: _bordeVidrio, width: 0.6),
+                    border: Border.all(color: _bordeVidrio, width: _bordeFino),
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: TextField(
@@ -703,7 +602,7 @@ class _OpcionVidrio extends StatelessWidget {
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(10),
               border: seleccionada
-                  ? Border.all(color: _bordeVidrio, width: 0.6)
+                  ? Border.all(color: _bordeVidrio, width: _bordeFino)
                   : null,
             ),
             child: Row(
@@ -757,9 +656,7 @@ class BotonVidrio extends StatelessWidget {
       child: ElevatedButton(
         onPressed: cargando ? null : alPresionar,
         style: ElevatedButton.styleFrom(
-          backgroundColor: principal
-              ? const Color(0xFFF4F4F5)
-              : Colors.white.withValues(alpha: 0.08),
+          backgroundColor: principal ? const Color(0xFFF4F4F5) : _rellenoVidrio,
           disabledBackgroundColor: principal
               ? const Color(0xB3F4F4F5)
               : Colors.white.withValues(alpha: 0.05),
@@ -770,7 +667,7 @@ class BotonVidrio extends StatelessWidget {
           shape: StadiumBorder(
             side: principal
                 ? BorderSide.none
-                : const BorderSide(color: _bordeVidrio),
+                : const BorderSide(color: _bordeVidrio, width: _bordeFino),
           ),
         ),
         child: cargando
