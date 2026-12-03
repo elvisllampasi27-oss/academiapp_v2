@@ -8,7 +8,9 @@ void main() {
       tester,
     ) async {
       Widget fondo(Color color) => MaterialApp(
-        home: Scaffold(body: FondoPlexo(forma: forma, color: color)),
+        home: Scaffold(
+          body: FondoPlexo(forma: forma, color: color),
+        ),
       );
 
       await tester.pumpWidget(fondo(const Color(0xFF4ADE80)));

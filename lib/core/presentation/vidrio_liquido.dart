@@ -30,11 +30,7 @@ class VidrioLiquido extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0x21FFFFFF),
-                Color(0x0AFFFFFF),
-                Color(0x08FFFFFF),
-              ],
+              colors: [Color(0x21FFFFFF), Color(0x0AFFFFFF), Color(0x08FFFFFF)],
               stops: [0, 0.38, 1],
             ),
             border: Border.all(color: const Color(0x38FFFFFF), width: 0.6),
