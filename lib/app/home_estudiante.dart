@@ -41,6 +41,7 @@ import '../features/tutor/presentation/widgets/panel_tutor.dart';
 import 'dependencias.dart';
 import 'estudiante_shell.dart';
 import 'pestanas_estudiante.dart';
+import '../features/aportes/presentation/scroll_aportes_page.dart';
 import 'inicio/contexto_academico.dart';
 import 'inicio/inicio_page.dart';
 import 'carga_arranque.dart';
@@ -390,12 +391,22 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
               color: ColoresApp.progreso,
               contenido: _miRuta(contexto),
             ),
-            PestanaApp(
-              etiqueta: PestanaEstudiante.perfil.etiqueta,
-              icono: Icons.person_outline,
-              color: ColoresApp.perfil,
-              contenido: _perfil(contexto),
-            ),
+            // Con Aportes, el scroll ocupa el lugar de Perfil (que queda en
+            // el panel lateral del avatar).
+            if (_d.aportes case final aportes?)
+              PestanaApp(
+                etiqueta: 'Aportes',
+                icono: Icons.slideshow_outlined,
+                color: ColoresApp.perfil,
+                contenido: ScrollAportesPage(repositorio: aportes),
+              )
+            else
+              PestanaApp(
+                etiqueta: PestanaEstudiante.perfil.etiqueta,
+                icono: Icons.person_outline,
+                color: ColoresApp.perfil,
+                contenido: _perfil(contexto),
+              ),
           ],
         );
       },

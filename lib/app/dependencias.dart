@@ -67,6 +67,12 @@ import '../features/student_model/domain/repositories/repositorio_evidencia.dart
 import '../features/student_model/infrastructure/repositories/repositorio_evidencia_firestore.dart';
 import '../features/tutor/domain/repositories/servicio_tutor.dart';
 import '../features/tutor/infrastructure/services/servicio_tutor_cloud_functions.dart';
+import '../features/aportes/domain/repositorio_aportes.dart';
+import '../features/aportes/infrastructure/aportes_de_prueba.dart';
+
+/// Vista previa del scroll de Aportes con datos de ejemplo:
+///   flutter run --dart-define=APORTES_DEMO=true
+const _aportesDemo = bool.fromEnvironment('APORTES_DEMO');
 
 /// Composition root de la app del estudiante: el ÚNICO lugar donde se
 /// eligen las implementaciones (Firebase). Las pantallas y servicios
@@ -127,6 +133,9 @@ class Dependencias {
   /// Preguntas dentro de la clase (null: la clase sin preguntas).
   final RepositorioPreguntasVideo? preguntasVideo;
 
+  /// El scroll de Aportes (null: la última pestaña sigue siendo Perfil).
+  final RepositorioAportes? aportes;
+
   const Dependencias({
     required this.autenticacion,
     required this.recuperacion,
@@ -162,6 +171,7 @@ class Dependencias {
     this.recordatorios,
     this.preguntasVideo,
     this.avatares,
+    this.aportes,
   });
 
   factory Dependencias.firebase() {
@@ -215,6 +225,7 @@ class Dependencias {
           ? ServicioRecordatoriosLocales()
           : null,
       preguntasVideo: RepositorioPreguntasVideoFirestore(),
+      aportes: _aportesDemo ? const RepositorioAportesDePrueba() : null,
     );
   }
 }
