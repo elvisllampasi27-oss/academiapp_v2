@@ -20,9 +20,6 @@ class MiRutaPage extends StatefulWidget {
   final DescribirTema describirTema;
   final void Function(String temaId)? onAbrirTema;
 
-  /// "Mi Ruta" cuando se abre aparte; "Progreso" cuando es una pestaña.
-  final String titulo;
-
   const MiRutaPage({
     super.key,
     required this.service,
@@ -30,7 +27,6 @@ class MiRutaPage extends StatefulWidget {
     required this.matriculaId,
     required this.describirTema,
     this.onAbrirTema,
-    this.titulo = 'Mi Ruta',
   });
 
   @override
@@ -53,8 +49,9 @@ class _MiRutaPageState extends State<MiRutaPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Sin título grande ni fondo propio: se ve el fondo de la app.
     return Scaffold(
-      appBar: AppBar(title: Text(widget.titulo)),
+      backgroundColor: Colors.transparent,
       body: FutureBuilder<List<ItemMiRuta>>(
         future: _ruta,
         builder: (context, snapshot) {
@@ -98,7 +95,12 @@ class _MiRutaPageState extends State<MiRutaPage> {
           }
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.paddingOf(context).top + 12,
+              16,
+              120,
+            ),
             children: enCascada([
               for (final tipo in TipoRecomendacion.values)
                 ..._seccion(
@@ -115,42 +117,20 @@ class _MiRutaPageState extends State<MiRutaPage> {
   List<Widget> _seccion(TipoRecomendacion tipo, List<ItemMiRuta> items) {
     if (items.isEmpty) return const [];
 
-    final (titulo, color, icono) = switch (tipo) {
-      TipoRecomendacion.reforzar => (
-        'Reforzar',
-        ColoresApp.naranja,
-        Icons.priority_high,
-      ),
-      TipoRecomendacion.practicar => (
-        'Practicar',
-        ColoresApp.acento,
-        Icons.fitness_center,
-      ),
-      TipoRecomendacion.profundizar => (
-        'Profundizar',
-        ColoresApp.celeste,
-        Icons.trending_up,
-      ),
+    // El título en blanco y sin ícono; el color queda solo en la barra
+    // (naranja: reforzar; celeste: profundizar).
+    final (titulo, color) = switch (tipo) {
+      TipoRecomendacion.reforzar => ('Reforzar', ColoresApp.naranja),
+      TipoRecomendacion.practicar => ('Practicar', ColoresApp.acento),
+      TipoRecomendacion.profundizar => ('Profundizar', ColoresApp.celeste),
     };
 
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-        child: Row(
-          children: [
-            Icon(icono, color: color, size: 20),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                titulo,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
-              ),
-            ),
-          ],
+        child: Text(
+          titulo,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
       ),
       for (final item in items) _tarjeta(item, color),

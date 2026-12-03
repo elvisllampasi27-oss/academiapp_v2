@@ -296,7 +296,6 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
         return EstudianteShell(
           indice: _pestana,
           fondo: FondoDePrueba(ajustes: _ajustes),
-          toque: _ajustes.toque,
           pestanas: [
             PestanaApp(
               etiqueta: 'Inicio',
@@ -378,7 +377,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Progreso',
               icono: Icons.insights_outlined,
-              contenido: _miRuta(contexto, titulo: 'Progreso'),
+              contenido: _miRuta(contexto),
             ),
             PestanaApp(
               etiqueta: 'Perfil',
@@ -592,13 +591,12 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
     if (mounted) _recargar();
   }
 
-  Widget _miRuta(ContextoAcademico contexto, {String titulo = 'Mi Ruta'}) {
+  Widget _miRuta(ContextoAcademico contexto) {
     final temas = {for (final t in contexto.diaEstudiante.temas) t.id: t};
     final cursos = {for (final c in contexto.diaEstudiante.cursos) c.id: c};
 
     return MiRutaPage(
       key: ValueKey('ruta-$_recargas'),
-      titulo: titulo,
       service: _servicioRuta,
       usuarioId: widget.usuario.uid,
       matriculaId: contexto.matricula.id,

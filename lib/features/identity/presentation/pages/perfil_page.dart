@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/presentation/avatar_constelacion.dart';
 import '../../../../core/presentation/colores_app.dart';
 import '../../../../core/presentation/ajustes_prueba.dart';
+import '../../../../core/presentation/fondo_plexo.dart';
 import '../../../../core/presentation/vidrio_liquido.dart';
 import '../../domain/entities/usuario_academiapp.dart';
 import '../../../../core/presentation/animaciones.dart';
@@ -345,7 +346,7 @@ class _OpcionAvatar extends StatelessWidget {
 }
 
 /// Temporal: probar el fondo y el avatar en el celular. Cada fila muestra
-/// lo elegido para dictarlo luego ("Puma, líquido sí, sin círculo").
+/// lo elegido para dictarlo luego ("Red ola, animado, sin círculo").
 class _PanelPrueba extends StatelessWidget {
   final AjustesPrueba ajustes;
 
@@ -355,7 +356,7 @@ class _PanelPrueba extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = ajustes;
     return ListenableBuilder(
-      listenable: Listenable.merge([a.fondo, a.avatarConCirculo]),
+      listenable: Listenable.merge([a.cambiosDelFondo, a.avatarConCirculo]),
       builder: (context, _) => Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
         decoration: BoxDecoration(
@@ -370,18 +371,19 @@ class _PanelPrueba extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            _Opciones<ImagenFondo>(
+            _Opciones<FondoApp>(
               titulo: 'Fondo',
-              opciones: {for (final e in ImagenFondo.values) e: e.nombre},
-              elegida: a.imagen.value,
-              alElegir: (e) => a.imagen.value = e,
+              opciones: {for (final e in FondoApp.values) e: e.nombre},
+              elegida: a.fondo.value,
+              alElegir: (e) => a.fondo.value = e,
             ),
-            _Opciones<bool>(
-              titulo: 'Líquido',
-              opciones: const {true: 'Sí', false: 'No'},
-              elegida: a.liquido.value,
-              alElegir: (e) => a.liquido.value = e,
-            ),
+            if (a.fondo.value.plexo != null)
+              _Opciones<ColorPlexo>(
+                titulo: 'Color',
+                opciones: {for (final e in ColorPlexo.values) e: e.nombre},
+                elegida: a.color.value,
+                alElegir: (e) => a.color.value = e,
+              ),
             _Opciones<bool>(
               titulo: 'Avatar',
               opciones: const {true: 'Con círculo', false: 'Sin círculo'},

@@ -88,10 +88,6 @@ flutter:
     # Fondos de la app (oscuros y algo borrosos, para leer encima).
     - assets/fondos/
 
-  # Líquido de fondo (metabolas), en la tarjeta gráfica.
-  shaders:
-    - shaders/liquido.frag
-
   # Comic Neue (licencia libre SIL OFL, ver assets/fonts/OFL-ComicNeue.txt):
   # el estilo de Comic Sans, que no se puede incluir en la app (es de
   # Microsoft y no viene en Android ni en la web).

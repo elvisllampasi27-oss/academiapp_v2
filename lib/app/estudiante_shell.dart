@@ -25,19 +25,14 @@ class EstudianteShell extends StatefulWidget {
   final List<PestanaApp> pestanas;
   final ValueNotifier<int> indice;
 
-  /// Lo que va detrás de todas las pestañas (la imagen y el líquido).
+  /// Lo que va detrás de todas las pestañas (la red de puntos o la imagen).
   final Widget fondo;
-
-  /// Dónde está el dedo (o el mouse) sobre la pantalla: el líquido del
-  /// fondo lo sigue.
-  final ValueNotifier<Offset?>? toque;
 
   const EstudianteShell({
     super.key,
     required this.pestanas,
     required this.indice,
     this.fondo = const SizedBox.shrink(),
-    this.toque,
   });
 
   @override
@@ -46,8 +41,6 @@ class EstudianteShell extends StatefulWidget {
 
 class _EstudianteShellState extends State<EstudianteShell> {
   final Set<int> _visitadas = {};
-
-  void _tocar(Offset? donde) => widget.toque?.value = donde;
 
   @override
   Widget build(BuildContext context) {
@@ -58,42 +51,29 @@ class _EstudianteShellState extends State<EstudianteShell> {
 
         return Scaffold(
           extendBody: true,
-          // Sigue al dedo sin quitarle los toques a la página.
-          body: Listener(
-            behavior: HitTestBehavior.translucent,
-            onPointerDown: (e) => _tocar(e.localPosition),
-            onPointerMove: (e) => _tocar(e.localPosition),
-            onPointerUp: (_) => _tocar(null),
-            onPointerCancel: (_) => _tocar(null),
-            child: MouseRegion(
-              opaque: false,
-              onHover: (e) => _tocar(e.localPosition),
-              onExit: (_) => _tocar(null),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  widget.fondo,
-                  // Al cambiar de pestaña la página reaparece con un
-                  // desenfoque corto. No se vuelve a crear: conserva su
-                  // estado y no relee nada. Las pestañas ocultas no animan.
-                  ReaparicionDifuminada(
-                    disparo: actual,
-                    child: IndexedStack(
-                      index: actual,
-                      children: [
-                        for (final (i, pestana) in widget.pestanas.indexed)
-                          TickerMode(
-                            enabled: i == actual,
-                            child: _visitadas.contains(i)
-                                ? pestana.contenido
-                                : const SizedBox.shrink(),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              widget.fondo,
+              // Al cambiar de pestaña la página reaparece con un desenfoque
+              // corto. No se vuelve a crear: conserva su estado y no relee
+              // nada. Las pestañas ocultas no animan (no gastan batería).
+              ReaparicionDifuminada(
+                disparo: actual,
+                child: IndexedStack(
+                  index: actual,
+                  children: [
+                    for (final (i, pestana) in widget.pestanas.indexed)
+                      TickerMode(
+                        enabled: i == actual,
+                        child: _visitadas.contains(i)
+                            ? pestana.contenido
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
           bottomNavigationBar: BarraNavegacionApp(
             pestanas: widget.pestanas,

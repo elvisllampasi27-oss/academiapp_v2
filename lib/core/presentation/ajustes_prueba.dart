@@ -1,44 +1,42 @@
 import 'package:flutter/material.dart';
 
-import 'fondo_liquido.dart';
+import 'fondo_plexo.dart';
 
-/// Imágenes de fondo (todas propias: el puma de Sinchi o dibujos hechos
-/// para la app). Ya vienen oscuras y algo borrosas para leer encima.
-enum ImagenFondo {
-  puma('Puma', 'assets/fondos/puma.jpg'),
-  lineas('Líneas', 'assets/fondos/lineas.jpg'),
-  roca('Roca', 'assets/fondos/roca.jpg'),
-  montanas('Montañas', 'assets/fondos/montanas.jpg'),
-  ninguna('Negro', null);
+/// Fondos para probar: la red de puntos (en tres formas) o una imagen del
+/// puma de Sinchi (ya viene oscura y algo borrosa para leer encima).
+enum FondoApp {
+  ola('Red ola', plexo: FormaPlexo.ola),
+  nube('Red nube', plexo: FormaPlexo.nube),
+  dispersa('Red dispersa', plexo: FormaPlexo.dispersa),
+  puma('Puma', ruta: 'assets/fondos/puma.jpg'),
+  lineas('Líneas', ruta: 'assets/fondos/lineas.jpg'),
+  negro('Negro');
 
   final String nombre;
+  final FormaPlexo? plexo;
   final String? ruta;
 
-  const ImagenFondo(this.nombre, this.ruta);
+  const FondoApp(this.nombre, {this.plexo, this.ruta});
 }
 
 /// Temporal: ajustes del fondo y del avatar para probarlos en el celular
 /// (se cambian desde Perfil). Cuando se elijan, quedan fijos y esto se va.
 class AjustesPrueba {
-  final imagen = ValueNotifier(ImagenFondo.puma);
-  final liquido = ValueNotifier(true);
+  final fondo = ValueNotifier(FondoApp.ola);
+  final color = ValueNotifier(ColorPlexo.animado);
   final avatarConCirculo = ValueNotifier(false);
 
-  /// Dónde está el dedo sobre la pantalla (para el líquido).
-  final toque = ValueNotifier<Offset?>(null);
-
   /// Avisa cuando cambia algo del fondo.
-  Listenable get fondo => Listenable.merge([imagen, liquido]);
+  Listenable get cambiosDelFondo => Listenable.merge([fondo, color]);
 
   void dispose() {
-    imagen.dispose();
-    liquido.dispose();
+    fondo.dispose();
+    color.dispose();
     avatarConCirculo.dispose();
-    toque.dispose();
   }
 }
 
-/// El fondo de la app: la imagen y, encima, el líquido blanco.
+/// El fondo de la app según los ajustes.
 class FondoDePrueba extends StatelessWidget {
   final AjustesPrueba ajustes;
 
@@ -47,22 +45,23 @@ class FondoDePrueba extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: ajustes.fondo,
+      listenable: ajustes.cambiosDelFondo,
       builder: (context, _) {
-        final ruta = ajustes.imagen.value.ruta;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            if (ruta != null)
-              Image.asset(
-                ruta,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
-            if (ajustes.liquido.value) FondoLiquido(toque: ajustes.toque),
-          ],
-        );
+        final fondo = ajustes.fondo.value;
+        final forma = fondo.plexo;
+        final ruta = fondo.ruta;
+        if (forma != null) {
+          return FondoPlexo(forma: forma, color: ajustes.color.value);
+        }
+        if (ruta != null) {
+          return Image.asset(
+            ruta,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          );
+        }
+        return const SizedBox.shrink();
       },
     );
   }
