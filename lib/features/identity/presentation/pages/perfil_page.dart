@@ -29,6 +29,10 @@ class PerfilPage extends StatelessWidget {
   final ValueNotifier<AnimalAvatar>? avatar;
   final ValueChanged<AnimalAvatar>? onCambiarAvatar;
 
+  /// Espacio bajo la lista: 120 deja libre la barra flotante; en el panel
+  /// lateral no hay barra encima.
+  final double margenInferior;
+
   const PerfilPage({
     super.key,
     required this.usuario,
@@ -41,6 +45,7 @@ class PerfilPage extends StatelessWidget {
     this.onEliminarCuenta,
     this.avatar,
     this.onCambiarAvatar,
+    this.margenInferior = 120,
   });
 
   /// Si todavía no eligió: el cóndor.
@@ -64,7 +69,7 @@ class PerfilPage extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+        padding: EdgeInsets.fromLTRB(20, 24, 20, margenInferior),
         children: enCascada([
           Row(
             children: [

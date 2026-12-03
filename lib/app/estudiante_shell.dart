@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/presentation/colores_app.dart';
 import '../core/presentation/animaciones.dart';
+import '../core/presentation/panel_lateral.dart';
 import '../core/presentation/vidrio_liquido.dart';
 
 class PestanaApp {
@@ -30,11 +31,18 @@ class EstudianteShell extends StatefulWidget {
   /// Lo que va detrás de todas las pestañas (la red de puntos).
   final Widget fondo;
 
+  /// El Perfil en un panel que entra desde la derecha (null: no hay panel).
+  /// Se abre con `claveScaffold.currentState!.openEndDrawer()`.
+  final Widget? panelPerfil;
+  final GlobalKey<ScaffoldState>? claveScaffold;
+
   const EstudianteShell({
     super.key,
     required this.pestanas,
     required this.indice,
     this.fondo = const SizedBox.shrink(),
+    this.panelPerfil,
+    this.claveScaffold,
   });
 
   @override
@@ -52,7 +60,14 @@ class _EstudianteShellState extends State<EstudianteShell> {
         _visitadas.add(actual);
 
         return Scaffold(
+          key: widget.claveScaffold,
           extendBody: true,
+          endDrawer: switch (widget.panelPerfil) {
+            final panel? => PanelLateral(child: panel),
+            null => null,
+          },
+          endDrawerEnableOpenDragGesture: false,
+          drawerScrimColor: const Color(0x8C000000),
           body: Stack(
             fit: StackFit.expand,
             children: [
