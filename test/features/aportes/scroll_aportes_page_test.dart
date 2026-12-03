@@ -55,10 +55,9 @@ void main() {
 
     await tester.tap(find.byTooltip('Filtrar'));
     await _esperar(tester);
-    expect(find.text('Ver 7 aportes'), findsOneWidget);
     await tester.tap(find.text('PDF'));
     await tester.pump();
-    await tester.tap(find.text('Ver 2 aportes'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Filtrar'));
     await _esperar(tester);
 
     // El título sale abajo y en la hoja del PDF.
@@ -72,11 +71,24 @@ void main() {
 
     await tester.tap(find.byTooltip('Filtrar'));
     await _esperar(tester);
+
+    // Tema no se abre sin curso.
+    await tester.tap(find.text('Tema'));
+    await _esperar(tester);
+    expect(find.text('Logaritmos'), findsNothing);
+
+    // Curso se despliega, se elige y se recoge.
+    await tester.tap(find.text('Curso'));
+    await _esperar(tester);
     await tester.tap(find.text('Razonamiento Matemático'));
-    await tester.pump();
+    await _esperar(tester);
+    expect(find.text('Biología'), findsNothing);
+
+    await tester.tap(find.text('Tema'));
+    await _esperar(tester);
     await tester.tap(find.text('Logaritmos'));
-    await tester.pump();
-    await tester.tap(find.text('Ver 0 aportes'));
+    await _esperar(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Filtrar'));
     await _esperar(tester);
 
     expect(find.text('Aún no hay aportes de este tema'), findsOneWidget);

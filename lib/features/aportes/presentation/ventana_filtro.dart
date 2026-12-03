@@ -124,8 +124,9 @@ class _Gota extends StatelessWidget {
   }
 }
 
-/// Lo que hay dentro: tipo, cursos (y sus temas) u Otros, y abajo un
-/// botón que dice cuántos aportes vas a ver.
+/// Lo que hay dentro: el tipo arriba; debajo, Curso y Tema, cada uno un
+/// botón que se despliega en una lista y se recoge al elegir; abajo,
+/// Filtrar.
 class VentanaFiltro extends StatefulWidget {
   final List<Aporte> aportes;
   final List<CursoDelFiltro> cursos;
@@ -142,31 +143,43 @@ class VentanaFiltro extends StatefulWidget {
   State<VentanaFiltro> createState() => _VentanaFiltroState();
 }
 
+enum _Lista { curso, tema }
+
 class _VentanaFiltroState extends State<VentanaFiltro> {
   late TipoAporte? _tipo = widget.actual.tipo;
   late String? _curso = widget.actual.curso;
   late String? _tema = widget.actual.tema;
 
-  FiltroAportes get _filtro =>
-      FiltroAportes(tipo: _tipo, curso: _curso, tema: _tema);
+  /// La lista desplegada (solo una a la vez).
+  _Lista? _abierta;
 
-  void _elegirCurso(String curso) {
+  void _alternar(_Lista lista) {
+    setState(() => _abierta = _abierta == lista ? null : lista);
+  }
+
+  void _elegirCurso(String? curso) {
     setState(() {
-      _curso = _curso == curso ? null : curso;
-      _tema = null;
+      if (curso != _curso) _tema = null;
+      _curso = curso;
+      _abierta = null;
+    });
+  }
+
+  void _elegirTema(String? tema) {
+    setState(() {
+      _tema = tema;
+      _abierta = null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final filtro = _filtro;
-    final cuantos = widget.aportes.where(filtro.acepta).length;
+    final filtro = FiltroAportes(tipo: _tipo, curso: _curso, tema: _tema);
     final curso = widget.cursos.where((c) => c.nombre == _curso).firstOrNull;
     final temas = curso?.temas ?? const <String>[];
     // Los temas que ya tienen algo se ven más claros.
     final delCurso = widget.aportes.where((a) => a.curso == _curso);
     final conAportes = delCurso.map((a) => a.tema).toSet();
-    final ver = cuantos == 1 ? 'Ver 1 aporte' : 'Ver $cuantos aportes';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,36 +205,52 @@ class _VentanaFiltroState extends State<VentanaFiltro> {
                     ),
                 ],
               ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
+              const SizedBox(height: 16),
+              _Desplegable(
+                titulo: 'Curso',
+                valor: _curso ?? 'Todos',
+                abierto: _abierta == _Lista.curso,
+                alTocar: () => _alternar(_Lista.curso),
+                opciones: [
+                  _Opcion(
+                    texto: 'Todos',
+                    elegido: _curso == null,
+                    alTocar: () => _elegirCurso(null),
+                  ),
                   for (final c in widget.cursos)
-                    _Chip(
+                    _Opcion(
                       texto: c.nombre,
                       elegido: _curso == c.nombre,
                       alTocar: () => _elegirCurso(c.nombre),
                     ),
-                  _Chip(
+                  _Opcion(
                     texto: cursoOtros,
                     elegido: _curso == cursoOtros,
                     alTocar: () => _elegirCurso(cursoOtros),
                   ),
                 ],
               ),
-              if (temas.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                for (final tema in temas)
-                  _FilaTema(
-                    tema: tema,
-                    elegido: _tema == tema,
-                    tieneAportes: conAportes.contains(tema),
-                    alTocar: () => setState(() {
-                      _tema = _tema == tema ? null : tema;
-                    }),
+              _Desplegable(
+                titulo: 'Tema',
+                valor: _tema ?? 'Todos',
+                abierto: _abierta == _Lista.tema,
+                // Sin curso (u «Otros») no hay temas que elegir.
+                alTocar: temas.isEmpty ? null : () => _alternar(_Lista.tema),
+                opciones: [
+                  _Opcion(
+                    texto: 'Todos',
+                    elegido: _tema == null,
+                    alTocar: () => _elegirTema(null),
                   ),
-              ],
+                  for (final tema in temas)
+                    _Opcion(
+                      texto: tema,
+                      elegido: _tema == tema,
+                      tenue: !conAportes.contains(tema),
+                      alTocar: () => _elegirTema(tema),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -229,7 +258,7 @@ class _VentanaFiltroState extends State<VentanaFiltro> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: FilledButton(
             onPressed: () => Navigator.of(context).pop(filtro),
-            child: Text(ver),
+            child: const Text('Filtrar'),
           ),
         ),
       ],
@@ -237,7 +266,108 @@ class _VentanaFiltroState extends State<VentanaFiltro> {
   }
 }
 
-/// Píldora que se llena de blanco al elegirla (con una transición corta).
+/// Botón que muestra lo elegido y, al tocarlo, despliega su lista debajo
+/// (y la recoge). Sin [alTocar] queda apagado.
+class _Desplegable extends StatelessWidget {
+  final String titulo;
+  final String valor;
+  final bool abierto;
+  final VoidCallback? alTocar;
+  final List<Widget> opciones;
+
+  const _Desplegable({
+    required this.titulo,
+    required this.valor,
+    required this.abierto,
+    required this.alTocar,
+    required this.opciones,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final apagado = alTocar == null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      // Un Material (no una caja pintada) para que se vea el toque.
+      child: Material(
+        type: MaterialType.transparency,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: ColoresApp.borde),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              enabled: !apagado,
+              onTap: alTocar,
+              title: Text(
+                titulo,
+                style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
+              ),
+              subtitle: Text(
+                valor,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: apagado ? ColoresApp.tenue : ColoresApp.texto,
+                ),
+              ),
+              trailing: AnimatedRotation(
+                turns: abierto ? 0.5 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: const Icon(Icons.expand_more),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: abierto
+                  ? Column(children: opciones)
+                  : const SizedBox(width: double.infinity),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Una fila de la lista desplegada; la elegida lleva un check.
+class _Opcion extends StatelessWidget {
+  final String texto;
+  final bool elegido;
+  final bool tenue;
+  final VoidCallback alTocar;
+
+  const _Opcion({
+    required this.texto,
+    required this.elegido,
+    required this.alTocar,
+    this.tenue = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      dense: true,
+      onTap: alTocar,
+      title: Text(
+        texto,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: elegido ? FontWeight.w700 : FontWeight.w400,
+          color: tenue && !elegido ? ColoresApp.tenue : ColoresApp.texto,
+        ),
+      ),
+      trailing: elegido ? const Icon(Icons.check, size: 20) : null,
+    );
+  }
+}
+
+/// Píldora del tipo: se llena de blanco al elegirla.
 class _Chip extends StatelessWidget {
   final String texto;
   final bool elegido;
@@ -276,42 +406,6 @@ class _Chip extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FilaTema extends StatelessWidget {
-  final String tema;
-  final bool elegido;
-  final bool tieneAportes;
-  final VoidCallback alTocar;
-
-  const _FilaTema({
-    required this.tema,
-    required this.elegido,
-    required this.tieneAportes,
-    required this.alTocar,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      onTap: alTocar,
-      title: Text(
-        tema,
-        style: TextStyle(
-          fontSize: 15,
-          color: tieneAportes || elegido ? ColoresApp.texto : ColoresApp.tenue,
-        ),
-      ),
-      trailing: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 180),
-        child: elegido
-            ? const Icon(Icons.check, key: ValueKey(true))
-            : const SizedBox(width: 24, key: ValueKey(false)),
       ),
     );
   }
