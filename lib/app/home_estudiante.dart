@@ -40,6 +40,7 @@ import '../features/tutor/presentation/conversacion_tutor.dart';
 import '../features/tutor/presentation/widgets/panel_tutor.dart';
 import 'dependencias.dart';
 import 'estudiante_shell.dart';
+import 'pestanas_estudiante.dart';
 import 'inicio/contexto_academico.dart';
 import 'inicio/inicio_page.dart';
 import 'carga_arranque.dart';
@@ -67,7 +68,11 @@ class HomeEstudiante extends StatefulWidget {
 
 class _HomeEstudianteState extends State<HomeEstudiante> {
   late Future<ContextoAcademico?> _contextoAcademico;
-  final ValueNotifier<int> _pestana = ValueNotifier(0);
+  final ValueNotifier<int> _pestana = ValueNotifier(
+    PestanaEstudiante.inicio.index,
+  );
+
+  void _ir(PestanaEstudiante pestana) => _pestana.value = pestana.index;
 
   /// Su avatar: se ve en Inicio y en Perfil, y se cambia desde Perfil.
   late final ValueNotifier<AnimalAvatar> _avatar = ValueNotifier(
@@ -296,7 +301,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
           fondo: const FondoPlexo(),
           pestanas: [
             PestanaApp(
-              etiqueta: 'Inicio',
+              etiqueta: PestanaEstudiante.inicio.etiqueta,
               icono: Icons.home_outlined,
               color: ColoresApp.inicio,
               contenido: InicioPage(
@@ -309,8 +314,8 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 onAbrirPremium: _abrirPremium,
                 ruta: contexto.ruta,
                 onAbrirTema: (tema, curso) => _abrirTema(contexto, tema, curso),
-                onVerRuta: () => _pestana.value = 3,
-                onAbrirPerfil: () => _pestana.value = 4,
+                onVerRuta: () => _ir(PestanaEstudiante.progreso),
+                onAbrirPerfil: () => _ir(PestanaEstudiante.perfil),
                 avatar: _avatar,
                 avisos: AvisosInicio(
                   repositorio: _d.avisos,
@@ -329,7 +334,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 ),
                 examen: AvisoExamenSemanal(
                   servicio: _d.servicioExamenes,
-                  onAbrir: () => _pestana.value = 2,
+                  onAbrir: () => _ir(PestanaEstudiante.examenes),
                 ),
                 seminarios: SeminariosInicio(
                   repositorio: _d.seminarios,
@@ -346,7 +351,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
               ),
             ),
             PestanaApp(
-              etiqueta: 'Cursos',
+              etiqueta: PestanaEstudiante.cursos.etiqueta,
               icono: Icons.grid_view_rounded,
               color: ColoresApp.cursos,
               contenido: CursosPage(
@@ -356,7 +361,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
               ),
             ),
             PestanaApp(
-              etiqueta: 'Exámenes',
+              etiqueta: PestanaEstudiante.examenes.etiqueta,
               icono: Icons.assignment_outlined,
               color: ColoresApp.examenes,
               contenido: ExamenesPage(
@@ -375,13 +380,13 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
               ),
             ),
             PestanaApp(
-              etiqueta: 'Progreso',
+              etiqueta: PestanaEstudiante.progreso.etiqueta,
               icono: Icons.insights_outlined,
               color: ColoresApp.progreso,
               contenido: _miRuta(contexto),
             ),
             PestanaApp(
-              etiqueta: 'Perfil',
+              etiqueta: PestanaEstudiante.perfil.etiqueta,
               icono: Icons.person_outline,
               color: ColoresApp.perfil,
               contenido: PerfilPage(

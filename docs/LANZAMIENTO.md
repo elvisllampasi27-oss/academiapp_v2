@@ -9,7 +9,7 @@ escrito y probado; solo falta activarlo aquí.
 
 El proyecto actual (`academiapp-v2-7b9ce`) está a nombre del correo
 institucional. Sinchi es un emprendimiento propio: pasa a un proyecto nuevo
-a nombre de **elbrayanllampasiespino@gmail.com**. Como todavía no hay
+a nombre de tu Gmail personal. Como todavía no hay
 alumnos reales, se empieza limpio (no se migran datos).
 
 En la consola de Firebase, con el Gmail:
@@ -117,7 +117,7 @@ y la matrícula se hace desde el panel.
     cuando haya ventas: leer los reembolsos con la API *Voided Purchases*.
 - **Web** (página `/premium` y la versión web de Sinchi): **Culqi** con
   Yape y tarjetas.
-  - Cuenta de Culqi con el RUC 10705212631 y una cuenta bancaria. Pedir
+  - Cuenta de Culqi con tu RUC y una cuenta bancaria. Pedir
     que activen **Yape** y **3DS** en la cuenta.
   - Probar primero con las llaves de **prueba** (CulqiPanel → Desarrollo →
     API Keys; tarjetas de prueba en la documentación de Culqi):
