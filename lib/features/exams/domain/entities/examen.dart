@@ -1,4 +1,14 @@
-enum TipoExamen { ordinario, exonerados }
+/// Tipo de examen pasado: los de admisión (Ordinario, Exonerados) y los del
+/// CEPRE.
+enum TipoExamen {
+  ordinario('Ordinario'),
+  exonerados('Exonerados'),
+  cepre('CEPRE');
+
+  final String nombre;
+
+  const TipoExamen(this.nombre);
+}
 
 class SeccionExamen {
   final String nombre;
@@ -7,7 +17,7 @@ class SeccionExamen {
   const SeccionExamen({required this.nombre, required this.total});
 }
 
-/// Examen pasado de admisión de la UNSCH (Ordinario o Exonerados).
+/// Examen pasado de la UNSCH (Ordinario, Exonerados o CEPRE).
 class ExamenPasado {
   final String id;
   final TipoExamen tipo;

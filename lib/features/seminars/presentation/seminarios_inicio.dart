@@ -94,7 +94,7 @@ class _SeminariosInicioState extends State<SeminariosInicio> {
                             child: Text(
                               'Seminarios',
                               style: TextStyle(
-                                fontSize: 17,
+                                fontSize: 18,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

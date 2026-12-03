@@ -255,7 +255,7 @@ class _MisReportesPageState extends State<MisReportesPage> {
                                   color: switch (r.estado) {
                                     EstadoReporte.nuevo => ColoresApp.apagado,
                                     EstadoReporte.enRevision =>
-                                      ColoresApp.ambar,
+                                      ColoresApp.acento,
                                     EstadoReporte.resuelto =>
                                       ColoresApp.celeste,
                                   },

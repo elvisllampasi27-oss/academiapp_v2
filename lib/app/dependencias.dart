@@ -32,6 +32,7 @@ import '../features/exams/domain/repositories/repositorio_examenes.dart';
 import '../features/exams/domain/repositories/servicio_examenes.dart';
 import '../features/exams/infrastructure/repositorio_examenes_firestore.dart';
 import '../features/exams/infrastructure/servicio_examenes_cloud_functions.dart';
+import '../features/identity/domain/repositories/preferencia_avatar.dart';
 import '../features/identity/domain/repositories/registro_actividad.dart';
 import '../features/identity/domain/repositories/repositorio_usuario.dart';
 import '../features/identity/domain/repositories/servicio_autenticacion.dart';
@@ -76,6 +77,9 @@ class Dependencias {
   final ServicioAutenticacionGoogle google;
   final RepositorioUsuario usuarios;
   final RegistroActividad actividad;
+
+  /// Dónde se guarda el avatar elegido (null: solo dura la sesión).
+  final PreferenciaAvatar? avatares;
 
   final RepositorioMatricula matriculas;
   final RepositorioVersionAcademica versiones;
@@ -157,6 +161,7 @@ class Dependencias {
     this.compraPlay,
     this.recordatorios,
     this.preguntasVideo,
+    this.avatares,
   });
 
   factory Dependencias.firebase() {
@@ -171,6 +176,7 @@ class Dependencias {
       google: autenticacion,
       usuarios: usuarios,
       actividad: usuarios,
+      avatares: usuarios,
       matriculas: RepositorioMatriculaFirestore(),
       versiones: RepositorioVersionAcademicaFirestore(),
       planes: RepositorioPlanAcademicoFirestore(),

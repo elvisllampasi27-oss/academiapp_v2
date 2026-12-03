@@ -190,7 +190,7 @@ class _SolicitudDocentePageState extends State<SolicitudDocentePage> {
     final (icono, color, titulo, detalle) = switch (s.estado) {
       EstadoSolicitudDocente.pendiente => (
         Icons.hourglass_top_rounded,
-        ColoresApp.ambar,
+        ColoresApp.acento,
         'Tu solicitud está en revisión',
         'Revisamos tu canal o tus redes. Te avisaremos aquí cuando esté '
             'lista.',

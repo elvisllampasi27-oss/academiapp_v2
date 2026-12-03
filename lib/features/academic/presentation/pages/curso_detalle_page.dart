@@ -135,7 +135,7 @@ class _TarjetaTema extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: ColoresApp.ambar,
+          color: ColoresApp.acento,
         ),
       ),
       EstadoTemaCurso.disponible => const _Etiqueta(

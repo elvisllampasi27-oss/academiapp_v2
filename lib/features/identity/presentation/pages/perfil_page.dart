@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/presentation/avatar_constelacion.dart';
 import '../../../../core/presentation/colores_app.dart';
+import '../../../../core/presentation/vidrio_liquido.dart';
 import '../../domain/entities/usuario_academiapp.dart';
 import '../../../../core/presentation/animaciones.dart';
 import '../../../student_model/domain/entities/actividad_alumno.dart';
@@ -23,6 +25,10 @@ class PerfilPage extends StatelessWidget {
   /// "Eliminar mi cuenta" (null: no se muestra).
   final VoidCallback? onEliminarCuenta;
 
+  /// Su avatar de constelación y cómo cambiarlo (null: no se cambia).
+  final ValueNotifier<AnimalAvatar>? avatar;
+  final ValueChanged<AnimalAvatar>? onCambiarAvatar;
+
   const PerfilPage({
     super.key,
     required this.usuario,
@@ -33,14 +39,28 @@ class PerfilPage extends StatelessWidget {
     this.onDocente,
     this.actividad,
     this.onEliminarCuenta,
+    this.avatar,
+    this.onCambiarAvatar,
   });
+
+  /// Si todavía no eligió: el cóndor.
+  static final _condor = ValueNotifier(AnimalAvatar.condor);
+
+  Future<void> _elegirAvatar(BuildContext context, AnimalAvatar actual) async {
+    // Ventana de vidrio líquido: se ve el fondo difuminado detrás.
+    final elegido = await showModalBottomSheet<AnimalAvatar>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => VidrioLiquido(
+        radio: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: _ElegirAvatar(actual: actual),
+      ),
+    );
+    if (elegido != null && elegido != actual) onCambiarAvatar?.call(elegido);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final inicial = usuario.nombre.trim().isEmpty
-        ? '?'
-        : usuario.nombre.trim()[0].toUpperCase();
-
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -48,22 +68,27 @@ class PerfilPage extends StatelessWidget {
         children: enCascada([
           Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: ColoresApp.panel,
-                  border: Border.all(color: ColoresApp.borde),
-                ),
-                child: Text(
-                  inicial,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              ValueListenableBuilder<AnimalAvatar>(
+                valueListenable: avatar ?? _condor,
+                builder: (context, animal, _) {
+                  return Semantics(
+                    button: onCambiarAvatar != null,
+                    label: 'Avatar: ${animal.nombre}',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onCambiarAvatar == null
+                          ? null
+                          : () => _elegirAvatar(context, animal),
+                      // Solo el avatar, sin círculo.
+                      child: AvatarEnCirculo(
+                        animal: animal,
+                        tamano: 64,
+                        conCirculo: false,
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -77,14 +102,35 @@ class PerfilPage extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      usuario.carreraPostulada ?? usuario.correo,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: ColoresApp.apagado,
+                    // Sin el correo (ya está abajo, en "Correo").
+                    if (usuario.carreraPostulada case final carrera?) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        carrera,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: ColoresApp.apagado,
+                        ),
                       ),
-                    ),
+                    ],
+                    if (onCambiarAvatar != null)
+                      GestureDetector(
+                        onTap: () => _elegirAvatar(
+                          context,
+                          avatar?.value ?? AnimalAvatar.condor,
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.only(top: 6),
+                          child: Text(
+                            'Cambiar avatar',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -100,7 +146,7 @@ class PerfilPage extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(
                   Icons.workspace_premium,
-                  color: ColoresApp.ambar,
+                  color: ColoresApp.acento,
                 ),
                 title: const Text('Premium'),
                 subtitle: const Text('Tu plan, beneficios y pagos'),
@@ -180,6 +226,106 @@ class PerfilPage extends StatelessWidget {
               ),
             ),
         ]),
+      ),
+    );
+  }
+}
+
+/// Elegir el animal del avatar: los cinco, vivos, en una grilla.
+class _ElegirAvatar extends StatelessWidget {
+  final AnimalAvatar actual;
+
+  const _ElegirAvatar({required this.actual});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Elige tu avatar',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 12,
+              runSpacing: 14,
+              children: [
+                for (final animal in AnimalAvatar.values)
+                  _OpcionAvatar(
+                    animal: animal,
+                    elegido: animal == actual,
+                    alPresionar: () => Navigator.of(context).pop(animal),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OpcionAvatar extends StatelessWidget {
+  final AnimalAvatar animal;
+  final bool elegido;
+  final VoidCallback alPresionar;
+
+  const _OpcionAvatar({
+    required this.animal,
+    required this.elegido,
+    required this.alPresionar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: elegido,
+      label: animal.nombre,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: alPresionar,
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          width: 92,
+          child: Column(
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: elegido
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : ColoresApp.doradoClaro.withValues(alpha: 0.06),
+                  border: Border.all(
+                    color: elegido
+                        ? Colors.white
+                        : ColoresApp.doradoClaro.withValues(alpha: 0.35),
+                    width: elegido ? 1.2 : 0.6,
+                  ),
+                ),
+                child: AvatarConstelacion(animal: animal, tamano: 52),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                animal.nombre,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: elegido ? Colors.white : const Color(0xFFE4E4E7),
+                  fontWeight: elegido ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

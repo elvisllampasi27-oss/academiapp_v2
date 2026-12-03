@@ -147,7 +147,7 @@ class _MisEnVivosState extends State<MisEnVivos> {
                                     fontWeight: FontWeight.w700,
                                     color: switch (e.estado) {
                                       EstadoEnVivo.pendiente =>
-                                        ColoresApp.ambar,
+                                        ColoresApp.acento,
                                       EstadoEnVivo.aprobado =>
                                         ColoresApp.celeste,
                                       EstadoEnVivo.rechazado =>

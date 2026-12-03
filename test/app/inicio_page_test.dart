@@ -132,8 +132,9 @@ void main() {
   ) async {
     await mostrar(tester, inicio(_contexto(), [_refuerzo()]));
 
-    expect(find.text('Hola, Elvis'), findsOneWidget);
-    expect(find.text('Sábado 31 oct · Día académico 8'), findsOneWidget);
+    // Sin saludo arriba: el día académico va en la tarjeta de hoy.
+    expect(find.text('Hola, Elvis'), findsNothing);
+    expect(find.text('Día 8'), findsOneWidget);
     expect(find.text('1 de 2 temas'), findsOneWidget);
     expect(find.text('Aritmética · practicado'), findsOneWidget);
     expect(find.text('Álgebra · pendiente'), findsOneWidget);
@@ -194,7 +195,7 @@ void main() {
       find.textContaining('Tu prueba gratis terminó el lunes 26 oct.'),
       findsOneWidget,
     );
-    expect(find.text('Sábado 31 oct'), findsOneWidget);
+    expect(find.text('Día 8'), findsNothing);
     expect(find.text('Tu ruta de hoy'), findsNothing);
     await tester.tap(find.text('Hazte Premium'));
     expect(premium, 1);

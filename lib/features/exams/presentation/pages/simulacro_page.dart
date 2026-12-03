@@ -286,7 +286,7 @@ class _SimulacroPageState extends State<SimulacroPage> {
                     shape: BoxShape.circle,
                     color: respondida ? ColoresApp.texto : ColoresApp.panel,
                     border: Border.all(
-                      color: actual ? ColoresApp.ambar : ColoresApp.borde,
+                      color: actual ? ColoresApp.acento : ColoresApp.borde,
                       width: actual ? 2 : 1,
                     ),
                   ),

@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/presentation/avatar_constelacion.dart';
+import '../core/presentation/colores_app.dart';
+import '../core/presentation/fondo_plexo.dart';
 import '../features/academic/domain/entities/curriculo.dart';
 import '../features/academic/domain/entities/curso.dart';
 import '../features/academic/domain/entities/tema.dart';
@@ -65,6 +68,20 @@ class HomeEstudiante extends StatefulWidget {
 class _HomeEstudianteState extends State<HomeEstudiante> {
   late Future<ContextoAcademico?> _contextoAcademico;
   final ValueNotifier<int> _pestana = ValueNotifier(0);
+
+  /// Color de cada pestaña (chakras), en el orden de la barra.
+  static const _coloresSeccion = [
+    ColoresApp.inicio,
+    ColoresApp.cursos,
+    ColoresApp.examenes,
+    ColoresApp.progreso,
+    ColoresApp.perfil,
+  ];
+
+  /// Su avatar: se ve en Inicio y en Perfil, y se cambia desde Perfil.
+  late final ValueNotifier<AnimalAvatar> _avatar = ValueNotifier(
+    AnimalAvatar.desde(widget.usuario.avatar),
+  );
   int _recargas = 0;
 
   /// Si el puma del arranque ya terminó de formarse y se entró a la app.
@@ -98,7 +115,17 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
   void dispose() {
     _compras?.cancel();
     _pestana.dispose();
+    _avatar.dispose();
     super.dispose();
+  }
+
+  /// Cambia el avatar al instante y lo guarda en su perfil. Si no se pudo
+  /// guardar, igual queda en esta sesión.
+  void _cambiarAvatar(AnimalAvatar animal) {
+    _avatar.value = animal;
+    widget.dependencias.avatares
+        ?.guardarAvatar(widget.usuario.uid, animal.name)
+        .catchError((Object _) {});
   }
 
   /// Vuelve a leer el día y la ruta (p. ej. al volver de practicar un tema).
@@ -274,10 +301,17 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
         return EstudianteShell(
           indice: _pestana,
+          // La red de puntos, del color de la sección elegida: al cambiar
+          // de pestaña, transmuta al color nuevo.
+          fondo: ValueListenableBuilder<int>(
+            valueListenable: _pestana,
+            builder: (context, i, _) => FondoPlexo(color: _coloresSeccion[i]),
+          ),
           pestanas: [
             PestanaApp(
               etiqueta: 'Inicio',
               icono: Icons.home_outlined,
+              color: ColoresApp.inicio,
               contenido: InicioPage(
                 nombre: widget.usuario.nombre,
                 hoy: DateTime.now(),
@@ -290,6 +324,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 onAbrirTema: (tema, curso) => _abrirTema(contexto, tema, curso),
                 onVerRuta: () => _pestana.value = 3,
                 onAbrirPerfil: () => _pestana.value = 4,
+                avatar: _avatar,
                 avisos: AvisosInicio(
                   repositorio: _d.avisos,
                   versionId: contexto.matricula.versionId,
@@ -326,6 +361,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Cursos',
               icono: Icons.grid_view_rounded,
+              color: ColoresApp.cursos,
               contenido: CursosPage(
                 curriculo: contexto.curriculo,
                 publicados: contexto.publicados,
@@ -335,6 +371,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Exámenes',
               icono: Icons.assignment_outlined,
+              color: ColoresApp.examenes,
               contenido: ExamenesPage(
                 repositorio: _d.examenes,
                 servicio: _d.servicioExamenes,
@@ -353,13 +390,17 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Progreso',
               icono: Icons.insights_outlined,
-              contenido: _miRuta(contexto, titulo: 'Progreso'),
+              color: ColoresApp.progreso,
+              contenido: _miRuta(contexto),
             ),
             PestanaApp(
               etiqueta: 'Perfil',
               icono: Icons.person_outline,
+              color: ColoresApp.perfil,
               contenido: PerfilPage(
                 usuario: widget.usuario,
+                avatar: _avatar,
+                onCambiarAvatar: _cambiarAvatar,
                 onCerrarSesion: widget.onCerrarSesion,
                 actividad: ActividadAlumno.desde(
                   fechas: contexto.actividad,
@@ -564,13 +605,12 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
     if (mounted) _recargar();
   }
 
-  Widget _miRuta(ContextoAcademico contexto, {String titulo = 'Mi Ruta'}) {
+  Widget _miRuta(ContextoAcademico contexto) {
     final temas = {for (final t in contexto.diaEstudiante.temas) t.id: t};
     final cursos = {for (final c in contexto.diaEstudiante.cursos) c.id: c};
 
     return MiRutaPage(
       key: ValueKey('ruta-$_recargas'),
-      titulo: titulo,
       service: _servicioRuta,
       usuarioId: widget.usuario.uid,
       matriculaId: contexto.matricula.id,

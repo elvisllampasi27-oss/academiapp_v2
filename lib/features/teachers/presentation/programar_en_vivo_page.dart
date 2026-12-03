@@ -168,7 +168,7 @@ class _ProgramarEnVivoPageState extends State<ProgramarEnVivoPage> {
               'En Meet, tú admites a cada persona que pide entrar. No '
               'compartas datos personales ni pidas los de los alumnos.',
               style: TextStyle(
-                color: ColoresApp.ambar,
+                color: ColoresApp.acento,
                 fontSize: 13,
                 height: 1.4,
               ),

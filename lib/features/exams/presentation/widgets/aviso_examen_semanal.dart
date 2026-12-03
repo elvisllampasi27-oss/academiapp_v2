@@ -55,10 +55,10 @@ class _AvisoExamenSemanalState extends State<AvisoExamenSemanal> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Material(
-        color: ColoresApp.ambar.withValues(alpha: 0.12),
+        color: ColoresApp.acento.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: ColoresApp.ambar.withValues(alpha: 0.4)),
+          side: BorderSide(color: ColoresApp.acento.withValues(alpha: 0.4)),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
@@ -67,7 +67,7 @@ class _AvisoExamenSemanalState extends State<AvisoExamenSemanal> {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const Icon(Icons.event_note_outlined, color: ColoresApp.ambar),
+                const Icon(Icons.event_note_outlined, color: ColoresApp.acento),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -89,7 +89,7 @@ class _AvisoExamenSemanalState extends State<AvisoExamenSemanal> {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: ColoresApp.ambar),
+                const Icon(Icons.chevron_right, color: ColoresApp.acento),
               ],
             ),
           ),
