@@ -86,7 +86,9 @@ class _TarjetaAporteState extends State<TarjetaAporte> {
               ),
             ),
           ),
-        IgnorePointer(child: Center(child: CorazonGrande(disparo: _corazones))),
+        IgnorePointer(
+          child: Center(child: CorazonGrande(disparo: _corazones)),
+        ),
         Positioned(left: 16, right: 84, bottom: 112, child: _Datos(aporte: a)),
         Positioned(
           right: 8,
@@ -478,10 +480,7 @@ class _PaginasDePruebaState extends State<PaginasDePrueba> {
               const SizedBox(height: 10),
               Text(
                 '${_pagina + 1} / $total · desliza de lado',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: ColoresApp.apagado,
-                ),
+                style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
               ),
             ],
           ),
@@ -504,40 +503,45 @@ class _HojaPdf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Una hoja de tamaño fijo que se escala al espacio que haya: no se
+    // desborda en pantallas bajas (ni en la ventana del navegador).
     return Center(
-      child: AspectRatio(
-        aspectRatio: 0.72,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 28),
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: ColoresApp.texto,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                titulo,
-                style: const TextStyle(
-                  color: Color(0xFF18181B),
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
-              for (final ancho in const [1.0, 1.0, 0.7, 0.0, 1.0, 0.85, 0.6])
-                _Linea(ancho: ancho),
-              const Spacer(),
-              Center(
-                child: Text(
-                  'Sinchi · $docente · pág. $pagina',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: FittedBox(
+          child: Container(
+            width: 260,
+            height: 360,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: ColoresApp.texto,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
                   style: const TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF71717A),
+                    color: Color(0xFF18181B),
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                for (final ancho in const [1.0, 1.0, 0.7, 0.0, 1.0, 0.85, 0.6])
+                  _Linea(ancho: ancho),
+                const Spacer(),
+                Center(
+                  child: Text(
+                    'Sinchi · $docente · pág. $pagina',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Color(0xFF71717A),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

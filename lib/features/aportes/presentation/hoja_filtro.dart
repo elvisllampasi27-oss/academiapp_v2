@@ -24,7 +24,7 @@ Future<FiltroAportes?> elegirFiltro(
     backgroundColor: Colors.transparent,
     builder: (context) => VidrioLiquido(
       radio: const BorderRadius.vertical(top: Radius.circular(24)),
-      child: ColoredBox(
+      child: Material(
         color: const Color(0xB80A0A0A),
         child: HojaFiltro(aportes: aportes, actual: actual),
       ),
