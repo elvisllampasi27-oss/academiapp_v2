@@ -5,9 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('la red se mueve y transmuta de color', (tester) async {
     Widget fondo(Color color) => MaterialApp(
-      home: Scaffold(
-        body: FondoPlexo(color: color),
-      ),
+      home: Scaffold(body: FondoPlexo(color: color)),
     );
 
     await tester.pumpWidget(fondo(const Color(0xFF4ADE80)));
