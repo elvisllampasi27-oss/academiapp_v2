@@ -270,6 +270,15 @@ test('premium, cupones y configuración: solo el administrador los cambia', asyn
   await assertFails(setDoc(doc(alumno(), 'config/academia'), { precio: 1 }));
 });
 
+test('interruptores de Aportes (config/funciones): los lee la app, solo el admin los cambia', async () => {
+  await assertSucceeds(setDoc(doc(admin(), 'config/funciones'), { activo: false, soloAdmin: true, porcentaje: 0 }));
+  await assertSucceeds(getDoc(doc(alumno(), 'config/funciones')));
+  await assertFails(getDoc(doc(anonimo(), 'config/funciones')));
+  await assertFails(setDoc(doc(alumno(), 'config/funciones'), { activo: true, soloAdmin: false, porcentaje: 100 }));
+  await assertFails(updateDoc(doc(alumno(), 'config/funciones'), { porcentaje: 100 }));
+  await assertFails(deleteDoc(doc(alumno(), 'config/funciones')));
+});
+
 test('versiones y temario: solo el administrador los crea y publica', async () => {
   const version = { codigo: 'c27', nombre: 'Ciclo 2027-I', estado: 'preparacion', fechaApertura: new Date('2027-03-01') };
   await assertSucceeds(setDoc(doc(admin(), 'versiones_academicas/c27'), version));
