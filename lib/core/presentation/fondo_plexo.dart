@@ -9,10 +9,11 @@ import 'animaciones.dart';
 /// Su color pasa despacio de blanco a celeste, a morado y vuelve. Un solo
 /// reloj y un solo pintor; con "reducir animaciones" se queda quieto.
 class FondoPlexo extends StatefulWidget {
-  /// Qué tanto se ve (0 a 1): tenue para no distraer de lo que se lee.
+  /// Qué tanto se ve (0 a 1). Por defecto, muy tenue (7 %): acompaña sin
+  /// distraer de lo que se lee.
   final double intensidad;
 
-  const FondoPlexo({super.key, this.intensidad = 0.5});
+  const FondoPlexo({super.key, this.intensidad = 0.07});
 
   @override
   State<FondoPlexo> createState() => _FondoPlexoState();
