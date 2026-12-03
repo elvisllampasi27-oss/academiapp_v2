@@ -301,8 +301,8 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
         return EstudianteShell(
           indice: _pestana,
-          // El Amaru de puntos, del color de la sección elegida: al
-          // cambiar de pestaña, transmuta al color nuevo.
+          // La red de puntos, del color de la sección elegida: al cambiar
+          // de pestaña, transmuta al color nuevo.
           fondo: ValueListenableBuilder<int>(
             valueListenable: _pestana,
             builder: (context, i, _) => FondoPlexo(color: _coloresSeccion[i]),
