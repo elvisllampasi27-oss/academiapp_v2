@@ -29,6 +29,9 @@ class PerfilPage extends StatelessWidget {
   final ValueNotifier<AnimalAvatar>? avatar;
   final ValueChanged<AnimalAvatar>? onCambiarAvatar;
 
+  /// Temporal: control de la intensidad del fondo (null: no se muestra).
+  final ValueNotifier<double>? intensidadFondo;
+
   const PerfilPage({
     super.key,
     required this.usuario,
@@ -41,6 +44,7 @@ class PerfilPage extends StatelessWidget {
     this.onEliminarCuenta,
     this.avatar,
     this.onCambiarAvatar,
+    this.intensidadFondo,
   });
 
   /// Si todavía no eligió: el cóndor.
@@ -203,6 +207,10 @@ class PerfilPage extends StatelessWidget {
               onTap: abrirPoliticaPrivacidad,
             ),
           ),
+          if (intensidadFondo case final intensidad?) ...[
+            const SizedBox(height: 16),
+            _IntensidadFondo(intensidad: intensidad),
+          ],
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,
@@ -325,6 +333,44 @@ class _OpcionAvatar extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Temporal: qué tanto se ve la red del fondo. Se mueve hasta que guste y
+/// se dicta el número ("fondo al 35 %").
+class _IntensidadFondo extends StatelessWidget {
+  final ValueNotifier<double> intensidad;
+
+  const _IntensidadFondo({required this.intensidad});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: ColoresApp.borde),
+      ),
+      child: ValueListenableBuilder<double>(
+        valueListenable: intensidad,
+        builder: (context, valor, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Fondo al ${(valor * 100).round()} % (temporal)',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            Slider(
+              value: valor,
+              min: 0.1,
+              max: 1,
+              divisions: 18,
+              onChanged: (nuevo) => intensidad.value = nuevo,
+            ),
+          ],
         ),
       ),
     );

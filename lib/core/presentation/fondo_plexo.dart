@@ -6,12 +6,13 @@ import 'animaciones.dart';
 
 /// Fondo de red (plexo): puntos por toda la pantalla, unos más cerca y otros
 /// más lejos, que flotan despacio y se unen con líneas cuando están cerca.
-/// Al cambiar [color], la red pasa de un color al otro (transmuta). Un solo
+/// Su color pasa despacio de blanco a celeste, a morado y vuelve. Un solo
 /// reloj y un solo pintor; con "reducir animaciones" se queda quieto.
 class FondoPlexo extends StatefulWidget {
-  final Color color;
+  /// Qué tanto se ve (0 a 1): tenue para no distraer de lo que se lee.
+  final double intensidad;
 
-  const FondoPlexo({super.key, this.color = const Color(0xFF60A5FA)});
+  const FondoPlexo({super.key, this.intensidad = 0.5});
 
   @override
   State<FondoPlexo> createState() => _FondoPlexoState();
@@ -23,8 +24,6 @@ class _FondoPlexoState extends State<FondoPlexo>
     vsync: this,
     duration: const Duration(minutes: 10),
   );
-
-  static const _transmutar = Duration(milliseconds: 700);
 
   @override
   void didChangeDependencies() {
@@ -46,13 +45,9 @@ class _FondoPlexoState extends State<FondoPlexo>
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: RepaintBoundary(
-        child: TweenAnimationBuilder<Color?>(
-          tween: ColorTween(end: widget.color),
-          duration: sinAnimaciones(context) ? Duration.zero : _transmutar,
-          builder: (context, color, _) => CustomPaint(
-            size: Size.infinite,
-            painter: _PintorPlexo(reloj: _reloj, color: color ?? widget.color),
-          ),
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: _PintorPlexo(reloj: _reloj, intensidad: widget.intensidad),
         ),
       ),
     );
@@ -93,14 +88,30 @@ class _Punto {
 
 class _PintorPlexo extends CustomPainter {
   final AnimationController reloj;
-  final Color color;
+  final double intensidad;
 
-  _PintorPlexo({required this.reloj, required this.color})
+  _PintorPlexo({required this.reloj, required this.intensidad})
     : super(repaint: reloj);
+
+  /// Blanco → celeste → morado → blanco, una vuelta cada 30 segundos.
+  static const _ciclo = [
+    Color(0xFFF4F4F5),
+    Color(0xFF7CC4FF),
+    Color(0xFFA78BFA),
+    Color(0xFFF4F4F5),
+  ];
+
+  static Color _colorEn(double segundos) {
+    final t = (segundos / 30 % 1) * (_ciclo.length - 1);
+    final i = t.floor();
+    return Color.lerp(_ciclo[i], _ciclo[i + 1], t - i)!;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = (reloj.lastElapsedDuration?.inMilliseconds ?? 0) / 1000;
+    final color = _colorEn(t);
+    final k = intensidad.clamp(0.0, 1.0);
     final puntos = _Punto.todos;
     final alcance = size.width * 0.22;
     final lugares = [
@@ -118,7 +129,7 @@ class _PintorPlexo extends CustomPainter {
         if (distancia > alcance) continue;
         final junto = 1 - distancia / alcance;
         final fondo = (puntos[i].z + puntos[j].z) / 2;
-        linea.color = color.withValues(alpha: 0.45 * junto * fondo);
+        linea.color = color.withValues(alpha: 0.45 * junto * fondo * k);
         canvas.drawLine(lugares[i], lugares[j], linea);
       }
     }
@@ -127,8 +138,8 @@ class _PintorPlexo extends CustomPainter {
     final centro = Paint();
     for (var i = 0; i < lugares.length; i++) {
       final z = puntos[i].z;
-      brillo.color = color.withValues(alpha: 0.16 * z);
-      centro.color = color.withValues(alpha: 0.4 + 0.6 * z);
+      brillo.color = color.withValues(alpha: 0.16 * z * k);
+      centro.color = color.withValues(alpha: (0.4 + 0.6 * z) * k);
       canvas
         ..drawCircle(lugares[i], 4.5 * z, brillo)
         ..drawCircle(lugares[i], 1 + 1.6 * z, centro);
@@ -136,5 +147,6 @@ class _PintorPlexo extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PintorPlexo anterior) => anterior.color != color;
+  bool shouldRepaint(_PintorPlexo anterior) =>
+      anterior.intensidad != intensidad;
 }
