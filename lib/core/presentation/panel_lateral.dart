@@ -27,7 +27,7 @@ class PanelLateral extends StatelessWidget {
         radio: const BorderRadius.horizontal(left: Radius.circular(28)),
         // Un velo oscuro bajo el vidrio: el texto se lee sobre cualquier
         // fondo.
-        child: ColoredBox(
+        child: Material(
           color: const Color(0xB80A0A0A),
           child: SafeArea(
             bottom: false,
