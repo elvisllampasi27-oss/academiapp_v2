@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../core/presentation/colores_app.dart';
@@ -106,20 +104,6 @@ class BarraNavegacionApp extends StatelessWidget {
     required this.alSeleccionar,
   });
 
-  /// Difumina las bolas y corta su borde: donde se tocan, se funden.
-  static final _gota = ImageFilter.compose(
-    outer: const ColorFilter.matrix(<double>[
-      1, 0, 0, 0, 0, //
-      0, 1, 0, 0, 0, //
-      0, 0, 1, 0, 0, //
-      0, 0, 0, 20, -2040, //
-    ]),
-    inner: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-  );
-
-  static const _viaje = Duration(milliseconds: 450);
-  static const _arrastre = Duration(milliseconds: 800);
-
   @override
   Widget build(BuildContext context) {
     final quieto = sinAnimaciones(context);
@@ -138,29 +122,7 @@ class BarraNavegacionApp extends StatelessWidget {
               final centro = ancho * (actual + 0.5);
               return Stack(
                 children: [
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: ImageFiltered(
-                        imageFilter: _gota,
-                        child: Stack(
-                          children: [
-                            _Bola(
-                              centro: centro,
-                              lado: 50,
-                              color: color,
-                              duracion: quieto ? Duration.zero : _viaje,
-                            ),
-                            _Bola(
-                              centro: centro,
-                              lado: 36,
-                              color: color,
-                              duracion: quieto ? Duration.zero : _arrastre,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  _Burbuja(centro: centro, color: color, quieto: quieto),
                   Row(
                     children: [
                       for (final (i, pestana) in pestanas.indexed)
@@ -183,34 +145,70 @@ class BarraNavegacionApp extends StatelessWidget {
   }
 }
 
-/// Una bola de la burbuja, centrada en [centro] (horizontal). Cambia de
-/// color a la vez que viaja.
-class _Bola extends StatelessWidget {
+/// La burbuja de la pestaña elegida: un círculo que, al cambiar de pestaña,
+/// se estira como una gota (el borde de adelante llega primero y el de atrás
+/// lo alcanza) y vuelve a ser círculo. En el camino cambia de color.
+class _Burbuja extends StatefulWidget {
   final double centro;
-  final double lado;
   final Color color;
-  final Duration duracion;
+  final bool quieto;
 
-  const _Bola({
+  const _Burbuja({
     required this.centro,
-    required this.lado,
     required this.color,
-    required this.duracion,
+    required this.quieto,
   });
 
   @override
+  State<_Burbuja> createState() => _BurbujaState();
+}
+
+class _BurbujaState extends State<_Burbuja> {
+  static const _lado = 50.0;
+  static const _rapido = Duration(milliseconds: 320);
+  static const _lento = Duration(milliseconds: 620);
+
+  /// Hacia dónde fue el último cambio (true: a la derecha).
+  bool _haciaLaDerecha = true;
+
+  @override
+  void didUpdateWidget(_Burbuja anterior) {
+    super.didUpdateWidget(anterior);
+    if (widget.centro != anterior.centro) {
+      _haciaLaDerecha = widget.centro > anterior.centro;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return AnimatedPositioned(
-      duration: duracion,
+    final quieto = widget.quieto;
+    final izquierda = widget.centro - _lado / 2;
+    final derecha = widget.centro + _lado / 2;
+    // El borde que va adelante se mueve rápido; el de atrás, lento.
+    final tiempoIzquierda = _haciaLaDerecha ? _lento : _rapido;
+    final tiempoDerecha = _haciaLaDerecha ? _rapido : _lento;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: izquierda),
+      duration: quieto ? Duration.zero : tiempoIzquierda,
       curve: Curves.easeInOutCubic,
-      left: centro - lado / 2,
-      top: (64 - lado) / 2,
-      width: lado,
-      height: lado,
-      child: AnimatedContainer(
-        duration: duracion,
+      builder: (context, x1, _) => TweenAnimationBuilder<double>(
+        tween: Tween(end: derecha),
+        duration: quieto ? Duration.zero : tiempoDerecha,
         curve: Curves.easeInOutCubic,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        builder: (context, x2, _) => Positioned(
+          left: x1,
+          width: x2 - x1,
+          top: (64 - _lado) / 2,
+          height: _lado,
+          child: AnimatedContainer(
+            duration: quieto ? Duration.zero : _lento,
+            decoration: BoxDecoration(
+              color: widget.color,
+              borderRadius: BorderRadius.circular(_lado / 2),
+            ),
+          ),
+        ),
       ),
     );
   }

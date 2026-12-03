@@ -69,14 +69,9 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
   late Future<ContextoAcademico?> _contextoAcademico;
   final ValueNotifier<int> _pestana = ValueNotifier(0);
 
-  /// Color de cada pestaña (chakras), en el orden de la barra.
-  static const _coloresSeccion = [
-    ColoresApp.inicio,
-    ColoresApp.cursos,
-    ColoresApp.examenes,
-    ColoresApp.progreso,
-    ColoresApp.perfil,
-  ];
+  /// Temporal: qué tanto se ve la red del fondo (se ajusta en Perfil para
+  /// elegir la medida; luego queda fija).
+  final _intensidadFondo = ValueNotifier(0.5);
 
   /// Su avatar: se ve en Inicio y en Perfil, y se cambia desde Perfil.
   late final ValueNotifier<AnimalAvatar> _avatar = ValueNotifier(
@@ -116,6 +111,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
     _compras?.cancel();
     _pestana.dispose();
     _avatar.dispose();
+    _intensidadFondo.dispose();
     super.dispose();
   }
 
@@ -301,11 +297,10 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
         return EstudianteShell(
           indice: _pestana,
-          // La red de puntos, del color de la sección elegida: al cambiar
-          // de pestaña, transmuta al color nuevo.
-          fondo: ValueListenableBuilder<int>(
-            valueListenable: _pestana,
-            builder: (context, i, _) => FondoPlexo(color: _coloresSeccion[i]),
+          // La red de puntos: blanco, celeste y morado, tenue.
+          fondo: ValueListenableBuilder<double>(
+            valueListenable: _intensidadFondo,
+            builder: (context, k, _) => FondoPlexo(intensidad: k),
           ),
           pestanas: [
             PestanaApp(
@@ -401,6 +396,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 usuario: widget.usuario,
                 avatar: _avatar,
                 onCambiarAvatar: _cambiarAvatar,
+                intensidadFondo: _intensidadFondo,
                 onCerrarSesion: widget.onCerrarSesion,
                 actividad: ActividadAlumno.desde(
                   fechas: contexto.actividad,

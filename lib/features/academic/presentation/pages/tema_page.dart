@@ -23,6 +23,7 @@ import '../../../../core/presentation/video/reproductor_youtube.dart';
 import '../../../../core/presentation/animaciones.dart';
 import '../../../../core/presentation/carga_puma.dart';
 import '../../../../core/presentation/esfera_de_puntos.dart';
+import '../../../../core/presentation/vidrio_liquido.dart';
 import '../../../../core/presentation/zoom_desde.dart';
 
 typedef AbrirEnlace = Future<bool> Function(Uri enlace);
@@ -665,15 +666,12 @@ class _VentanaDudas extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12, arriba, 12, abajo),
       // En la web el video es un iframe que se "come" los clics de lo que se
       // dibuja encima (p. ej. la X). PointerInterceptor lo evita.
+      // Vidrio líquido: se ve la clase difuminada detrás; un velo oscuro
+      // suave para que el chat se lea bien.
       child: PointerInterceptor(
-        child: Material(
-          color: const Color(0xFF16171C),
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-            side: const BorderSide(color: ColoresApp.borde),
-          ),
-          child: child,
+        child: VidrioLiquido(
+          radio: BorderRadius.circular(22),
+          child: Material(color: const Color(0x66000000), child: child),
         ),
       ),
     );
