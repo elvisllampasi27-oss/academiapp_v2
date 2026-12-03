@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/presentation/avatar_constelacion.dart';
 import '../../../../core/presentation/colores_app.dart';
 import '../../../../core/presentation/ajustes_prueba.dart';
-import '../../../../core/presentation/fondo_animado.dart';
-import '../../../../core/presentation/fondo_sol.dart';
+import '../../../../core/presentation/vidrio_liquido.dart';
 import '../../domain/entities/usuario_academiapp.dart';
 import '../../../../core/presentation/animaciones.dart';
 import '../../../student_model/domain/entities/actividad_alumno.dart';
@@ -57,13 +56,14 @@ class PerfilPage extends StatelessWidget {
   ValueNotifier<bool> get _circulo => ajustes?.avatarConCirculo ?? _siempre;
 
   Future<void> _elegirAvatar(BuildContext context, AnimalAvatar actual) async {
+    // Ventana de vidrio líquido: se ve el fondo difuminado detrás.
     final elegido = await showModalBottomSheet<AnimalAvatar>(
       context: context,
-      backgroundColor: const Color(0xFF15161B),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      backgroundColor: Colors.transparent,
+      builder: (context) => VidrioLiquido(
+        radio: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: _ElegirAvatar(actual: actual),
       ),
-      builder: (context) => _ElegirAvatar(actual: actual),
     );
     if (elegido != null && elegido != actual) onCambiarAvatar?.call(elegido);
   }
@@ -111,14 +111,17 @@ class PerfilPage extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      usuario.carreraPostulada ?? usuario.correo,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: ColoresApp.apagado,
+                    // Sin el correo (ya está abajo, en "Correo").
+                    if (usuario.carreraPostulada case final carrera?) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        carrera,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: ColoresApp.apagado,
+                        ),
                       ),
-                    ),
+                    ],
                     if (onCambiarAvatar != null)
                       GestureDetector(
                         onTap: () => _elegirAvatar(
@@ -152,7 +155,7 @@ class PerfilPage extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(
                   Icons.workspace_premium,
-                  color: ColoresApp.ambar,
+                  color: ColoresApp.acento,
                 ),
                 title: const Text('Premium'),
                 subtitle: const Text('Tu plan, beneficios y pagos'),
@@ -342,8 +345,7 @@ class _OpcionAvatar extends StatelessWidget {
 }
 
 /// Temporal: probar el fondo y el avatar en el celular. Cada fila muestra
-/// lo elegido para dictarlo luego ("Rayos, 40 %; Líquido, 60 %; sin
-/// círculo").
+/// lo elegido para dictarlo luego ("Puma, líquido sí, sin círculo").
 class _PanelPrueba extends StatelessWidget {
   final AjustesPrueba ajustes;
 
@@ -368,25 +370,18 @@ class _PanelPrueba extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            _Opciones<EstiloSol>(
-              titulo: 'Sol',
-              opciones: {for (final e in EstiloSol.values) e: e.nombre},
-              elegida: a.sol.value,
-              alElegir: (e) => a.sol.value = e,
-            ),
-            _Deslizador(titulo: 'Tamaño del sol', valor: a.tamanoSol),
-            _Opciones<AnimacionFondo>(
+            _Opciones<ImagenFondo>(
               titulo: 'Fondo',
-              opciones: {for (final e in AnimacionFondo.values) e: e.nombre},
-              elegida: a.animacion.value,
-              alElegir: (e) => a.animacion.value = e,
+              opciones: {for (final e in ImagenFondo.values) e: e.nombre},
+              elegida: a.imagen.value,
+              alElegir: (e) => a.imagen.value = e,
             ),
-            if (a.animacion.value != AnimacionFondo.ninguna)
-              _Deslizador(
-                titulo: 'Tamaño del fondo',
-                valor: a.tamanoAnimacion,
-                minimo: 0.1,
-              ),
+            _Opciones<bool>(
+              titulo: 'Líquido',
+              opciones: const {true: 'Sí', false: 'No'},
+              elegida: a.liquido.value,
+              alElegir: (e) => a.liquido.value = e,
+            ),
             _Opciones<bool>(
               titulo: 'Avatar',
               opciones: const {true: 'Con círculo', false: 'Sin círculo'},
@@ -443,39 +438,6 @@ class _Opciones<T> extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Deslizador extends StatelessWidget {
-  final String titulo;
-  final ValueNotifier<double> valor;
-  final double minimo;
-
-  const _Deslizador({
-    required this.titulo,
-    required this.valor,
-    this.minimo = 0.2,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          '$titulo ${(valor.value * 100).round()} %',
-          style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
-        ),
-        Expanded(
-          child: Slider(
-            value: valor.value,
-            min: minimo,
-            max: 1.0,
-            divisions: ((1 - minimo) * 20).round(),
-            onChanged: (nuevo) => valor.value = nuevo,
-          ),
-        ),
-      ],
     );
   }
 }

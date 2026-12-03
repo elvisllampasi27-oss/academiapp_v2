@@ -352,13 +352,13 @@ class _TarjetaSimulacro extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: ColoresApp.ambar.withValues(alpha: 0.14),
+                color: ColoresApp.acento.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
                 etiqueta,
                 style: const TextStyle(
-                  color: ColoresApp.ambar,
+                  color: ColoresApp.acento,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),

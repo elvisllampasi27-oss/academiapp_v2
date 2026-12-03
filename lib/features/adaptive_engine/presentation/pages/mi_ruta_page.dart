@@ -123,7 +123,7 @@ class _MiRutaPageState extends State<MiRutaPage> {
       ),
       TipoRecomendacion.practicar => (
         'Practicar',
-        ColoresApp.ambar,
+        ColoresApp.acento,
         Icons.fitness_center,
       ),
       TipoRecomendacion.profundizar => (

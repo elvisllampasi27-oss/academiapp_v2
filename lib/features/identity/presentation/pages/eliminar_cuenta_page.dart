@@ -248,14 +248,14 @@ class _Aviso extends StatelessWidget {
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: ColoresApp.ambar.withValues(alpha: 0.12),
-        border: Border.all(color: ColoresApp.ambar.withValues(alpha: 0.5)),
+        color: ColoresApp.acento.withValues(alpha: 0.12),
+        border: Border.all(color: ColoresApp.acento.withValues(alpha: 0.5)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber_rounded, color: ColoresApp.ambar),
+          const Icon(Icons.warning_amber_rounded, color: ColoresApp.acento),
           const SizedBox(width: 10),
           Expanded(child: Text(texto)),
         ],

@@ -326,7 +326,7 @@ class _PremiumPageState extends State<PremiumPage> {
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
                   aviso,
-                  style: const TextStyle(color: ColoresApp.ambar),
+                  style: const TextStyle(color: ColoresApp.acento),
                 ),
               ),
             if (_error case final e?)
@@ -659,17 +659,17 @@ class _Encabezado extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            ColoresApp.ambar.withValues(alpha: premium ? 0.30 : 0.16),
+            ColoresApp.acento.withValues(alpha: premium ? 0.30 : 0.16),
             ColoresApp.panel,
           ],
         ),
-        border: Border.all(color: ColoresApp.ambar.withValues(alpha: 0.35)),
+        border: Border.all(color: ColoresApp.acento.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
           const Icon(
             Icons.workspace_premium,
-            color: ColoresApp.ambar,
+            color: ColoresApp.acento,
             size: 40,
           ),
           const SizedBox(width: 14),
@@ -728,7 +728,7 @@ class _Beneficios extends StatelessWidget {
         children: [
           for (final (icono, titulo, detalle) in lista)
             ListTile(
-              leading: Icon(icono, color: ColoresApp.ambar),
+              leading: Icon(icono, color: ColoresApp.acento),
               title: Text(titulo),
               subtitle: Text(detalle),
             ),
@@ -758,7 +758,7 @@ class _Paso extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 13,
-            backgroundColor: ColoresApp.ambar,
+            backgroundColor: ColoresApp.acento,
             child: Text(
               '$numero',
               style: const TextStyle(
@@ -804,7 +804,7 @@ class _Pendiente extends StatelessWidget {
           children: [
             const Row(
               children: [
-                Icon(Icons.hourglass_top_rounded, color: ColoresApp.ambar),
+                Icon(Icons.hourglass_top_rounded, color: ColoresApp.acento),
                 SizedBox(width: 10),
                 Text(
                   'Tu pago está en revisión',
@@ -842,7 +842,7 @@ class _FilaPago extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (texto, color) = switch (pago.estado) {
-      EstadoPago.pendiente => ('En revisión', ColoresApp.ambar),
+      EstadoPago.pendiente => ('En revisión', ColoresApp.acento),
       EstadoPago.aprobado => ('Aprobado', ColoresApp.celeste),
       EstadoPago.rechazado => ('Rechazado', ColoresApp.naranja),
     };

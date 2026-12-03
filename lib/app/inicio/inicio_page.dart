@@ -364,7 +364,7 @@ class _TarjetaPausa extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.pause_circle_outline, color: ColoresApp.ambar),
+              const Icon(Icons.pause_circle_outline, color: ColoresApp.acento),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -555,14 +555,14 @@ class _FilaTema extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: practicado
                     ? null
-                    : Border.all(color: ColoresApp.ambar, width: 1.5),
+                    : Border.all(color: ColoresApp.acento, width: 1.5),
               ),
               child: practicado
                   ? const Icon(Icons.check, size: 18)
                   : Text(
                       '$numero',
                       style: const TextStyle(
-                        color: ColoresApp.ambar,
+                        color: ColoresApp.acento,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

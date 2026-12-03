@@ -88,7 +88,7 @@ class _RankingSemanalPageState extends State<RankingSemanalPage> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: ColoresApp.ambar.withValues(alpha: 0.12),
+                    color: ColoresApp.acento.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Row(
@@ -98,7 +98,7 @@ class _RankingSemanalPageState extends State<RankingSemanalPage> {
                         style: const TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.w800,
-                          color: ColoresApp.ambar,
+                          color: ColoresApp.acento,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -142,7 +142,7 @@ class _FilaPuesto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: p.soyYo ? ColoresApp.ambar.withValues(alpha: 0.12) : null,
+      color: p.soyYo ? ColoresApp.acento.withValues(alpha: 0.12) : null,
       child: ListTile(
         leading: SizedBox(
           width: 36,

@@ -176,7 +176,7 @@ class _PracticaExamenPageState extends State<PracticaExamenPage> {
           builder: (context, avance, _) => LinearProgressIndicator(
             value: avance,
             minHeight: 3,
-            color: ColoresApp.ambar,
+            color: ColoresApp.acento,
           ),
         ),
         Expanded(

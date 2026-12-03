@@ -85,6 +85,12 @@ flutter:
     # Puma de AcademiApp (sin fondo, brillo celeste): se forma mientras carga.
     - assets/puma/rostro.webp
     - assets/puma/lineas.webp
+    # Fondos de la app (oscuros y algo borrosos, para leer encima).
+    - assets/fondos/
+
+  # Líquido de fondo (metabolas), en la tarjeta gráfica.
+  shaders:
+    - shaders/liquido.frag
 
   # Comic Neue (licencia libre SIL OFL, ver assets/fonts/OFL-ComicNeue.txt):
   # el estilo de Comic Sans, que no se puede incluir en la app (es de

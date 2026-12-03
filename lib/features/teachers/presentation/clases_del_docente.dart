@@ -119,7 +119,7 @@ class _FilaMiClase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (clase.estado) {
-      EstadoClaseDocente.pendiente => ColoresApp.ambar,
+      EstadoClaseDocente.pendiente => ColoresApp.acento,
       EstadoClaseDocente.aprobada => ColoresApp.celeste,
       EstadoClaseDocente.rechazada => ColoresApp.naranja,
     };

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/presentation/avatar_constelacion.dart';
-import '../core/presentation/colores_app.dart';
 import '../core/presentation/ajustes_prueba.dart';
 import '../features/academic/domain/entities/curriculo.dart';
 import '../features/academic/domain/entities/curso.dart';
@@ -297,11 +296,11 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
         return EstudianteShell(
           indice: _pestana,
           fondo: FondoDePrueba(ajustes: _ajustes),
+          toque: _ajustes.toque,
           pestanas: [
             PestanaApp(
               etiqueta: 'Inicio',
               icono: Icons.home_outlined,
-              color: ColoresApp.inicio,
               contenido: InicioPage(
                 nombre: widget.usuario.nombre,
                 hoy: DateTime.now(),
@@ -352,7 +351,6 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Cursos',
               icono: Icons.grid_view_rounded,
-              color: ColoresApp.cursos,
               contenido: CursosPage(
                 curriculo: contexto.curriculo,
                 publicados: contexto.publicados,
@@ -362,7 +360,6 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Exámenes',
               icono: Icons.assignment_outlined,
-              color: ColoresApp.examenes,
               contenido: ExamenesPage(
                 repositorio: _d.examenes,
                 servicio: _d.servicioExamenes,
@@ -381,13 +378,11 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Progreso',
               icono: Icons.insights_outlined,
-              color: ColoresApp.progreso,
               contenido: _miRuta(contexto, titulo: 'Progreso'),
             ),
             PestanaApp(
               etiqueta: 'Perfil',
               icono: Icons.person_outline,
-              color: ColoresApp.perfil,
               contenido: PerfilPage(
                 usuario: widget.usuario,
                 avatar: _avatar,

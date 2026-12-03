@@ -1,22 +1,20 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../core/presentation/colores_app.dart';
 import '../core/presentation/animaciones.dart';
-import '../core/presentation/fondo_sol.dart';
+import '../core/presentation/vidrio_liquido.dart';
 
 class PestanaApp {
   final String etiqueta;
   final IconData icono;
   final Widget contenido;
 
-  /// Color de su botón en la barra cuando está elegida.
-  final Color color;
-
   const PestanaApp({
     required this.etiqueta,
     required this.icono,
     required this.contenido,
-    this.color = ColoresApp.celeste,
   });
 }
 
@@ -27,14 +25,19 @@ class EstudianteShell extends StatefulWidget {
   final List<PestanaApp> pestanas;
   final ValueNotifier<int> indice;
 
-  /// Lo que va detrás de todas las pestañas (por defecto, el sol).
+  /// Lo que va detrás de todas las pestañas (la imagen y el líquido).
   final Widget fondo;
+
+  /// Dónde está el dedo (o el mouse) sobre la pantalla: el líquido del
+  /// fondo lo sigue.
+  final ValueNotifier<Offset?>? toque;
 
   const EstudianteShell({
     super.key,
     required this.pestanas,
     required this.indice,
-    this.fondo = const FondoSol(),
+    this.fondo = const SizedBox.shrink(),
+    this.toque,
   });
 
   @override
@@ -43,6 +46,8 @@ class EstudianteShell extends StatefulWidget {
 
 class _EstudianteShellState extends State<EstudianteShell> {
   final Set<int> _visitadas = {};
+
+  void _tocar(Offset? donde) => widget.toque?.value = donde;
 
   @override
   Widget build(BuildContext context) {
@@ -53,29 +58,42 @@ class _EstudianteShellState extends State<EstudianteShell> {
 
         return Scaffold(
           extendBody: true,
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              widget.fondo,
-              // Al cambiar de pestaña la página reaparece con un desenfoque
-              // corto. No se vuelve a crear: conserva su estado y no relee
-              // nada. Las pestañas ocultas no animan (no gastan batería).
-              ReaparicionDifuminada(
-                disparo: actual,
-                child: IndexedStack(
-                  index: actual,
-                  children: [
-                    for (final (i, pestana) in widget.pestanas.indexed)
-                      TickerMode(
-                        enabled: i == actual,
-                        child: _visitadas.contains(i)
-                            ? pestana.contenido
-                            : const SizedBox.shrink(),
-                      ),
-                  ],
-                ),
+          // Sigue al dedo sin quitarle los toques a la página.
+          body: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (e) => _tocar(e.localPosition),
+            onPointerMove: (e) => _tocar(e.localPosition),
+            onPointerUp: (_) => _tocar(null),
+            onPointerCancel: (_) => _tocar(null),
+            child: MouseRegion(
+              opaque: false,
+              onHover: (e) => _tocar(e.localPosition),
+              onExit: (_) => _tocar(null),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  widget.fondo,
+                  // Al cambiar de pestaña la página reaparece con un
+                  // desenfoque corto. No se vuelve a crear: conserva su
+                  // estado y no relee nada. Las pestañas ocultas no animan.
+                  ReaparicionDifuminada(
+                    disparo: actual,
+                    child: IndexedStack(
+                      index: actual,
+                      children: [
+                        for (final (i, pestana) in widget.pestanas.indexed)
+                          TickerMode(
+                            enabled: i == actual,
+                            child: _visitadas.contains(i)
+                                ? pestana.contenido
+                                : const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
           bottomNavigationBar: BarraNavegacionApp(
             pestanas: widget.pestanas,
@@ -88,10 +106,10 @@ class _EstudianteShellState extends State<EstudianteShell> {
   }
 }
 
-/// Barra flotante, como en la app anterior: la pestaña elegida es una
-/// pastilla rellena de su color con su nombre; las demás, solo el ícono en
-/// gris claro. Sin desenfoque (dentro de la app los paneles son planos para
-/// que los celulares de gama baja vayan fluidos).
+/// Barra flotante de vidrio líquido, en blanco y negro. La pestaña elegida
+/// lleva una burbuja blanca que, al cambiar, viaja estirándose como una
+/// gota (una bola grande y otra que la sigue más lento; un filtro las
+/// funde) y se recoge al llegar.
 class BarraNavegacionApp extends StatelessWidget {
   final List<PestanaApp> pestanas;
   final int actual;
@@ -104,37 +122,103 @@ class BarraNavegacionApp extends StatelessWidget {
     required this.alSeleccionar,
   });
 
+  /// Difumina las bolas y corta su borde: donde se tocan, se funden.
+  static final _gota = ImageFilter.compose(
+    outer: const ColorFilter.matrix(<double>[
+      1, 0, 0, 0, 0, //
+      0, 1, 0, 0, 0, //
+      0, 0, 1, 0, 0, //
+      0, 0, 0, 20, -2040, //
+    ]),
+    inner: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+  );
+
+  static const _viaje = Duration(milliseconds: 450);
+  static const _arrastre = Duration(milliseconds: 800);
+
   @override
   Widget build(BuildContext context) {
+    final quieto = sinAnimaciones(context);
+
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-      child: Container(
-        height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xF21A1A1A),
-          borderRadius: BorderRadius.circular(32),
-          border: Border.all(color: const Color(0x59FFFFFF), width: 0.6),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x66000000),
-              blurRadius: 24,
-              offset: Offset(0, 10),
-            ),
-          ],
+      child: VidrioLiquido(
+        radio: BorderRadius.circular(32),
+        child: SizedBox(
+          height: 64,
+          child: LayoutBuilder(
+            builder: (context, medidas) {
+              final ancho = medidas.maxWidth / pestanas.length;
+              final centro = ancho * (actual + 0.5);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: ImageFiltered(
+                        imageFilter: _gota,
+                        child: Stack(
+                          children: [
+                            _Bola(
+                              centro: centro,
+                              lado: 50,
+                              duracion: quieto ? Duration.zero : _viaje,
+                            ),
+                            _Bola(
+                              centro: centro,
+                              lado: 36,
+                              duracion: quieto ? Duration.zero : _arrastre,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (final (i, pestana) in pestanas.indexed)
+                        Expanded(
+                          child: _ItemBarra(
+                            pestana: pestana,
+                            activo: i == actual,
+                            alPresionar: () => alSeleccionar(i),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            for (final (i, pestana) in pestanas.indexed)
-              _ItemBarra(
-                pestana: pestana,
-                activo: i == actual,
-                alPresionar: () => alSeleccionar(i),
-              ),
-          ],
-        ),
+      ),
+    );
+  }
+}
+
+/// Una bola blanca de la burbuja, centrada en [centro] (horizontal).
+class _Bola extends StatelessWidget {
+  final double centro;
+  final double lado;
+  final Duration duracion;
+
+  const _Bola({
+    required this.centro,
+    required this.lado,
+    required this.duracion,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedPositioned(
+      duration: duracion,
+      curve: Curves.easeInOutCubic,
+      left: centro - lado / 2,
+      top: (64 - lado) / 2,
+      width: lado,
+      height: lado,
+      child: const DecoratedBox(
+        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
       ),
     );
   }
@@ -151,17 +235,8 @@ class _ItemBarra extends StatelessWidget {
     required this.alPresionar,
   });
 
-  static const _duracion = Duration(milliseconds: 280);
-
   @override
   Widget build(BuildContext context) {
-    final duracion = sinAnimaciones(context) ? Duration.zero : _duracion;
-    final color = pestana.color;
-    // Ícono y nombre en blanco; en negro si el color es claro (el dorado).
-    final contenido = color.computeLuminance() > 0.45
-        ? ColoresApp.fondo
-        : Colors.white;
-
     return Semantics(
       button: true,
       selected: activo,
@@ -170,46 +245,12 @@ class _ItemBarra extends StatelessWidget {
       child: GestureDetector(
         onTap: alPresionar,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: duracion,
-          curve: Curves.easeOutCubic,
-          constraints: const BoxConstraints(minWidth: 46, minHeight: 44),
-          padding: EdgeInsets.symmetric(
-            horizontal: activo ? 16 : 12,
-            vertical: 10,
-          ),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: activo ? 1 : 0),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                pestana.icono,
-                size: 22,
-                color: activo ? contenido : Colors.white54,
-              ),
-              // El nombre aparece (y la pastilla crece) solo en la elegida.
-              AnimatedSize(
-                duration: duracion,
-                curve: Curves.easeOutCubic,
-                child: activo
-                    ? Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: Text(
-                          pestana.etiqueta,
-                          maxLines: 1,
-                          style: TextStyle(
-                            color: contenido,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
+        child: SizedBox(
+          height: 64,
+          child: Icon(
+            pestana.icono,
+            size: 22,
+            color: activo ? ColoresApp.fondo : Colors.white60,
           ),
         ),
       ),
