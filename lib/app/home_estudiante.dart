@@ -74,6 +74,9 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
   void _ir(PestanaEstudiante pestana) => _pestana.value = pestana.index;
 
+  /// Para abrir el panel lateral del Perfil desde el avatar de Inicio.
+  final _claveShell = GlobalKey<ScaffoldState>();
+
   /// Su avatar: se ve en Inicio y en Perfil, y se cambia desde Perfil.
   late final ValueNotifier<AnimalAvatar> _avatar = ValueNotifier(
     AnimalAvatar.desde(widget.usuario.avatar),
@@ -297,6 +300,8 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
         return EstudianteShell(
           indice: _pestana,
+          claveScaffold: _claveShell,
+          panelPerfil: _perfil(contexto, margenInferior: 32),
           // La red de puntos: blanco, celeste y morado, muy tenue.
           fondo: const FondoPlexo(),
           pestanas: [
@@ -315,7 +320,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 ruta: contexto.ruta,
                 onAbrirTema: (tema, curso) => _abrirTema(contexto, tema, curso),
                 onVerRuta: () => _ir(PestanaEstudiante.progreso),
-                onAbrirPerfil: () => _ir(PestanaEstudiante.perfil),
+                onAbrirPerfil: () => _claveShell.currentState?.openEndDrawer(),
                 avatar: _avatar,
                 avisos: AvisosInicio(
                   repositorio: _d.avisos,
@@ -389,43 +394,49 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
               etiqueta: PestanaEstudiante.perfil.etiqueta,
               icono: Icons.person_outline,
               color: ColoresApp.perfil,
-              contenido: PerfilPage(
-                usuario: widget.usuario,
-                avatar: _avatar,
-                onCambiarAvatar: _cambiarAvatar,
-                onCerrarSesion: widget.onCerrarSesion,
-                actividad: ActividadAlumno.desde(
-                  fechas: contexto.actividad,
-                  inicio: contexto.matricula.fechaInicioAcademico,
-                  fin: contexto.matricula.fechaFin,
-                  hoy: DateTime.now(),
-                ),
-                onAbrirPremium: _abrirPremium,
-                onReportar: () => _reportar(
-                  context,
-                  TipoReporte.app,
-                  const ContextoReporte(titulo: 'Desde el perfil'),
-                ),
-                onMisReportes: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => MisReportesPage(
-                      repositorio: _d.reportes,
-                      uid: widget.usuario.uid,
-                    ),
-                  ),
-                ),
-                onDocente: () => _abrirDocente(
-                  // Matriculado: su propio temario (ya está leído).
-                  () async => contexto.curriculo,
-                ),
-                onEliminarCuenta: _d.eliminacion == null
-                    ? null
-                    : _abrirEliminarCuenta,
-              ),
+              contenido: _perfil(contexto),
             ),
           ],
         );
       },
+    );
+  }
+
+  /// El Perfil: hoy está en su pestaña y en el panel lateral que abre el
+  /// avatar de Inicio. Cuando Aportes ocupe la pestaña, quedará solo el
+  /// panel.
+  Widget _perfil(ContextoAcademico contexto, {double margenInferior = 120}) {
+    return PerfilPage(
+      usuario: widget.usuario,
+      avatar: _avatar,
+      onCambiarAvatar: _cambiarAvatar,
+      margenInferior: margenInferior,
+      onCerrarSesion: widget.onCerrarSesion,
+      actividad: ActividadAlumno.desde(
+        fechas: contexto.actividad,
+        inicio: contexto.matricula.fechaInicioAcademico,
+        fin: contexto.matricula.fechaFin,
+        hoy: DateTime.now(),
+      ),
+      onAbrirPremium: _abrirPremium,
+      onReportar: () => _reportar(
+        context,
+        TipoReporte.app,
+        const ContextoReporte(titulo: 'Desde el perfil'),
+      ),
+      onMisReportes: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => MisReportesPage(
+            repositorio: _d.reportes,
+            uid: widget.usuario.uid,
+          ),
+        ),
+      ),
+      onDocente: () => _abrirDocente(
+        // Matriculado: su propio temario (ya está leído).
+        () async => contexto.curriculo,
+      ),
+      onEliminarCuenta: _d.eliminacion == null ? null : _abrirEliminarCuenta,
     );
   }
 
