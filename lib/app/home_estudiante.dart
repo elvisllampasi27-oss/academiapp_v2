@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/presentation/avatar_constelacion.dart';
-import '../core/presentation/ajustes_prueba.dart';
+import '../core/presentation/colores_app.dart';
+import '../core/presentation/fondo_plexo.dart';
 import '../features/academic/domain/entities/curriculo.dart';
 import '../features/academic/domain/entities/curso.dart';
 import '../features/academic/domain/entities/tema.dart';
@@ -68,13 +69,19 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
   late Future<ContextoAcademico?> _contextoAcademico;
   final ValueNotifier<int> _pestana = ValueNotifier(0);
 
+  /// Color de cada pestaña (chakras), en el orden de la barra.
+  static const _coloresSeccion = [
+    ColoresApp.inicio,
+    ColoresApp.cursos,
+    ColoresApp.examenes,
+    ColoresApp.progreso,
+    ColoresApp.perfil,
+  ];
+
   /// Su avatar: se ve en Inicio y en Perfil, y se cambia desde Perfil.
   late final ValueNotifier<AnimalAvatar> _avatar = ValueNotifier(
     AnimalAvatar.desde(widget.usuario.avatar),
   );
-
-  /// Temporal: el fondo y el avatar se prueban desde Perfil.
-  final _ajustes = AjustesPrueba();
   int _recargas = 0;
 
   /// Si el puma del arranque ya terminó de formarse y se entró a la app.
@@ -109,7 +116,6 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
     _compras?.cancel();
     _pestana.dispose();
     _avatar.dispose();
-    _ajustes.dispose();
     super.dispose();
   }
 
@@ -295,11 +301,17 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
         return EstudianteShell(
           indice: _pestana,
-          fondo: FondoDePrueba(ajustes: _ajustes),
+          // El Amaru de puntos, del color de la sección elegida: al
+          // cambiar de pestaña, transmuta al color nuevo.
+          fondo: ValueListenableBuilder<int>(
+            valueListenable: _pestana,
+            builder: (context, i, _) => FondoPlexo(color: _coloresSeccion[i]),
+          ),
           pestanas: [
             PestanaApp(
               etiqueta: 'Inicio',
               icono: Icons.home_outlined,
+              color: ColoresApp.inicio,
               contenido: InicioPage(
                 nombre: widget.usuario.nombre,
                 hoy: DateTime.now(),
@@ -313,7 +325,6 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 onVerRuta: () => _pestana.value = 3,
                 onAbrirPerfil: () => _pestana.value = 4,
                 avatar: _avatar,
-                avatarConCirculo: _ajustes.avatarConCirculo,
                 avisos: AvisosInicio(
                   repositorio: _d.avisos,
                   versionId: contexto.matricula.versionId,
@@ -350,6 +361,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Cursos',
               icono: Icons.grid_view_rounded,
+              color: ColoresApp.cursos,
               contenido: CursosPage(
                 curriculo: contexto.curriculo,
                 publicados: contexto.publicados,
@@ -359,6 +371,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Exámenes',
               icono: Icons.assignment_outlined,
+              color: ColoresApp.examenes,
               contenido: ExamenesPage(
                 repositorio: _d.examenes,
                 servicio: _d.servicioExamenes,
@@ -377,16 +390,17 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             PestanaApp(
               etiqueta: 'Progreso',
               icono: Icons.insights_outlined,
+              color: ColoresApp.progreso,
               contenido: _miRuta(contexto),
             ),
             PestanaApp(
               etiqueta: 'Perfil',
               icono: Icons.person_outline,
+              color: ColoresApp.perfil,
               contenido: PerfilPage(
                 usuario: widget.usuario,
                 avatar: _avatar,
                 onCambiarAvatar: _cambiarAvatar,
-                ajustes: _ajustes,
                 onCerrarSesion: widget.onCerrarSesion,
                 actividad: ActividadAlumno.desde(
                   fechas: contexto.actividad,

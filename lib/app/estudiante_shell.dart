@@ -11,10 +11,14 @@ class PestanaApp {
   final IconData icono;
   final Widget contenido;
 
+  /// Su color (chakra): el de la burbuja cuando está elegida.
+  final Color color;
+
   const PestanaApp({
     required this.etiqueta,
     required this.icono,
     required this.contenido,
+    this.color = ColoresApp.texto,
   });
 }
 
@@ -25,7 +29,7 @@ class EstudianteShell extends StatefulWidget {
   final List<PestanaApp> pestanas;
   final ValueNotifier<int> indice;
 
-  /// Lo que va detrás de todas las pestañas (la red de puntos o la imagen).
+  /// Lo que va detrás de todas las pestañas (la red de puntos).
   final Widget fondo;
 
   const EstudianteShell({
@@ -86,10 +90,10 @@ class _EstudianteShellState extends State<EstudianteShell> {
   }
 }
 
-/// Barra flotante de vidrio líquido, en blanco y negro. La pestaña elegida
-/// lleva una burbuja blanca que, al cambiar, viaja estirándose como una
-/// gota (una bola grande y otra que la sigue más lento; un filtro las
-/// funde) y se recoge al llegar.
+/// Barra flotante de vidrio líquido. La pestaña elegida lleva una burbuja
+/// de su color que, al cambiar, viaja estirándose como una gota (una bola
+/// grande y otra que la sigue más lento; un filtro las funde) y en el
+/// camino transmuta al color de la pestaña nueva.
 class BarraNavegacionApp extends StatelessWidget {
   final List<PestanaApp> pestanas;
   final int actual;
@@ -119,6 +123,7 @@ class BarraNavegacionApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final quieto = sinAnimaciones(context);
+    final color = pestanas[actual].color;
 
     return SafeArea(
       top: false,
@@ -142,11 +147,13 @@ class BarraNavegacionApp extends StatelessWidget {
                             _Bola(
                               centro: centro,
                               lado: 50,
+                              color: color,
                               duracion: quieto ? Duration.zero : _viaje,
                             ),
                             _Bola(
                               centro: centro,
                               lado: 36,
+                              color: color,
                               duracion: quieto ? Duration.zero : _arrastre,
                             ),
                           ],
@@ -176,15 +183,18 @@ class BarraNavegacionApp extends StatelessWidget {
   }
 }
 
-/// Una bola blanca de la burbuja, centrada en [centro] (horizontal).
+/// Una bola de la burbuja, centrada en [centro] (horizontal). Cambia de
+/// color a la vez que viaja.
 class _Bola extends StatelessWidget {
   final double centro;
   final double lado;
+  final Color color;
   final Duration duracion;
 
   const _Bola({
     required this.centro,
     required this.lado,
+    required this.color,
     required this.duracion,
   });
 
@@ -197,8 +207,10 @@ class _Bola extends StatelessWidget {
       top: (64 - lado) / 2,
       width: lado,
       height: lado,
-      child: const DecoratedBox(
-        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+      child: AnimatedContainer(
+        duration: duracion,
+        curve: Curves.easeInOutCubic,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       ),
     );
   }

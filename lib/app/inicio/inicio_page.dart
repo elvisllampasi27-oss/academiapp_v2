@@ -55,9 +55,6 @@ class InicioPage extends StatelessWidget {
   /// Su avatar de constelación (arriba a la derecha; abre el perfil).
   final ValueNotifier<AnimalAvatar>? avatar;
 
-  /// Temporal: si el avatar va dentro de su círculo (se prueba en Perfil).
-  final ValueNotifier<bool>? avatarConCirculo;
-
   const InicioPage({
     super.key,
     required this.nombre,
@@ -77,7 +74,6 @@ class InicioPage extends StatelessWidget {
     this.pausa,
     this.onAbrirPremium,
     this.avatar,
-    this.avatarConCirculo,
   });
 
   /// El lunes en que retoma, si todavía no llega.
@@ -123,11 +119,7 @@ class InicioPage extends StatelessWidget {
           // Sin saludo: solo su avatar, que lleva al perfil.
           Align(
             alignment: Alignment.centerRight,
-            child: _Avatar(
-              avatar: avatar,
-              conCirculo: avatarConCirculo,
-              alPresionar: onAbrirPerfil,
-            ),
+            child: _Avatar(avatar: avatar, alPresionar: onAbrirPerfil),
           ),
           const SizedBox(height: 12),
           ?avisos,
@@ -197,23 +189,15 @@ class InicioPage extends StatelessWidget {
 /// Su avatar de constelación, en un círculo con borde dorado fino.
 class _Avatar extends StatelessWidget {
   final ValueNotifier<AnimalAvatar>? avatar;
-  final ValueNotifier<bool>? conCirculo;
   final VoidCallback alPresionar;
 
-  const _Avatar({
-    required this.avatar,
-    required this.conCirculo,
-    required this.alPresionar,
-  });
+  const _Avatar({required this.avatar, required this.alPresionar});
 
-  /// Si todavía no eligió: el cóndor, en su círculo.
+  /// Si todavía no eligió: el cóndor.
   static final _condor = ValueNotifier(AnimalAvatar.condor);
-  static final _siempre = ValueNotifier(true);
 
   @override
   Widget build(BuildContext context) {
-    final animal = avatar ?? _condor;
-    final circulo = conCirculo ?? _siempre;
     return Semantics(
       button: true,
       label: 'Perfil',
@@ -221,13 +205,11 @@ class _Avatar extends StatelessWidget {
       child: InkWell(
         onTap: alPresionar,
         customBorder: const CircleBorder(),
-        child: ListenableBuilder(
-          listenable: Listenable.merge([animal, circulo]),
-          builder: (context, _) => AvatarEnCirculo(
-            animal: animal.value,
-            tamano: 46,
-            conCirculo: circulo.value,
-          ),
+        // Solo el avatar, sin círculo.
+        child: ValueListenableBuilder<AnimalAvatar>(
+          valueListenable: avatar ?? _condor,
+          builder: (context, animal, _) =>
+              AvatarEnCirculo(animal: animal, tamano: 46, conCirculo: false),
         ),
       ),
     );

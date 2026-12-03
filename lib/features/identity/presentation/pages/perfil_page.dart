@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/presentation/avatar_constelacion.dart';
 import '../../../../core/presentation/colores_app.dart';
-import '../../../../core/presentation/ajustes_prueba.dart';
-import '../../../../core/presentation/fondo_plexo.dart';
 import '../../../../core/presentation/vidrio_liquido.dart';
 import '../../domain/entities/usuario_academiapp.dart';
 import '../../../../core/presentation/animaciones.dart';
@@ -31,9 +29,6 @@ class PerfilPage extends StatelessWidget {
   final ValueNotifier<AnimalAvatar>? avatar;
   final ValueChanged<AnimalAvatar>? onCambiarAvatar;
 
-  /// Temporal: para probar el fondo y el avatar (null: no se muestra).
-  final AjustesPrueba? ajustes;
-
   const PerfilPage({
     super.key,
     required this.usuario,
@@ -46,15 +41,10 @@ class PerfilPage extends StatelessWidget {
     this.onEliminarCuenta,
     this.avatar,
     this.onCambiarAvatar,
-    this.ajustes,
   });
 
-  /// Si todavía no eligió: el cóndor, en su círculo.
+  /// Si todavía no eligió: el cóndor.
   static final _condor = ValueNotifier(AnimalAvatar.condor);
-  static final _siempre = ValueNotifier(true);
-
-  ValueNotifier<AnimalAvatar> get _animal => avatar ?? _condor;
-  ValueNotifier<bool> get _circulo => ajustes?.avatarConCirculo ?? _siempre;
 
   Future<void> _elegirAvatar(BuildContext context, AnimalAvatar actual) async {
     // Ventana de vidrio líquido: se ve el fondo difuminado detrás.
@@ -78,10 +68,9 @@ class PerfilPage extends StatelessWidget {
         children: enCascada([
           Row(
             children: [
-              ListenableBuilder(
-                listenable: Listenable.merge([_animal, _circulo]),
-                builder: (context, _) {
-                  final animal = _animal.value;
+              ValueListenableBuilder<AnimalAvatar>(
+                valueListenable: avatar ?? _condor,
+                builder: (context, animal, _) {
                   return Semantics(
                     button: onCambiarAvatar != null,
                     label: 'Avatar: ${animal.nombre}',
@@ -91,10 +80,11 @@ class PerfilPage extends StatelessWidget {
                       onTap: onCambiarAvatar == null
                           ? null
                           : () => _elegirAvatar(context, animal),
+                      // Solo el avatar, sin círculo.
                       child: AvatarEnCirculo(
                         animal: animal,
                         tamano: 64,
-                        conCirculo: _circulo.value,
+                        conCirculo: false,
                       ),
                     ),
                   );
@@ -213,10 +203,6 @@ class PerfilPage extends StatelessWidget {
               onTap: abrirPoliticaPrivacidad,
             ),
           ),
-          if (ajustes case final ajustes?) ...[
-            const SizedBox(height: 16),
-            _PanelPrueba(ajustes: ajustes),
-          ],
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,
@@ -340,105 +326,6 @@ class _OpcionAvatar extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Temporal: probar el fondo y el avatar en el celular. Cada fila muestra
-/// lo elegido para dictarlo luego ("Red ola, animado, sin círculo").
-class _PanelPrueba extends StatelessWidget {
-  final AjustesPrueba ajustes;
-
-  const _PanelPrueba({required this.ajustes});
-
-  @override
-  Widget build(BuildContext context) {
-    final a = ajustes;
-    return ListenableBuilder(
-      listenable: Listenable.merge([a.cambiosDelFondo, a.avatarConCirculo]),
-      builder: (context, _) => Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ColoresApp.borde),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Probar (temporal)',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            _Opciones<FondoApp>(
-              titulo: 'Fondo',
-              opciones: {for (final e in FondoApp.values) e: e.nombre},
-              elegida: a.fondo.value,
-              alElegir: (e) => a.fondo.value = e,
-            ),
-            if (a.fondo.value.plexo != null)
-              _Opciones<ColorPlexo>(
-                titulo: 'Color',
-                opciones: {for (final e in ColorPlexo.values) e: e.nombre},
-                elegida: a.color.value,
-                alElegir: (e) => a.color.value = e,
-              ),
-            _Opciones<bool>(
-              titulo: 'Avatar',
-              opciones: const {true: 'Con círculo', false: 'Sin círculo'},
-              elegida: a.avatarConCirculo.value,
-              alElegir: (e) => a.avatarConCirculo.value = e,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Opciones<T> extends StatelessWidget {
-  final String titulo;
-  final Map<T, String> opciones;
-  final T elegida;
-  final ValueChanged<T> alElegir;
-
-  const _Opciones({
-    required this.titulo,
-    required this.opciones,
-    required this.elegida,
-    required this.alElegir,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 64,
-            child: Text(
-              titulo,
-              style: const TextStyle(color: ColoresApp.apagado),
-            ),
-          ),
-          Expanded(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final valor in opciones.keys)
-                  ChoiceChip(
-                    label: Text(opciones[valor]!),
-                    selected: valor == elegida,
-                    showCheckmark: false,
-                    onSelected: (_) => alElegir(valor),
-                  ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
