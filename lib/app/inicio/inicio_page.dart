@@ -55,6 +55,9 @@ class InicioPage extends StatelessWidget {
   /// Su avatar de constelación (arriba a la derecha; abre el perfil).
   final ValueNotifier<AnimalAvatar>? avatar;
 
+  /// Temporal: si el avatar va dentro de su círculo (se prueba en Perfil).
+  final ValueNotifier<bool>? avatarConCirculo;
+
   const InicioPage({
     super.key,
     required this.nombre,
@@ -74,6 +77,7 @@ class InicioPage extends StatelessWidget {
     this.pausa,
     this.onAbrirPremium,
     this.avatar,
+    this.avatarConCirculo,
   });
 
   /// El lunes en que retoma, si todavía no llega.
@@ -119,7 +123,11 @@ class InicioPage extends StatelessWidget {
           // Sin saludo: solo su avatar, que lleva al perfil.
           Align(
             alignment: Alignment.centerRight,
-            child: _Avatar(avatar: avatar, alPresionar: onAbrirPerfil),
+            child: _Avatar(
+              avatar: avatar,
+              conCirculo: avatarConCirculo,
+              alPresionar: onAbrirPerfil,
+            ),
           ),
           const SizedBox(height: 12),
           ?avisos,
@@ -135,9 +143,13 @@ class InicioPage extends StatelessWidget {
                   : semanaDelPlan(inicioPlan!, retoma),
             )
           else ...[
+            TituloSeccion(
+              titulo: 'Tu ruta de hoy',
+              detalle: numeroDia == null ? null : 'Día $numeroDia',
+            ),
+            const SizedBox(height: 10),
             _TarjetaHoy(
               dia: dia,
-              numeroDia: numeroDia,
               practicados: practicados,
               curso: _curso,
               onAbrirTema: onAbrirTema,
@@ -150,7 +162,6 @@ class InicioPage extends StatelessWidget {
           ],
           const SizedBox(height: 24),
           TituloSeccion(
-            icono: ChipIcono.icono(Icons.track_changes, ColoresApp.texto),
             titulo: 'Para reforzar',
             accion: 'Ver ruta',
             alAccion: onVerRuta,
@@ -186,15 +197,23 @@ class InicioPage extends StatelessWidget {
 /// Su avatar de constelación, en un círculo con borde dorado fino.
 class _Avatar extends StatelessWidget {
   final ValueNotifier<AnimalAvatar>? avatar;
+  final ValueNotifier<bool>? conCirculo;
   final VoidCallback alPresionar;
 
-  const _Avatar({required this.avatar, required this.alPresionar});
+  const _Avatar({
+    required this.avatar,
+    required this.conCirculo,
+    required this.alPresionar,
+  });
 
-  /// Si todavía no eligió: el cóndor.
+  /// Si todavía no eligió: el cóndor, en su círculo.
   static final _condor = ValueNotifier(AnimalAvatar.condor);
+  static final _siempre = ValueNotifier(true);
 
   @override
   Widget build(BuildContext context) {
+    final animal = avatar ?? _condor;
+    final circulo = conCirculo ?? _siempre;
     return Semantics(
       button: true,
       label: 'Perfil',
@@ -202,22 +221,12 @@ class _Avatar extends StatelessWidget {
       child: InkWell(
         onTap: alPresionar,
         customBorder: const CircleBorder(),
-        child: Container(
-          width: 46,
-          height: 46,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: ColoresApp.doradoClaro.withValues(alpha: 0.08),
-            border: Border.all(
-              color: ColoresApp.doradoClaro.withValues(alpha: 0.5),
-              width: 0.6,
-            ),
-          ),
-          child: ValueListenableBuilder<AnimalAvatar>(
-            valueListenable: avatar ?? _condor,
-            builder: (context, animal, _) =>
-                AvatarConstelacion(animal: animal, tamano: 34),
+        child: ListenableBuilder(
+          listenable: Listenable.merge([animal, circulo]),
+          builder: (context, _) => AvatarEnCirculo(
+            animal: animal.value,
+            tamano: 46,
+            conCirculo: circulo.value,
           ),
         ),
       ),
@@ -225,34 +234,39 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-/// Título de una sección del inicio: su ícono, el nombre y un enlace.
+/// Título de una sección del inicio: el nombre, un dato a la derecha
+/// (opcional) o un enlace.
 class TituloSeccion extends StatelessWidget {
-  final Widget icono;
   final String titulo;
+  final String? detalle;
   final String? accion;
   final VoidCallback? alAccion;
 
   const TituloSeccion({
     super.key,
-    required this.icono,
     required this.titulo,
+    this.detalle,
     this.accion,
     this.alAccion,
   });
 
   @override
   Widget build(BuildContext context) {
+    final detalle = this.detalle;
     final accion = this.accion;
     return Row(
       children: [
-        icono,
-        const SizedBox(width: 10),
         Expanded(
           child: Text(
             titulo,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
         ),
+        if (detalle != null)
+          Text(
+            detalle,
+            style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
+          ),
         if (accion != null)
           TextButton(
             onPressed: alAccion,
@@ -414,9 +428,6 @@ class _TarjetaRetoma extends StatelessWidget {
 
 class _TarjetaHoy extends StatelessWidget {
   final ContextoDiaEstudiante dia;
-
-  /// Su día académico (null en pausa o antes de retomar).
-  final int? numeroDia;
   final Set<String> practicados;
   final Curso? Function(String? id) curso;
   final void Function(Tema tema, Curso? curso) onAbrirTema;
@@ -426,7 +437,6 @@ class _TarjetaHoy extends StatelessWidget {
 
   const _TarjetaHoy({
     required this.dia,
-    this.numeroDia,
     required this.practicados,
     required this.curso,
     required this.onAbrirTema,
@@ -469,37 +479,11 @@ class _TarjetaHoy extends StatelessWidget {
           if (tema.id == actividad.temaId) tema,
     ];
 
-    final numero = numeroDia;
-    final titulo = Row(
-      children: [
-        ChipIcono.icono(Icons.calendar_today_outlined, ColoresApp.texto),
-        const SizedBox(width: 10),
-        const Expanded(
-          child: Text(
-            'Tu ruta de hoy',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-        ),
-        if (numero != null)
-          Text(
-            'Día $numero',
-            style: const TextStyle(fontSize: 12.5, color: ColoresApp.apagado),
-          ),
-      ],
-    );
-
     if (temas.isEmpty) {
-      return _Panel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            titulo,
-            const SizedBox(height: 10),
-            const Text(
-              'Los temas de hoy todavía no han sido publicados.',
-              style: TextStyle(color: ColoresApp.apagado),
-            ),
-          ],
+      return const _Panel(
+        child: Text(
+          'Los temas de hoy todavía no han sido publicados.',
+          style: TextStyle(color: ColoresApp.apagado),
         ),
       );
     }
@@ -510,8 +494,6 @@ class _TarjetaHoy extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          titulo,
-          const SizedBox(height: 10),
           Text(
             '$hechos de ${temas.length} temas',
             style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),

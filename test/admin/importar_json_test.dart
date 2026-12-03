@@ -105,6 +105,7 @@ void main() {
       tituloExamen('exonerados', '2025-11-16'),
       'Exonerados · 16 nov 2025',
     );
+    expect(tituloExamen('cepre', '2025-07-06'), 'CEPRE · 6 jul 2025');
   });
 
   testWidgets('el diálogo revisa el JSON y devuelve lo elegido', (

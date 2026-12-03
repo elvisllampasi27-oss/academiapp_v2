@@ -695,6 +695,7 @@ class _DialogoDatosExamenState extends State<_DialogoDatosExamen> {
                 for (final (valor, etiqueta) in const [
                   ('exonerados', 'Exonerados'),
                   ('ordinario', 'Ordinario'),
+                  ('cepre', 'CEPRE'),
                 ])
                   ChoiceChip(
                     label: Text(etiqueta),

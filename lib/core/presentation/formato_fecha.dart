@@ -23,9 +23,28 @@ const _meses = [
   'dic',
 ];
 
+const _mesesLargos = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'setiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
 /// "Sábado 31 oct". Sin paquetes extra: solo lo que la app necesita.
 String fechaCorta(DateTime fecha) =>
     '${_dias[fecha.weekday - 1]} ${fecha.day} ${_meses[fecha.month - 1]}';
+
+/// "19 de febrero".
+String fechaLarga(DateTime fecha) =>
+    '${fecha.day} de ${_mesesLargos[fecha.month - 1]}';
 
 /// "7:00 p. m." (como se escribe en Perú).
 String horaCorta(DateTime fecha) {

@@ -6,20 +6,22 @@ import 'colores_app.dart';
 
 /// Cómo ilumina el sol del fondo.
 enum EstiloSol {
-  /// C: la luz entra al círculo desde su borde izquierdo.
-  haciaAdentro('C'),
-
   /// D: el círculo es negro y la luz sale hacia afuera, lejos.
-  haciaAfuera('D');
+  halo('D'),
 
-  final String letra;
+  /// D con rayos: además salen extensiones de distinto largo, como la
+  /// corona de un eclipse.
+  rayos('Rayos');
 
-  const EstiloSol(this.letra);
+  final String nombre;
+
+  const EstiloSol(this.nombre);
 }
 
-/// Fondo de la app: negro con un "sol" grande arriba a la derecha (medio
-/// fuera de la pantalla) iluminado por su borde izquierdo. Es un dibujo
-/// quieto: se pinta una vez y se guarda, así que no pesa en gama baja.
+/// Fondo de la app: negro con un "sol" arriba a la derecha (medio fuera de
+/// la pantalla): un círculo negro cuya luz sale por su borde hacia afuera.
+/// Es un dibujo quieto: se pinta una vez y se guarda, así que no pesa en
+/// gama baja.
 class FondoSol extends StatelessWidget {
   final EstiloSol estilo;
 
@@ -28,8 +30,8 @@ class FondoSol extends StatelessWidget {
 
   const FondoSol({
     super.key,
-    this.estilo = EstiloSol.haciaAfuera,
-    this.tamano = 0.7,
+    this.estilo = EstiloSol.halo,
+    this.tamano = 0.4,
   });
 
   @override
@@ -65,12 +67,10 @@ class _PintorSol extends CustomPainter {
     );
     final escala = diametro / 380;
 
-    switch (estilo) {
-      case EstiloSol.haciaAdentro:
-        _haciaAdentro(canvas, centro, radio, escala);
-      case EstiloSol.haciaAfuera:
-        _haciaAfuera(canvas, centro, radio, escala);
-    }
+    _halo(canvas, centro, radio, escala);
+    if (estilo == EstiloSol.rayos) _rayos(canvas, centro, radio, escala);
+    canvas.drawCircle(centro, radio, Paint()..color = ColoresApp.fondo);
+    _bordeInterior(canvas, centro, radio, Offset(2 * escala, 0), 1, 0.9);
   }
 
   /// Brillo de un círculo corrido [corrimiento] y difuminado [sigma].
@@ -121,37 +121,58 @@ class _PintorSol extends CustomPainter {
     canvas.restore();
   }
 
-  void _haciaAdentro(Canvas canvas, Offset centro, double radio, double e) {
-    _brillo(canvas, centro, radio, Offset(-14 * e, 4 * e), 22 * e, 0.22);
-    _brillo(canvas, centro, radio, Offset(-30 * e, 10 * e), 60 * e, 0.10);
-    canvas.drawCircle(
-      centro,
-      radio,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(0.36, -0.16),
-          colors: [
-            ColoresApp.fondo,
-            ColoresApp.fondo,
-            Color(0xFF161616),
-            Color(0xFF3A3A3A),
-            Color(0xFF8A8A8A),
-          ],
-          stops: [0, 0.52, 0.70, 0.86, 0.96],
-        ).createShader(Rect.fromCircle(center: centro, radius: radio)),
-    );
-    _bordeInterior(canvas, centro, radio, Offset(14 * e, 6 * e), 8 * e, 0.95);
-    _bordeInterior(canvas, centro, radio, Offset(34 * e, 10 * e), 25 * e, 0.4);
-  }
-
-  void _haciaAfuera(Canvas canvas, Offset centro, double radio, double e) {
+  /// La luz que sale del borde, sobre todo por la izquierda, y se apaga
+  /// lejos.
+  void _halo(Canvas canvas, Offset centro, double radio, double e) {
     _brillo(canvas, centro, radio, Offset(-90 * e, 16 * e), 120 * e, 0.08);
     _brillo(canvas, centro, radio, Offset(-60 * e, 10 * e), 80 * e, 0.18);
     _brillo(canvas, centro, radio, Offset(-30 * e, 4 * e), 40 * e, 0.32);
     _brillo(canvas, centro, radio, Offset(-12 * e, 0), 15 * e, 0.55);
     _brillo(canvas, centro, radio, Offset(-3 * e, 0), 3 * e, 0.95);
-    canvas.drawCircle(centro, radio, Paint()..color = ColoresApp.fondo);
-    _bordeInterior(canvas, centro, radio, Offset(2 * e, 0), 1, 0.9);
+  }
+
+  /// Extensiones que salen del círculo, cada una de distinto largo y
+  /// grosor (siempre las mismas: la semilla es fija). Más brillantes junto
+  /// al borde y se apagan hacia la punta.
+  void _rayos(Canvas canvas, Offset centro, double radio, double e) {
+    final azar = math.Random(7);
+    const cantidad = 34;
+    final alcance = radio * 1.9;
+    final rayos = Path();
+
+    for (var i = 0; i < cantidad; i++) {
+      final angulo =
+          2 * math.pi * i / cantidad + (azar.nextDouble() - 0.5) * 0.12;
+      final suerte = azar.nextDouble();
+      final largo = radio * (0.12 + 0.78 * suerte * suerte);
+      final abierto = 0.025 + 0.045 * azar.nextDouble();
+      final punta = centro + Offset.fromDirection(angulo, radio + largo);
+      rayos
+        ..moveTo(
+          centro.dx + radio * math.cos(angulo - abierto),
+          centro.dy + radio * math.sin(angulo - abierto),
+        )
+        ..lineTo(punta.dx, punta.dy)
+        ..lineTo(
+          centro.dx + radio * math.cos(angulo + abierto),
+          centro.dy + radio * math.sin(angulo + abierto),
+        )
+        ..close();
+    }
+
+    canvas.drawPath(
+      rayos,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            _blanco.withValues(alpha: 0.75),
+            _blanco.withValues(alpha: 0.75),
+            _blanco.withValues(alpha: 0),
+          ],
+          stops: [0, radio / alcance, 1],
+        ).createShader(Rect.fromCircle(center: centro, radius: alcance))
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * e),
+    );
   }
 
   @override

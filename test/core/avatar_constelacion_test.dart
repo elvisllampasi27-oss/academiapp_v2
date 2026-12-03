@@ -60,11 +60,15 @@ void main() {
     // Los avatares se mueven siempre: se avanza el reloj en vez de esperar
     // a que todo se quede quieto (y a que termine la entrada en cascada).
     await tester.pump(const Duration(seconds: 2));
+    // La ventana sube desde abajo: un cuadro para que arranque y otro para
+    // que termine de subir.
     await tester.tap(find.text('Cambiar avatar'));
+    await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Elige tu avatar'), findsOneWidget);
 
     await tester.tap(find.text('Colibrí'));
+    await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(elegidos, [AnimalAvatar.colibri]);
     expect(find.text('Elige tu avatar'), findsNothing);

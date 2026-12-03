@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/presentation/animaciones.dart';
-import '../../../core/presentation/chip_icono.dart';
 import '../../../core/presentation/colores_app.dart';
-import '../../../core/presentation/icono_cerebro_play.dart';
 import '../domain/relevancia_seminario.dart';
 import '../domain/seminario.dart';
 import 'tarjeta_seminario.dart';
@@ -92,14 +90,6 @@ class _SeminariosInicioState extends State<SeminariosInicio> {
                     children: [
                       Row(
                         children: [
-                          const ChipIcono(
-                            color: ColoresApp.texto,
-                            child: IconoCerebroPlay(
-                              tamano: 18,
-                              color: ColoresApp.texto,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
                           const Expanded(
                             child: Text(
                               'Seminarios',

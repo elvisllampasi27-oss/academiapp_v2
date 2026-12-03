@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/presentation/avatar_constelacion.dart';
 import '../../../../core/presentation/colores_app.dart';
+import '../../../../core/presentation/ajustes_prueba.dart';
+import '../../../../core/presentation/fondo_animado.dart';
 import '../../../../core/presentation/fondo_sol.dart';
 import '../../domain/entities/usuario_academiapp.dart';
 import '../../../../core/presentation/animaciones.dart';
@@ -29,9 +31,8 @@ class PerfilPage extends StatelessWidget {
   final ValueNotifier<AnimalAvatar>? avatar;
   final ValueChanged<AnimalAvatar>? onCambiarAvatar;
 
-  /// Temporal: para probar los dos soles de fondo (null: no se muestra).
-  final ValueNotifier<EstiloSol>? sol;
-  final ValueNotifier<double>? tamanoSol;
+  /// Temporal: para probar el fondo y el avatar (null: no se muestra).
+  final AjustesPrueba? ajustes;
 
   const PerfilPage({
     super.key,
@@ -45,12 +46,15 @@ class PerfilPage extends StatelessWidget {
     this.onEliminarCuenta,
     this.avatar,
     this.onCambiarAvatar,
-    this.sol,
-    this.tamanoSol,
+    this.ajustes,
   });
 
-  /// Si todavía no eligió: el cóndor.
+  /// Si todavía no eligió: el cóndor, en su círculo.
   static final _condor = ValueNotifier(AnimalAvatar.condor);
+  static final _siempre = ValueNotifier(true);
+
+  ValueNotifier<AnimalAvatar> get _animal => avatar ?? _condor;
+  ValueNotifier<bool> get _circulo => ajustes?.avatarConCirculo ?? _siempre;
 
   Future<void> _elegirAvatar(BuildContext context, AnimalAvatar actual) async {
     final elegido = await showModalBottomSheet<AnimalAvatar>(
@@ -73,33 +77,27 @@ class PerfilPage extends StatelessWidget {
         children: enCascada([
           Row(
             children: [
-              ValueListenableBuilder<AnimalAvatar>(
-                valueListenable: avatar ?? _condor,
-                builder: (context, animal, _) => Semantics(
-                  button: onCambiarAvatar != null,
-                  label: 'Avatar: ${animal.nombre}',
-                  excludeSemantics: true,
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: onCambiarAvatar == null
-                        ? null
-                        : () => _elegirAvatar(context, animal),
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: ColoresApp.doradoClaro.withValues(alpha: 0.07),
-                        border: Border.all(
-                          color: ColoresApp.doradoClaro.withValues(alpha: 0.5),
-                          width: 0.6,
-                        ),
+              ListenableBuilder(
+                listenable: Listenable.merge([_animal, _circulo]),
+                builder: (context, _) {
+                  final animal = _animal.value;
+                  return Semantics(
+                    button: onCambiarAvatar != null,
+                    label: 'Avatar: ${animal.nombre}',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onCambiarAvatar == null
+                          ? null
+                          : () => _elegirAvatar(context, animal),
+                      child: AvatarEnCirculo(
+                        animal: animal,
+                        tamano: 64,
+                        conCirculo: _circulo.value,
                       ),
-                      child: AvatarConstelacion(animal: animal, tamano: 48),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -211,9 +209,9 @@ class PerfilPage extends StatelessWidget {
               onTap: abrirPoliticaPrivacidad,
             ),
           ),
-          if (sol case final sol?) ...[
+          if (ajustes case final ajustes?) ...[
             const SizedBox(height: 16),
-            _ProbarSol(sol: sol, tamano: tamanoSol),
+            _PanelPrueba(ajustes: ajustes),
           ],
           const SizedBox(height: 16),
           Align(
@@ -343,60 +341,141 @@ class _OpcionAvatar extends StatelessWidget {
   }
 }
 
-/// Temporal: elegir entre los dos soles de fondo para verlos en el celular.
-class _ProbarSol extends StatelessWidget {
-  final ValueNotifier<EstiloSol> sol;
-  final ValueNotifier<double>? tamano;
+/// Temporal: probar el fondo y el avatar en el celular. Cada fila muestra
+/// lo elegido para dictarlo luego ("Rayos, 40 %; Líquido, 60 %; sin
+/// círculo").
+class _PanelPrueba extends StatelessWidget {
+  final AjustesPrueba ajustes;
 
-  const _ProbarSol({required this.sol, this.tamano});
+  const _PanelPrueba({required this.ajustes});
 
   @override
   Widget build(BuildContext context) {
-    final tamano = this.tamano;
+    final a = ajustes;
     return ListenableBuilder(
-      listenable: Listenable.merge([sol, if (tamano != null) tamano]),
-      builder: (context, _) => Column(
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Probar fondo',
-                  style: TextStyle(color: ColoresApp.apagado),
-                ),
+      listenable: Listenable.merge([a.fondo, a.avatarConCirculo]),
+      builder: (context, _) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: ColoresApp.borde),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Probar (temporal)',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            _Opciones<EstiloSol>(
+              titulo: 'Sol',
+              opciones: {for (final e in EstiloSol.values) e: e.nombre},
+              elegida: a.sol.value,
+              alElegir: (e) => a.sol.value = e,
+            ),
+            _Deslizador(titulo: 'Tamaño del sol', valor: a.tamanoSol),
+            _Opciones<AnimacionFondo>(
+              titulo: 'Fondo',
+              opciones: {for (final e in AnimacionFondo.values) e: e.nombre},
+              elegida: a.animacion.value,
+              alElegir: (e) => a.animacion.value = e,
+            ),
+            if (a.animacion.value != AnimacionFondo.ninguna)
+              _Deslizador(
+                titulo: 'Tamaño del fondo',
+                valor: a.tamanoAnimacion,
+                minimo: 0.1,
               ),
-              for (final estilo in EstiloSol.values)
-                Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: ChoiceChip(
-                    label: Text(estilo.letra),
-                    selected: estilo == sol.value,
-                    showCheckmark: false,
-                    onSelected: (_) => sol.value = estilo,
-                  ),
-                ),
-            ],
+            _Opciones<bool>(
+              titulo: 'Avatar',
+              opciones: const {true: 'Con círculo', false: 'Sin círculo'},
+              elegida: a.avatarConCirculo.value,
+              alElegir: (e) => a.avatarConCirculo.value = e,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Opciones<T> extends StatelessWidget {
+  final String titulo;
+  final Map<T, String> opciones;
+  final T elegida;
+  final ValueChanged<T> alElegir;
+
+  const _Opciones({
+    required this.titulo,
+    required this.opciones,
+    required this.elegida,
+    required this.alElegir,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 64,
+            child: Text(
+              titulo,
+              style: const TextStyle(color: ColoresApp.apagado),
+            ),
           ),
-          if (tamano != null)
-            Row(
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
               children: [
-                Text(
-                  'Tamaño ${(tamano.value * 100).round()} %',
-                  style: const TextStyle(color: ColoresApp.apagado),
-                ),
-                Expanded(
-                  child: Slider(
-                    value: tamano.value,
-                    min: 0.3,
-                    max: 1.0,
-                    divisions: 14,
-                    onChanged: (valor) => tamano.value = valor,
+                for (final valor in opciones.keys)
+                  ChoiceChip(
+                    label: Text(opciones[valor]!),
+                    selected: valor == elegida,
+                    showCheckmark: false,
+                    onSelected: (_) => alElegir(valor),
                   ),
-                ),
               ],
             ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _Deslizador extends StatelessWidget {
+  final String titulo;
+  final ValueNotifier<double> valor;
+  final double minimo;
+
+  const _Deslizador({
+    required this.titulo,
+    required this.valor,
+    this.minimo = 0.2,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          '$titulo ${(valor.value * 100).round()} %',
+          style: const TextStyle(fontSize: 13, color: ColoresApp.apagado),
+        ),
+        Expanded(
+          child: Slider(
+            value: valor.value,
+            min: minimo,
+            max: 1.0,
+            divisions: ((1 - minimo) * 20).round(),
+            onChanged: (nuevo) => valor.value = nuevo,
+          ),
+        ),
+      ],
     );
   }
 }

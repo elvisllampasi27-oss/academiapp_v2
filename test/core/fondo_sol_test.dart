@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   for (final estilo in EstiloSol.values) {
-    testWidgets('el sol ${estilo.letra} se dibuja sin estorbar los toques', (
+    testWidgets('el sol ${estilo.nombre} se dibuja sin estorbar los toques', (
       tester,
     ) async {
       var toques = 0;
@@ -35,7 +35,9 @@ void main() {
 
     // El círculo es oscuro: solo su borde izquierdo brilla. (Un error lo
     // pintaba entero de blanco.)
-    testWidgets('el sol ${estilo.letra} es oscuro por dentro', (tester) async {
+    testWidgets('el sol ${estilo.nombre} es oscuro por dentro', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(400, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -58,8 +60,8 @@ void main() {
         return imagen.toByteData();
       });
       // Un punto dentro del círculo, lejos de su borde izquierdo.
-      const x = 360;
-      const y = 90;
+      const x = 380;
+      const y = 60;
       final rojo = datos!.getUint8((y * 400 + x) * 4);
       expect(rojo, lessThan(60));
     });

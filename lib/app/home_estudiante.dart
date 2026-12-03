@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/presentation/avatar_constelacion.dart';
 import '../core/presentation/colores_app.dart';
-import '../core/presentation/fondo_sol.dart';
+import '../core/presentation/ajustes_prueba.dart';
 import '../features/academic/domain/entities/curriculo.dart';
 import '../features/academic/domain/entities/curso.dart';
 import '../features/academic/domain/entities/tema.dart';
@@ -74,10 +74,8 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
     AnimalAvatar.desde(widget.usuario.avatar),
   );
 
-  /// Temporal: qué sol se ve de fondo, para elegir entre los dos en el
-  /// celular (se cambia desde Perfil). Luego queda solo el elegido.
-  final ValueNotifier<EstiloSol> _sol = ValueNotifier(EstiloSol.haciaAfuera);
-  final ValueNotifier<double> _tamanoSol = ValueNotifier(0.7);
+  /// Temporal: el fondo y el avatar se prueban desde Perfil.
+  final _ajustes = AjustesPrueba();
   int _recargas = 0;
 
   /// Si el puma del arranque ya terminó de formarse y se entró a la app.
@@ -112,8 +110,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
     _compras?.cancel();
     _pestana.dispose();
     _avatar.dispose();
-    _sol.dispose();
-    _tamanoSol.dispose();
+    _ajustes.dispose();
     super.dispose();
   }
 
@@ -299,11 +296,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
 
         return EstudianteShell(
           indice: _pestana,
-          fondo: ListenableBuilder(
-            listenable: Listenable.merge([_sol, _tamanoSol]),
-            builder: (context, _) =>
-                FondoSol(estilo: _sol.value, tamano: _tamanoSol.value),
-          ),
+          fondo: FondoDePrueba(ajustes: _ajustes),
           pestanas: [
             PestanaApp(
               etiqueta: 'Inicio',
@@ -322,6 +315,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 onVerRuta: () => _pestana.value = 3,
                 onAbrirPerfil: () => _pestana.value = 4,
                 avatar: _avatar,
+                avatarConCirculo: _ajustes.avatarConCirculo,
                 avisos: AvisosInicio(
                   repositorio: _d.avisos,
                   versionId: contexto.matricula.versionId,
@@ -398,8 +392,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 usuario: widget.usuario,
                 avatar: _avatar,
                 onCambiarAvatar: _cambiarAvatar,
-                sol: _sol,
-                tamanoSol: _tamanoSol,
+                ajustes: _ajustes,
                 onCerrarSesion: widget.onCerrarSesion,
                 actividad: ActividadAlumno.desde(
                   fechas: contexto.actividad,

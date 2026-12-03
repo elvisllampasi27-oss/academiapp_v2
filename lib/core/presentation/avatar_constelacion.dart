@@ -213,3 +213,43 @@ class _PintorConstelacion extends CustomPainter {
   bool shouldRepaint(_PintorConstelacion anterior) =>
       anterior.animal != animal || anterior.reloj != reloj;
 }
+
+/// El avatar dentro de un círculo con borde dorado fino o, si [conCirculo]
+/// es false, solo (más grande, sin marco).
+class AvatarEnCirculo extends StatelessWidget {
+  final AnimalAvatar animal;
+
+  /// Lado del círculo (y del avatar cuando va sin círculo).
+  final double tamano;
+  final bool conCirculo;
+
+  const AvatarEnCirculo({
+    super.key,
+    required this.animal,
+    required this.tamano,
+    this.conCirculo = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: tamano,
+      height: tamano,
+      alignment: Alignment.center,
+      decoration: conCirculo
+          ? BoxDecoration(
+              shape: BoxShape.circle,
+              color: ColoresApp.doradoClaro.withValues(alpha: 0.08),
+              border: Border.all(
+                color: ColoresApp.doradoClaro.withValues(alpha: 0.5),
+                width: 0.6,
+              ),
+            )
+          : null,
+      child: AvatarConstelacion(
+        animal: animal,
+        tamano: conCirculo ? tamano * 0.74 : tamano,
+      ),
+    );
+  }
+}

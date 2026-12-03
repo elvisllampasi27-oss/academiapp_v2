@@ -157,15 +157,9 @@ class _ExamenesPageState extends State<ExamenesPage> {
               const SizedBox(height: 12),
               SegmentedButton<TipoExamen>(
                 showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
-                    value: TipoExamen.ordinario,
-                    label: Text('Ordinario'),
-                  ),
-                  ButtonSegment(
-                    value: TipoExamen.exonerados,
-                    label: Text('Exonerados'),
-                  ),
+                segments: [
+                  for (final tipo in TipoExamen.values)
+                    ButtonSegment(value: tipo, label: Text(tipo.nombre)),
                 ],
                 selected: {_tipo},
                 onSelectionChanged: (valor) => setState(() {
@@ -195,9 +189,7 @@ class _ExamenesPageState extends State<ExamenesPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Text(
-                    _tipo == TipoExamen.ordinario
-                        ? 'Aún no hay exámenes Ordinario cargados.'
-                        : 'Aún no hay exámenes Exonerados cargados.',
+                    'Aún no hay exámenes ${_tipo.nombre} cargados.',
                     style: const TextStyle(color: ColoresApp.apagado),
                   ),
                 )

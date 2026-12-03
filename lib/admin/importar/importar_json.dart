@@ -277,6 +277,10 @@ String tituloExamen(String tipo, String fechaIso) {
     'dic',
   ];
   final [a, m, d] = fechaIso.split('-').map(int.parse).toList();
-  final nombre = tipo == 'ordinario' ? 'Ordinario' : 'Exonerados';
+  final nombre = switch (tipo) {
+    'ordinario' => 'Ordinario',
+    'cepre' => 'CEPRE',
+    _ => 'Exonerados',
+  };
   return '$nombre · $d ${meses[m - 1]} $a';
 }

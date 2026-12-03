@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Carga exámenes pasados (Ordinario / Exonerados) a Firestore, con el mismo
+ * Carga exámenes pasados (Ordinario / Exonerados / CEPRE) a Firestore, con el mismo
  * formato JSON que usaba el panel de control de la V1:
  *
  *   { "preguntas": [ { enunciado, opciones: [...], clave: "texto de la correcta",
@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 
 const LETRAS = 'abcdefgh';
-const TIPOS = ['ordinario', 'exonerados'];
+const TIPOS = ['ordinario', 'exonerados', 'cepre'];
 const URL_HOSTING = 'https://academiapp-v2-7b9ce.web.app';
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -44,7 +44,7 @@ function fechaIso(carpeta) {
 
 function tituloExamen(tipo, iso) {
   const [a, m, d] = iso.split('-').map(Number);
-  const nombre = tipo === 'ordinario' ? 'Ordinario' : 'Exonerados';
+  const nombre = { ordinario: 'Ordinario', exonerados: 'Exonerados', cepre: 'CEPRE' }[tipo];
   return `${nombre} · ${d} ${MESES[m - 1]} ${a}`;
 }
 

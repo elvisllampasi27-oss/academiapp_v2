@@ -16,8 +16,8 @@ abstract final class ColoresApp {
   static const celeste = Color(0xFF7CC4FF);
 
   /// Color del botón de cada sección en la barra (los de la app anterior;
-  /// Inicio, el dorado de la marca).
-  static const inicio = Color(0xFFFFB800);
+  /// Inicio, rosado).
+  static const inicio = Color(0xFFEC4899);
   static const cursos = Color(0xFF22C55E);
   static const examenes = Color(0xFFF97316);
   static const progreso = Color(0xFF3B82F6);
