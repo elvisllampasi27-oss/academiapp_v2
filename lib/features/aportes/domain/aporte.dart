@@ -67,27 +67,24 @@ class FiltroAportes {
       (curso == null || a.curso == curso) &&
       (tema == null || a.tema == tema);
 
-  /// El texto del botón del filtro.
+  /// Qué estás viendo, en pocas palabras (lo lee el lector de pantalla).
   String get etiqueta => tema ?? curso ?? tipo?.etiqueta ?? 'Todo';
+
+  /// Hay algo elegido: el ícono del filtro lleva un punto.
+  bool get activo => tipo != null || curso != null || tema != null;
 
   /// Para pedir un tema: solo tiene sentido con un tema elegido.
   bool get tieneTema => curso != null && tema != null;
 }
 
-/// Cursos que tienen aportes, en el orden en que aparecen.
-List<String> cursosCon(List<Aporte> aportes) {
-  final cursos = <String>{};
-  for (final a in aportes) {
-    cursos.add(a.curso);
-  }
-  return cursos.toList();
+/// Un curso del temario con sus temas (12, o 13 en Anatomía), para el
+/// filtro. «Otros» no es un curso: no tiene temas fijos.
+class CursoDelFiltro {
+  final String nombre;
+  final List<String> temas;
+
+  const CursoDelFiltro({required this.nombre, required this.temas});
 }
 
-/// Temas de un curso que tienen aportes, con cuántos hay de cada uno.
-Map<String, int> temasDe(List<Aporte> aportes, String curso) {
-  final cuenta = <String, int>{};
-  for (final a in aportes) {
-    if (a.curso == curso) cuenta[a.tema] = (cuenta[a.tema] ?? 0) + 1;
-  }
-  return cuenta;
-}
+/// El «curso» de lo que no es del temario.
+const cursoOtros = 'Otros';
