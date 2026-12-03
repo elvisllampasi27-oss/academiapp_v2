@@ -27,17 +27,10 @@ void main() {
     expect(ejemplos.where(FiltroAportes.todo.acepta).length, ejemplos.length);
   });
 
-  test('cursos y temas con aportes, sin repetir', () {
-    expect(cursosCon(ejemplos), [
-      'Razonamiento Matemático',
-      'Otros',
-      'Biología',
-      'Física',
-      'Química',
-    ]);
-    expect(temasDe(ejemplos, 'Razonamiento Matemático'), {
-      'Regla de tres': 1,
-      'Porcentajes': 1,
-    });
+  test('el filtro sabe si hay algo elegido', () {
+    expect(FiltroAportes.todo.activo, isFalse);
+    expect(const FiltroAportes(tipo: TipoAporte.video).activo, isTrue);
+    expect(const FiltroAportes(curso: cursoOtros).activo, isTrue);
+    expect(const FiltroAportes(curso: cursoOtros).tieneTema, isFalse);
   });
 }

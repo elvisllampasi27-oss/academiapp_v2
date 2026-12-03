@@ -41,6 +41,7 @@ import '../features/tutor/presentation/widgets/panel_tutor.dart';
 import 'dependencias.dart';
 import 'estudiante_shell.dart';
 import 'pestanas_estudiante.dart';
+import '../features/aportes/domain/aporte.dart';
 import '../features/aportes/presentation/scroll_aportes_page.dart';
 import 'inicio/contexto_academico.dart';
 import 'inicio/inicio_page.dart';
@@ -398,7 +399,10 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 etiqueta: 'Aportes',
                 icono: Icons.slideshow_outlined,
                 color: ColoresApp.perfil,
-                contenido: ScrollAportesPage(repositorio: aportes),
+                contenido: ScrollAportesPage(
+                  repositorio: aportes,
+                  cursos: _cursosParaFiltro(contexto.curriculo),
+                ),
               )
             else
               PestanaApp(
@@ -449,6 +453,20 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
       ),
       onEliminarCuenta: _d.eliminacion == null ? null : _abrirEliminarCuenta,
     );
+  }
+
+  /// Los cursos del temario del alumno, en su orden, con sus temas: el
+  /// filtro de Aportes los muestra todos (tengan aportes o no).
+  List<CursoDelFiltro> _cursosParaFiltro(Curriculo curriculo) {
+    final cursos = curriculo.cursos.where((c) => c.activo).toList();
+    cursos.sort((a, b) => a.orden.compareTo(b.orden));
+    return [
+      for (final c in cursos)
+        CursoDelFiltro(
+          nombre: c.nombre,
+          temas: [for (final t in curriculo.temasDe(c.id)) t.titulo],
+        ),
+    ];
   }
 
   void _abrirEliminarCuenta() {

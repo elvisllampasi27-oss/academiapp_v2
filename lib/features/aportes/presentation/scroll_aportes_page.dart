@@ -4,8 +4,8 @@ import '../../../core/presentation/colores_app.dart';
 import '../../../core/presentation/vidrio_liquido.dart';
 import '../domain/aporte.dart';
 import '../domain/repositorio_aportes.dart';
-import 'hoja_filtro.dart';
 import 'tarjeta_aporte.dart';
+import 'ventana_filtro.dart';
 
 /// El scroll de Aportes: video, PDF y fotos, uno por pantalla, de arriba
 /// abajo. Arriba, el filtro; al final (o si un tema está vacío), pedir el
@@ -13,7 +13,14 @@ import 'tarjeta_aporte.dart';
 class ScrollAportesPage extends StatefulWidget {
   final RepositorioAportes repositorio;
 
-  const ScrollAportesPage({super.key, required this.repositorio});
+  /// Los cursos del temario del alumno, con sus temas, para el filtro.
+  final List<CursoDelFiltro> cursos;
+
+  const ScrollAportesPage({
+    super.key,
+    required this.repositorio,
+    required this.cursos,
+  });
 
   @override
   State<ScrollAportesPage> createState() => _ScrollAportesPageState();
@@ -65,10 +72,12 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
     _aviso('Las descargas llegan con los aportes de verdad.');
   }
 
-  Future<void> _abrirFiltro(List<Aporte> todos) async {
-    final elegido = await elegirFiltro(
+  Future<void> _abrirFiltro(List<Aporte> visibles, Rect origen) async {
+    final elegido = await abrirFiltro(
       context,
-      aportes: todos,
+      origen: origen,
+      aportes: visibles,
+      cursos: widget.cursos,
       actual: _filtro,
     );
     if (elegido == null || !mounted) return;
@@ -77,6 +86,15 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
       _actual = 0;
     });
     if (_paginas.hasClients) _paginas.jumpToPage(0);
+  }
+
+  /// El filtro nace del botón: se mide dónde está en la pantalla.
+  final _claveBoton = GlobalKey();
+
+  void _abrirDesdeBoton(List<Aporte> visibles) {
+    final caja = _claveBoton.currentContext?.findRenderObject();
+    if (caja is! RenderBox) return;
+    _abrirFiltro(visibles, caja.localToGlobal(Offset.zero) & caja.size);
   }
 
   String get _clavePedido => '${_filtro.curso}/${_filtro.tema}';
@@ -146,10 +164,9 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
         if (todos == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        final lista = [
-          for (final a in todos)
-            if (_filtro.acepta(a) && !_sinInteres.contains(a.docenteUid)) a,
-        ];
+        bool interesa(Aporte a) => !_sinInteres.contains(a.docenteUid);
+        final visibles = todos.where(interesa).toList();
+        final lista = visibles.where(_filtro.acepta).toList();
         final pedido = _pedidos.contains(_clavePedido);
 
         return Stack(
@@ -161,7 +178,7 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
                 puedePedir: _filtro.tieneTema,
                 pedido: pedido,
                 alPedir: _pedir,
-                alOtroTema: () => _abrirFiltro(todos),
+                alOtroTema: () => _abrirDesdeBoton(visibles),
               )
             else
               PageView.builder(
@@ -176,7 +193,7 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
                       puedePedir: _filtro.tieneTema,
                       pedido: pedido,
                       alPedir: _pedir,
-                      alOtroTema: () => _abrirFiltro(todos),
+                      alOtroTema: () => _abrirDesdeBoton(visibles),
                     );
                   }
                   final a = lista[i];
@@ -200,8 +217,9 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                   child: _BotonFiltro(
-                    etiqueta: _filtro.etiqueta,
-                    alTocar: () => _abrirFiltro(todos),
+                    key: _claveBoton,
+                    filtro: _filtro,
+                    alTocar: () => _abrirDesdeBoton(visibles),
                   ),
                 ),
               ),
@@ -213,38 +231,27 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
   }
 }
 
-/// Botón del filtro, arriba a la izquierda: dice qué estás viendo.
+/// Botón del filtro, arriba a la izquierda: solo el ícono, con un punto
+/// cuando hay algo elegido (así sabes que no estás viendo todo).
 class _BotonFiltro extends StatelessWidget {
-  final String etiqueta;
+  final FiltroAportes filtro;
   final VoidCallback alTocar;
 
-  const _BotonFiltro({required this.etiqueta, required this.alTocar});
+  const _BotonFiltro({super.key, required this.filtro, required this.alTocar});
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: const Color(0x73000000),
-      shape: const StadiumBorder(side: BorderSide(color: ColoresApp.borde)),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: alTocar,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Text(
-                  etiqueta,
-                  key: ValueKey(etiqueta),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(Icons.expand_more, size: 20),
-            ],
-          ),
+      shape: const CircleBorder(side: BorderSide(color: ColoresApp.borde)),
+      child: IconButton(
+        tooltip: 'Filtrar',
+        onPressed: alTocar,
+        icon: Badge(
+          isLabelVisible: filtro.activo,
+          smallSize: 8,
+          backgroundColor: ColoresApp.perfil,
+          child: const Icon(Icons.tune),
         ),
       ),
     );
