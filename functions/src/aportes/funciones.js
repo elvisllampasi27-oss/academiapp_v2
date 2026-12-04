@@ -9,6 +9,7 @@
  */
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { onDocumentUpdated } = require('firebase-functions/v2/firestore');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const admin = require('firebase-admin');
 const { Timestamp } = require('firebase-admin/firestore');
 const { leerConfiguracionAportes } = require('./configuracion');
@@ -16,6 +17,7 @@ const { pedirSubida, confirmarSubida } = require('./subida');
 const { decidir } = require('./decision');
 const { marcar, pedirTema } = require('./interaccion');
 const { prepararDescarga } = require('./marca_agua');
+const { limpiarVencidas } = require('./limpieza');
 
 function sesion(request) {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Inicia sesión.');
@@ -110,6 +112,19 @@ const prepararDescargaAporte = onDocumentUpdated(
   }),
 );
 
+/** Cada hora: descarta las subidas que quedaron a medias. */
+const limpiarSubidasAportes = onSchedule(
+  { schedule: 'every 60 minutes', timeZone: 'America/Lima' },
+  async () => {
+    await limpiarVencidas({
+      db: admin.firestore(),
+      bucket: admin.storage().bucket(),
+      ahoraMs: Date.now(),
+      marca: Timestamp.fromMillis,
+    });
+  },
+);
+
 module.exports = {
   pedirSubidaAporte,
   confirmarSubidaAporte,
@@ -117,4 +132,5 @@ module.exports = {
   marcarAporte,
   pedirTemaAporte,
   prepararDescargaAporte,
+  limpiarSubidasAportes,
 };

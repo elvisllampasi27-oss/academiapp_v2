@@ -300,4 +300,5 @@ module.exports = {
   revisarCuotas,
   pedirSubida,
   confirmarSubida,
+  descartar,
 };
