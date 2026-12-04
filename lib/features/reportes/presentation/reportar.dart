@@ -133,15 +133,15 @@ class _HojaReportarState extends State<_HojaReportar> {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: ColoresApp.apagado),
           ),
-          // Una clase de docente se reporta como tal (sin elegir el tipo).
-          if (widget.tipo != TipoReporte.claseDocente) ...[
+          // Una clase o un aporte se reportan como tal (sin elegir el tipo).
+          if (!widget.tipo.desdeSuLugar) ...[
             const SizedBox(height: 14),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final t in TipoReporte.values)
-                  if (t != TipoReporte.claseDocente)
+                  if (!t.desdeSuLugar)
                     ChoiceChip(
                       label: Text(t.etiqueta),
                       selected: _tipo == t,

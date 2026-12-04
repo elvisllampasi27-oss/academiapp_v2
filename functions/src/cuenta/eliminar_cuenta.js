@@ -22,13 +22,21 @@ const POR_CAMPO = [
   ['uso_tutor', 'usuarioId'],
   ['reportes', 'usuarioId'],
   ['en_vivos', 'docenteUid'],
+  ['aportes_marcas', 'uid'],
+  ['aportes_pedidos_alumnos', 'uid'],
 ];
 
 /** Clases de un docente: se borran con sus corazones (subcolección). */
 const CLASES_DOCENTE = ['clases_docente', 'docenteUid'];
 
 /** Documentos cuyo id es el uid. */
-const POR_ID = ['usuarios', 'solicitudes_docente', 'docentes', 'aportes_docente'];
+const POR_ID = [
+  'usuarios',
+  'solicitudes_docente',
+  'docentes',
+  'aportes_docente',
+  'aportes_vistas',
+];
 
 /** ¿El ingreso (auth_time, en segundos) fue hace poco? */
 function ingresoReciente(authTimeSegundos, ahoraMs) {

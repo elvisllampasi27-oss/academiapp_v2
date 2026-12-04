@@ -16,6 +16,9 @@ class PerfilPage extends StatelessWidget {
   final VoidCallback? onReportar;
   final VoidCallback? onMisReportes;
 
+  /// «Mis guardados» de Aportes (null: no se muestra).
+  final VoidCallback? onGuardados;
+
   /// "¿Eres docente?": pedir la cuenta o ver en qué va.
   final VoidCallback? onDocente;
 
@@ -40,6 +43,7 @@ class PerfilPage extends StatelessWidget {
     this.onAbrirPremium,
     this.onReportar,
     this.onMisReportes,
+    this.onGuardados,
     this.onDocente,
     this.actividad,
     this.onEliminarCuenta,
@@ -157,6 +161,19 @@ class PerfilPage extends StatelessWidget {
                 subtitle: const Text('Tu plan, beneficios y pagos'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: onAbrirPremium,
+              ),
+            ),
+          if (onGuardados != null)
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.bookmark_border,
+                  color: ColoresApp.perfil,
+                ),
+                title: const Text('Mis guardados'),
+                subtitle: const Text('Los aportes que guardaste'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: onGuardados,
               ),
             ),
           Card(

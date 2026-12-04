@@ -480,6 +480,11 @@ test('reportes: el estudiante manda el suyo como nuevo; el admin responde', asyn
   await assertFails(setDoc(doc(alumno(), 'reportes/r4'), { ...reporte, mensaje: 'x' }));
   await assertFails(setDoc(doc(alumno(), 'reportes/r5'), { ...reporte, respuesta: 'listo' }));
   await assertFails(setDoc(doc(alumno(), 'reportes/r6'), { ...reporte, tipo: 'spam' }));
+  await assertSucceeds(setDoc(doc(alumno(), 'reportes/r8'), {
+    ...reporte,
+    tipo: 'aporte',
+    contexto: { titulo: 'Aporte de Ana', aporteId: 'pub' },
+  }));
   await assertFails(setDoc(doc(anonimo(), 'reportes/r7'), reporte));
   // Lo lee él y el admin; nadie más.
   await assertSucceeds(getDoc(doc(alumno(), 'reportes/r1')));
@@ -563,4 +568,34 @@ test('aportes: la app solo lee; lo publicado lo ve cualquiera con sesión', asyn
   await assertFails(getDoc(doc(profe(), 'aportes_global/2026-12-03')));
   await assertSucceeds(getDoc(doc(admin(), 'aportes_global/2026-12-03')));
   await assertFails(getDoc(doc(admin(), 'aportes_hash/x')));
+});
+
+test('aportes: me gusta, guardados y pedidos solo los escribe el servidor', async () => {
+  await entorno.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore();
+    await setDoc(doc(db, 'aportes_marcas/alumno_pub'), { uid: 'alumno', aporteId: 'pub', guardado: true });
+    await setDoc(doc(db, 'aportes_pedidos/p1'), { curso: 'Aritmética', tema: 'Regla de tres', pedidos: 2 });
+    await setDoc(doc(db, 'aportes_pedidos_alumnos/p1_alumno'), { uid: 'alumno', pedidoId: 'p1' });
+  });
+
+  await assertSucceeds(getDoc(doc(alumno(), 'aportes_marcas/alumno_pub')));
+  await assertSucceeds(getDocs(query(
+    collection(alumno(), 'aportes_marcas'),
+    where('uid', '==', 'alumno'),
+    where('guardado', '==', true),
+  )));
+  await assertFails(getDoc(doc(otro(), 'aportes_marcas/alumno_pub')));
+  await assertFails(setDoc(doc(alumno(), 'aportes_marcas/alumno_x'), { uid: 'alumno', meGusta: true }));
+
+  // El tope diario lo anota el propio alumno, con solo esos dos campos.
+  await assertSucceeds(setDoc(doc(alumno(), 'aportes_vistas/alumno'), { dia: '2026-12-04', vistas: 3 }));
+  await assertSucceeds(getDoc(doc(alumno(), 'aportes_vistas/alumno')));
+  await assertFails(setDoc(doc(alumno(), 'aportes_vistas/otro'), { dia: '2026-12-04', vistas: 3 }));
+  await assertFails(setDoc(doc(alumno(), 'aportes_vistas/alumno'), { dia: '2026-12-04', vistas: 3, premium: true }));
+  await assertFails(getDoc(doc(otro(), 'aportes_vistas/alumno')));
+
+  await assertSucceeds(getDoc(doc(otro(), 'aportes_pedidos/p1')));
+  await assertFails(updateDoc(doc(alumno(), 'aportes_pedidos/p1'), { pedidos: 99 }));
+  await assertSucceeds(getDoc(doc(alumno(), 'aportes_pedidos_alumnos/p1_alumno')));
+  await assertFails(getDoc(doc(otro(), 'aportes_pedidos_alumnos/p1_alumno')));
 });

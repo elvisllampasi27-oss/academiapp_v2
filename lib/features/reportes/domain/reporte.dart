@@ -10,7 +10,13 @@ enum TipoReporte {
   otro('Otro'),
 
   /// Solo desde una clase de docente (no aparece entre las opciones).
-  claseDocente('Clase o en vivo de un docente');
+  claseDocente('Clase o en vivo de un docente'),
+
+  /// Solo desde el scroll de Aportes (no aparece entre las opciones).
+  aporte('Aporte de un docente');
+
+  /// Se reporta desde su lugar, sin elegir el tipo.
+  bool get desdeSuLugar => this == claseDocente || this == aporte;
 
   final String etiqueta;
   const TipoReporte(this.etiqueta);
@@ -36,6 +42,9 @@ class ContextoReporte {
   /// La clase de docente reportada.
   final String? claseId;
 
+  /// El aporte reportado.
+  final String? aporteId;
+
   const ContextoReporte({
     required this.titulo,
     this.examenId,
@@ -43,6 +52,7 @@ class ContextoReporte {
     this.versionId,
     this.temaId,
     this.claseId,
+    this.aporteId,
   });
 
   Map<String, String> aMapa() => {
@@ -52,6 +62,7 @@ class ContextoReporte {
     'versionId': ?versionId,
     'temaId': ?temaId,
     'claseId': ?claseId,
+    'aporteId': ?aporteId,
   };
 
   factory ContextoReporte.desdeMapa(Map<String, dynamic>? m) => ContextoReporte(
@@ -61,6 +72,7 @@ class ContextoReporte {
     versionId: m?['versionId'] as String?,
     temaId: m?['temaId'] as String?,
     claseId: m?['claseId'] as String?,
+    aporteId: m?['aporteId'] as String?,
   );
 }
 

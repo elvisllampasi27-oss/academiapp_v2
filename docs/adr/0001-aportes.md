@@ -70,10 +70,18 @@ está por definir; el panel ya muestra el conteo por docente.
 
 `aportes` (lo público y lo del docente), `aportes_privado` (solo servidor),
 `aportes_docente/{uid}` (cuotas y reputación), `aportes_global/{dia}`,
-`aportes_hash/{hash}`, `uso_aportes/{uid}__{dia}`, `aportes_pedidos` y las
-subcolecciones de me gusta y guardados. Todo se declara en `firestore.rules`
-con escritura cerrada salvo lo que el alumno hace sobre sí mismo (me gusta,
-guardar, pedir), y se prueba en `reglas/reglas.test.js`.
+`aportes_hash/{hash}`, `aportes_marcas/{uid}_{aporteId}` (me gusta y
+guardado), `aportes_pedidos` y `aportes_pedidos_alumnos` (un pedido por
+alumno y tema) y `aportes_vistas/{uid}` (tope diario). Todo se declara en
+`firestore.rules` con escritura cerrada: me gusta, guardar y pedir van por
+las funciones `marcarAporte` y `pedirTemaAporte` (así nadie infla los
+contadores); solo `aportes_vistas` la escribe la app, porque es un límite
+para el propio alumno. Se prueba en `reglas/reglas.test.js`.
+
+**Parte 5a (sin Bunny).** El video se reproduce desde Storage con
+`video_player`; las fotos, en la app; el PDF se abre fuera de la app hasta la
+parte 5b (visor propio y descarga con marca de agua). «No me interesa este
+docente» dura mientras la app está abierta.
 
 ## Descartado
 

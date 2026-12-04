@@ -51,6 +51,7 @@ IconData iconoReporte(TipoReporte tipo) => switch (tipo) {
   TipoReporte.app => Icons.phone_android,
   TipoReporte.otro => Icons.outlined_flag,
   TipoReporte.claseDocente => Icons.school_outlined,
+  TipoReporte.aporte => Icons.slideshow_outlined,
 };
 
 class _BandejaPageState extends State<BandejaPage> {

@@ -108,10 +108,25 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
       });
       compra.revisarPendientes();
     }
+    _revisarAportes();
     // Para el panel ("última actividad"). Si falla, no afecta al estudiante.
     widget.dependencias.actividad
         .registrar(widget.usuario.uid)
         .catchError((Object _) {});
+  }
+
+  /// Aportes ocupa la última pestaña solo si está encendido para él.
+  var _conAportes = false;
+
+  Future<void> _revisarAportes() async {
+    final aportes = _d.aportes;
+    if (aportes == null) return;
+    try {
+      final si = await aportes.disponible();
+      if (mounted && si) setState(() => _conAportes = true);
+    } catch (_) {
+      // Sin conexión o sin permiso: queda Perfil, como antes.
+    }
   }
 
   @override
@@ -396,7 +411,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
             ),
             // Con Aportes, el scroll ocupa el lugar de Perfil (que queda en
             // el panel lateral del avatar).
-            if (_d.aportes case final aportes?)
+            if (_d.aportes case final aportes? when _conAportes)
               PestanaApp(
                 etiqueta: 'Aportes',
                 icono: Icons.slideshow_outlined,
@@ -404,6 +419,7 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
                 contenido: ScrollAportesPage(
                   repositorio: aportes,
                   cursos: _cursosParaFiltro(contexto.curriculo),
+                  alReportar: _reportarAporte,
                 ),
               )
             else
@@ -454,8 +470,36 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
         () async => contexto.curriculo,
       ),
       onEliminarCuenta: _d.eliminacion == null ? null : _abrirEliminarCuenta,
+      onGuardados: _conAportes ? _abrirGuardados : null,
     );
   }
+
+  /// «Mis guardados»: el mismo scroll, solo con lo que guardó.
+  void _abrirGuardados() {
+    final aportes = _d.aportes;
+    if (aportes == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          backgroundColor: Colors.black,
+          body: ScrollAportesPage(
+            repositorio: aportes,
+            soloGuardados: true,
+            alReportar: _reportarAporte,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _reportarAporte(Aporte aporte) => _reportar(
+    context,
+    TipoReporte.aporte,
+    ContextoReporte(
+      titulo: 'Aporte de ${aporte.docenteNombre}: ${aporte.titulo}',
+      aporteId: aporte.id,
+    ),
+  );
 
   /// Los cursos del temario del alumno, en su orden, con sus temas: el
   /// filtro de Aportes los muestra todos (tengan aportes o no).
