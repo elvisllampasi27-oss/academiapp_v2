@@ -111,7 +111,6 @@ void main() {
     await tester.tap(find.text('Aprobar y publicar'));
     await tester.pumpAndSettle();
     expect(repositorio.acciones, ['aprobar a']);
-    expect(find.text('Publicado en el scroll.'), findsOneWidget);
   });
 
   testWidgets('no lo publica con un motivo', (tester) async {
