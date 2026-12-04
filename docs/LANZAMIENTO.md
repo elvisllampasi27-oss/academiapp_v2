@@ -32,21 +32,19 @@ En PowerShell:
 firebase logout
 firebase login                # con el Gmail
 flutterfire configure --project=<ID-NUEVO> --platforms=android,web --android-package-name=pe.sinchi.academia
-git checkout -- firebase.json # flutterfire lo reescribe; ver abajo
+git checkout -- firebase.json # flutterfire lo reescribe; el script de abajo lo arregla
+node tool/cambiar_proyecto.js <ID-NUEVO>
+git diff                      # revisar antes de subir
 ```
 
-Cambiar en el código el ID viejo por el nuevo (buscar `academiapp-v2-7b9ce`):
-
-- `firebase.json` → los `appId` de Android y web (sección `flutter`).
-- `lib/core/enlaces.dart` → enlaces de la política de privacidad y del
-  pago web (`/premium/`). La página `hosting/premium/` no se toca: toma
-  la configuración del propio Hosting.
-- `lib/admin/importar/importar_json.dart` y
-  `lib/admin/examenes/editor_pregunta.dart` → dirección del hosting.
-- `tool/cargar_examenes.js` (`URL_HOSTING`) y `tool/seed_academico_v2.js`
-  (`PROYECTO_ESPERADO`).
-- `docs/BLAZE.md`, `docs/ARQUITECTURA.md`, `docs/PUBLICAR_ANDROID.md`.
-- Crear `.firebaserc` con `{"projects": {"default": "<ID-NUEVO>"}}`.
+`tool/cambiar_proyecto.js` cambia el ID viejo (`academiapp-v2-7b9ce`) por
+el nuevo en todos los lugares donde aparece: los enlaces de
+`lib/core/enlaces.dart` (privacidad y pago web), la dirección del hosting
+en el panel y en `tool/`, los documentos, y la sección `flutter` de
+`firebase.json` (con los `appId` nuevos que dejó flutterfire). También
+crea `.firebaserc` con el proyecto nuevo por defecto y el viejo como
+`curso` (`firebase use curso` vuelve a él). Se niega si flutterfire
+todavía no corrió, y se puede correr dos veces sin daño.
 
 Después:
 
