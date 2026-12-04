@@ -17,7 +17,7 @@ const {
   assertSucceeds,
   assertFails,
 } = require('@firebase/rules-unit-testing');
-const { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch, increment, Timestamp } = require('firebase/firestore');
+const { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch, increment, Timestamp, collection, query, where, getDocs } = require('firebase/firestore');
 
 let entorno;
 
@@ -523,4 +523,44 @@ test('examen semanal: el estudiante no ve preguntas ni claves antes de tiempo', 
   await assertFails(getDoc(doc(alumno(), 'preguntas_semanales/v1__s01__p001')));
   await assertFails(getDoc(doc(alumno(), 'claves_semanales/v1__s01__p001')));
   await assertFails(setDoc(doc(alumno(), 'preguntas_semanales/x'), { examenId: 'v1__s01' }));
+});
+
+test('aportes: la app solo lee; lo publicado lo ve cualquiera con sesión', async () => {
+  await entorno.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'aportes/pub'), { docenteUid: 'profe', estado: 'aprobada', titulo: 'A' });
+    await setDoc(doc(db, 'aportes/rev'), { docenteUid: 'profe', estado: 'pendiente', titulo: 'B' });
+    await setDoc(doc(db, 'aportes_privado/rev'), { hash: 'x' });
+    await setDoc(doc(db, 'aportes_docente/profe'), { pendientes: 1 });
+    await setDoc(doc(db, 'aportes_global/2026-12-03'), { subidas: 1 });
+    await setDoc(doc(db, 'aportes_hash/x'), { aporteId: 'rev' });
+  });
+  const profe = () => entorno.authenticatedContext('profe').firestore();
+
+  // Leer: lo aprobado, cualquiera con sesión; lo demás, su docente y el admin.
+  await assertSucceeds(getDoc(doc(alumno(), 'aportes/pub')));
+  await assertFails(getDoc(doc(anonimo(), 'aportes/pub')));
+  await assertFails(getDoc(doc(alumno(), 'aportes/rev')));
+  await assertSucceeds(getDoc(doc(profe(), 'aportes/rev')));
+  await assertSucceeds(getDoc(doc(admin(), 'aportes/rev')));
+
+  // El scroll tiene que pedir solo lo aprobado.
+  await assertSucceeds(getDocs(query(collection(alumno(), 'aportes'), where('estado', '==', 'aprobada'))));
+  await assertFails(getDocs(collection(alumno(), 'aportes')));
+
+  // Escribir: nadie desde la app, ni el docente ni el admin.
+  await assertFails(setDoc(doc(profe(), 'aportes/nuevo'), { docenteUid: 'profe', estado: 'aprobada' }));
+  await assertFails(updateDoc(doc(profe(), 'aportes/rev'), { estado: 'aprobada' }));
+  await assertFails(updateDoc(doc(admin(), 'aportes/rev'), { estado: 'aprobada' }));
+  await assertFails(deleteDoc(doc(profe(), 'aportes/rev')));
+
+  // Lo del servidor.
+  await assertFails(getDoc(doc(profe(), 'aportes_privado/rev')));
+  await assertSucceeds(getDoc(doc(admin(), 'aportes_privado/rev')));
+  await assertSucceeds(getDoc(doc(profe(), 'aportes_docente/profe')));
+  await assertFails(getDoc(doc(alumno(), 'aportes_docente/profe')));
+  await assertFails(setDoc(doc(profe(), 'aportes_docente/profe'), { pendientes: 0 }));
+  await assertFails(getDoc(doc(profe(), 'aportes_global/2026-12-03')));
+  await assertSucceeds(getDoc(doc(admin(), 'aportes_global/2026-12-03')));
+  await assertFails(getDoc(doc(admin(), 'aportes_hash/x')));
 });

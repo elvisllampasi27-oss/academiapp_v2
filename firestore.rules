@@ -395,6 +395,45 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // APORTES (micro-aprendizaje de docentes). Todo lo escriben las
+    // funciones (pedirSubidaAporte, confirmarSubidaAporte y, más adelante,
+    // la decisión del panel); la app solo lee.
+    match /aportes/{aporteId} {
+      // Lo publicado lo ve cualquiera con sesión; lo demás, su docente y el
+      // administrador. Las reglas no filtran: la consulta del scroll tiene
+      // que pedir estado == 'aprobada' o Firestore la rechaza entera.
+      allow read: if request.auth != null
+                  && (resource.data.estado == 'aprobada'
+                      || resource.data.docenteUid == request.auth.uid
+                      || esAdmin());
+
+      allow write: if false;
+    }
+
+    // Lo que solo usa el servidor: huella, rutas en Storage e historial.
+    match /aportes_privado/{aporteId} {
+      allow read: if esAdmin();
+      allow write: if false;
+    }
+
+    // Cuotas y reputación de cada docente: las ve él y el administrador.
+    match /aportes_docente/{uid} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == uid || esAdmin());
+      allow write: if false;
+    }
+
+    // Subidas del día en todo el sistema (tope global).
+    match /aportes_global/{dia} {
+      allow read: if esAdmin();
+      allow write: if false;
+    }
+
+    // Una huella por archivo, para frenar duplicados: nadie la lee.
+    match /aportes_hash/{hash} {
+      allow read, write: if false;
+    }
+
     // REGISTRO DE ACCIONES DEL PANEL: quién hizo qué y cuándo. Solo se
     // agregan entradas; nadie las cambia ni las borra.
     match /registro_admin/{accionId} {
