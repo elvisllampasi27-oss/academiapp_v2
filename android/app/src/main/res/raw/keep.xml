@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El ícono de las notificaciones se pide por nombre desde Dart: que la
+     compilación de Play Store no lo quite por "no usado". -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notificacion,@drawable/ic_notificacion_grande" />
