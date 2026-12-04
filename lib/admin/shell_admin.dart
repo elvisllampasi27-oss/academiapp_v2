@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'analitica/analitica_page.dart';
+import 'aportes/aportes_admin_page.dart';
+import 'aportes/repositorio_aportes_admin.dart';
 import 'avisos/avisos_page.dart';
 import 'avisos/repositorio_avisos_admin.dart';
 import 'bandeja/bandeja_page.dart';
@@ -52,6 +54,7 @@ enum SeccionPanel {
   docentes,
   clasesDocentes,
   enVivos,
+  aportes,
   reportes,
   estado,
   configuracion,
@@ -75,6 +78,7 @@ class ShellAdmin extends StatefulWidget {
   final RepositorioDocentesAdmin repositorioDocentes;
   final RepositorioClasesDocentesAdmin repositorioClasesDocentes;
   final RepositorioEnVivosAdmin repositorioEnVivos;
+  final RepositorioAportesAdmin repositorioAportes;
   final RepositorioBandeja repositorioBandeja;
   final RepositorioAvisosAdmin repositorioAvisos;
   final SondaSistema sondaSistema;
@@ -99,6 +103,7 @@ class ShellAdmin extends StatefulWidget {
     required this.repositorioDocentes,
     required this.repositorioClasesDocentes,
     required this.repositorioEnVivos,
+    required this.repositorioAportes,
     this.repositorioNarraciones,
     this.repositorioPreguntasVideo,
     this.ahora = DateTime.now,
@@ -125,6 +130,8 @@ class _ShellAdminState extends State<ShellAdmin> {
       .pendientes();
   late final Stream<int> _enVivosPendientes = widget.repositorioEnVivos
       .pendientes();
+  late final Stream<int> _aportesPorRevisar = widget.repositorioAportes
+      .porRevisar();
 
   /// A dónde llevar Exámenes o Cursos y temas al venir de un reporte.
   (String, String?)? _destino;
@@ -260,6 +267,11 @@ class _ShellAdminState extends State<ShellAdmin> {
         repositorio: widget.repositorioEnVivos,
         ahora: widget.ahora,
       ),
+      SeccionPanel.aportes => AportesAdminPage(
+        key: ValueKey(_visita),
+        repositorio: widget.repositorioAportes,
+        ahora: widget.ahora,
+      ),
       SeccionPanel.reportes => BandejaPage(
         repositorio: widget.repositorioBandeja,
         onAbrirEstudiante: _abrirEstudiante,
@@ -296,6 +308,7 @@ class _ShellAdminState extends State<ShellAdmin> {
             docentesPendientes: _docentesPendientes,
             clasesPendientes: _clasesPendientes,
             enVivosPendientes: _enVivosPendientes,
+            aportesPorRevisar: _aportesPorRevisar,
           ),
           Expanded(child: _pagina()),
         ],
@@ -314,6 +327,7 @@ class _MenuLateral extends StatelessWidget {
   final Stream<int> docentesPendientes;
   final Stream<int> clasesPendientes;
   final Stream<int> enVivosPendientes;
+  final Stream<int> aportesPorRevisar;
 
   const _MenuLateral({
     required this.seccion,
@@ -325,6 +339,7 @@ class _MenuLateral extends StatelessWidget {
     required this.docentesPendientes,
     required this.clasesPendientes,
     required this.enVivosPendientes,
+    required this.aportesPorRevisar,
   });
 
   static const _grupos = [
@@ -368,6 +383,7 @@ class _MenuLateral extends StatelessWidget {
         (SeccionPanel.docentes, 'Solicitudes', Icons.school_outlined),
         (SeccionPanel.clasesDocentes, 'Clases', Icons.ondemand_video_outlined),
         (SeccionPanel.enVivos, 'En vivos', Icons.sensors),
+        (SeccionPanel.aportes, 'Aportes', Icons.auto_awesome_motion_outlined),
       ],
     ),
     (
@@ -448,6 +464,7 @@ class _MenuLateral extends StatelessWidget {
                         SeccionPanel.docentes => docentesPendientes,
                         SeccionPanel.clasesDocentes => clasesPendientes,
                         SeccionPanel.enVivos => enVivosPendientes,
+                        SeccionPanel.aportes => aportesPorRevisar,
                         _ => null,
                       },
                     ),

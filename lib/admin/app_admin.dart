@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'acceso/puerta_admin.dart';
+import 'aportes/repositorio_aportes_admin.dart';
 import 'avisos/repositorio_avisos_admin.dart';
 import 'bandeja/repositorio_bandeja.dart';
 import '../features/academic/infrastructure/repositories/repositorio_preguntas_video_firestore.dart';
@@ -42,6 +43,7 @@ class _AppAdminState extends State<AppAdmin> {
   final _preguntasVideo = RepositorioPreguntasVideoFirestore();
   final _docentes = RepositorioDocentesAdminFirestore();
   final _clasesDocentes = RepositorioClasesDocentesAdminFirestore();
+  final _aportes = RepositorioAportesAdminFirebase();
   final _enVivos = RepositorioEnVivosAdminFirestore();
   final _bandeja = RepositorioBandejaFirestore();
   final _avisos = RepositorioAvisosAdminFirestore();
@@ -72,6 +74,7 @@ class _AppAdminState extends State<AppAdmin> {
           repositorioDocentes: _docentes,
           repositorioClasesDocentes: _clasesDocentes,
           repositorioEnVivos: _enVivos,
+          repositorioAportes: _aportes,
           repositorioBandeja: _bandeja,
           repositorioAvisos: _avisos,
           sondaSistema: _sonda,

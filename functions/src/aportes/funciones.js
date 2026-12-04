@@ -12,6 +12,7 @@ const admin = require('firebase-admin');
 const { Timestamp } = require('firebase-admin/firestore');
 const { leerConfiguracionAportes } = require('./configuracion');
 const { pedirSubida, confirmarSubida } = require('./subida');
+const { decidir } = require('./decision');
 
 function sesion(request) {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Inicia sesión.');
@@ -46,4 +47,22 @@ const confirmarSubidaAporte = onCall(async (request) => {
   });
 });
 
-module.exports = { pedirSubidaAporte, confirmarSubidaAporte };
+/** Aprobar, rechazar, ocultar o reabrir: solo el administrador (panel). */
+const decidirAporte = onCall(async (request) => {
+  const { uid, esAdmin } = sesion(request);
+  if (!esAdmin) throw new HttpsError('permission-denied', 'Solo el administrador.');
+  const db = admin.firestore();
+  const datos = request.data || {};
+  return decidir({
+    db,
+    admin: { uid, correo: request.auth.token.email },
+    aporteId: datos.aporteId,
+    accion: datos.accion,
+    motivo: datos.motivo,
+    config: await leerConfiguracionAportes(db),
+    ahoraMs: Date.now(),
+    marca: Timestamp.fromMillis,
+  });
+});
+
+module.exports = { pedirSubidaAporte, confirmarSubidaAporte, decidirAporte };
