@@ -201,7 +201,7 @@ async function pedirSubida({ db, uid, esAdmin, datos, config, ahoraMs, marca }) 
       rutas,
       historial: [{ a: 'subiendo', ms: ahoraMs }],
     });
-    tx.set(refHash, { aporteId: p.aporteId, docenteUid: uid });
+    tx.set(refHash, { aporteId: p.aporteId });
     tx.set(refDocente, {
       dia,
       subidasHoy: (mismoDia ? previo.subidasHoy || 0 : 0) + 1,

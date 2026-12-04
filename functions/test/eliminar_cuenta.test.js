@@ -18,7 +18,7 @@ const BORRAR = Symbol('borrar');
 function entorno(datos, { fallaAlBorrar = false } = {}) {
   const orden = [];
   const hechos = { borrados: [], actualizados: {}, creados: [], recursivos: [], orden };
-  const ref = (coleccion, id) => ({ path: `${coleccion}/${id}`, coleccion });
+  const ref = (coleccion, id) => ({ path: `${coleccion}/${id}`, coleccion, id });
   const db = {
     collection(coleccion) {
       return {
@@ -81,6 +81,7 @@ const datosEjemplo = () => ({
   reportes: { rep1: { usuarioId: UID } },
   clases_docente: { c1: { docenteUid: UID }, c2: { docenteUid: OTRO } },
   en_vivos: { v1: { docenteUid: UID } },
+  aportes: { ap1: { docenteUid: UID }, ap2: { docenteUid: OTRO } },
   pagos: { 'yape__123456': { usuarioId: UID, nombre: 'Ana Quispe' }, 'yape__999999': { usuarioId: OTRO } },
   registro_admin: { a1: { usuarioId: UID, descripcion: 'Aprobó el pago de Ana Quispe' } },
 });
@@ -117,10 +118,11 @@ test('borra todo lo del alumno y nada de otros', async () => {
     'matriculas/m1', 'respuestas/r1', 'respuestas/r2', 'evidencias/e1',
     `uso_tutor/${UID}__2026-11-25`, 'simulacros/s1', 'reportes/rep1', 'en_vivos/v1',
     `usuarios/${UID}`, `solicitudes_docente/${UID}`, `docentes/${UID}`,
+    'aportes/ap1', 'aportes_privado/ap1', `aportes_docente/${UID}`,
   ]) {
     assert.ok(e.hechos.borrados.includes(path), `debió borrar ${path}`);
   }
-  for (const path of ['matriculas/m2', 'respuestas/r3', 'clases_docente/c2']) {
+  for (const path of ['matriculas/m2', 'respuestas/r3', 'clases_docente/c2', 'aportes/ap2']) {
     assert.ok(!e.hechos.borrados.includes(path), `no debió borrar ${path}`);
   }
   // Las clases del docente se borran con sus corazones.
@@ -150,7 +152,12 @@ test('los pagos y el registro del panel quedan sin el nombre del alumno', async 
 test('el acceso se borra al final, después de los datos y los comprobantes', async () => {
   const e = entorno(datosEjemplo());
   await eliminarDatosDeCuenta({ ...e, uid: UID, quien: { uid: UID, esAdmin: false } });
-  assert.deepEqual(e.hechos.orden, ['datos', `storage:comprobantes/${UID}/`, `acceso:${UID}`]);
+  assert.deepEqual(e.hechos.orden, [
+    'datos',
+    `storage:comprobantes/${UID}/`,
+    `storage:aportes/${UID}/`,
+    `acceso:${UID}`,
+  ]);
 });
 
 test('si falla el borrado de datos, el acceso no se toca y se puede reintentar', async () => {

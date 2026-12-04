@@ -27,6 +27,9 @@ class SolicitudDocentePage extends StatefulWidget {
   /// Para que el docente aprobado programe sus en vivos.
   final RepositorioEnVivos? enVivos;
 
+  /// Abre la zona de Aportes del docente aprobado (null: no se muestra).
+  final VoidCallback? onAportes;
+
   const SolicitudDocentePage({
     super.key,
     required this.uid,
@@ -36,6 +39,7 @@ class SolicitudDocentePage extends StatefulWidget {
     this.clases,
     this.temario,
     this.enVivos,
+    this.onAportes,
   });
 
   @override
@@ -157,6 +161,22 @@ class _SolicitudDocentePageState extends State<SolicitudDocentePage> {
                 ..._formulario(solicitud)
               else ...[
                 _estado(solicitud),
+                if (solicitud.estado == EstadoSolicitudDocente.aprobada)
+                  if (widget.onAportes case final abrir?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.slideshow_outlined),
+                          title: const Text('Aportes'),
+                          subtitle: const Text(
+                            'Sube videos cortos, PDF o fotos para los alumnos',
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: abrir,
+                        ),
+                      ),
+                    ),
                 if (solicitud.estado == EstadoSolicitudDocente.aprobada)
                   if (widget.clases case final clases?)
                     Padding(
