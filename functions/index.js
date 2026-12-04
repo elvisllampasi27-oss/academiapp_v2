@@ -59,3 +59,4 @@ const aportes = require('./src/aportes/funciones');
 
 exports.pedirSubidaAporte = aportes.pedirSubidaAporte;
 exports.confirmarSubidaAporte = aportes.confirmarSubidaAporte;
+exports.decidirAporte = aportes.decidirAporte;
