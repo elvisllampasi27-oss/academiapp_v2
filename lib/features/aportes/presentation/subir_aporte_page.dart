@@ -45,6 +45,7 @@ class SubirAportePage extends StatefulWidget {
 class _SubirAportePageState extends State<SubirAportePage> {
   var _aporteId = nuevoAporteId();
   late final Future<List<CursoDelFiltro>> _cursos = widget.cursos();
+  late final Future<List<TemaPedido>> _temasPedidos = _leerPedidos();
   final _titulo = TextEditingController();
   final _temaOtros = TextEditingController();
   final _descripcion = TextEditingController();
@@ -299,6 +300,67 @@ class _SubirAportePageState extends State<SubirAportePage> {
     );
   }
 
+  /// Sin conexión, simplemente no se muestran.
+  Future<List<TemaPedido>> _leerPedidos() async {
+    try {
+      return await widget.repositorio.temasPedidos();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  void _usarPedido(TemaPedido p) {
+    setState(() {
+      _curso = p.curso;
+      if (p.curso == cursoOtros) {
+        _tema = null;
+        _temaOtros.text = p.tema;
+      } else {
+        _tema = p.tema;
+      }
+    });
+  }
+
+  /// Los temas que piden los alumnos: un toque llena curso y tema.
+  Widget _pedidos(List<CursoDelFiltro> cursos) {
+    return FutureBuilder<List<TemaPedido>>(
+      future: _temasPedidos,
+      builder: (context, foto) {
+        bool existe(TemaPedido p) =>
+            p.curso == cursoOtros ||
+            cursos.any((c) => c.nombre == p.curso && c.temas.contains(p.tema));
+        final pedidos = (foto.data ?? const <TemaPedido>[]).where(existe);
+        if (pedidos.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Lo que piden los alumnos',
+                style: TextStyle(fontSize: 13, color: ColoresApp.apagado),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final p in pedidos)
+                    ActionChip(
+                      avatar: const Icon(Icons.trending_up, size: 16),
+                      label: Text('${p.tema} · ${p.pedidos}'),
+                      tooltip: p.curso,
+                      onPressed: () => _usarPedido(p),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _cursoYTema() {
     return FutureBuilder<List<CursoDelFiltro>>(
       future: _cursos,
@@ -307,7 +369,10 @@ class _SubirAportePageState extends State<SubirAportePage> {
         final elegido = cursos.where((c) => c.nombre == _curso).firstOrNull;
         return Column(
           children: [
+            _pedidos(cursos),
             DropdownButtonFormField<String>(
+              // Cambia si se elige un tema pedido.
+              key: ValueKey('curso-$_curso'),
               initialValue: _curso,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Curso'),
@@ -338,7 +403,7 @@ class _SubirAportePageState extends State<SubirAportePage> {
             else
               DropdownButtonFormField<String>(
                 // Al cambiar de curso, el tema vuelve a vacío.
-                key: ValueKey('tema-$_curso'),
+                key: ValueKey('tema-$_curso-$_tema'),
                 initialValue: _tema,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Tema'),

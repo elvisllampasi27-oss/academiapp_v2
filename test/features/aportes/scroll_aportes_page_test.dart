@@ -93,6 +93,20 @@ void main() {
     expect(repositorio.vistasHoy, 4);
   });
 
+  testWidgets('no me interesa queda guardado', (tester) async {
+    final repositorio = RepositorioAportesDePrueba();
+    await _abrir(tester, repositorio: repositorio);
+
+    await tester.tap(find.byTooltip('Más opciones'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('No me interesa este docente'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(repositorio.sinInteres, {'demo-ana'});
+    expect(find.text('Regla de tres compuesta: 3 ejemplos'), findsNothing);
+  });
+
   testWidgets('reportar pasa el aporte', (tester) async {
     final reportados = <Aporte>[];
     await _abrir(tester, alReportar: reportados.add);

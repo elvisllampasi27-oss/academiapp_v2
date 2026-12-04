@@ -55,6 +55,7 @@ class RepositorioAportesFirebase implements RepositorioAportes {
         .where('uid', isEqualTo: _uid)
         .get();
     final vistas = db.collection('aportes_vistas').doc(_uid).get();
+    final ocultos = db.collection('aportes_ocultos').doc(_uid).get();
 
     final meGusta = <String>{};
     final guardados = <String>{};
@@ -64,9 +65,11 @@ class RepositorioAportesFirebase implements RepositorioAportes {
       if (d.data()['guardado'] == true) guardados.add(id);
     }
     final hoy = (await vistas).data();
+    final docentes = (await ocultos).data()?['docentes'] as List? ?? const [];
     return SesionAportes(
       meGusta: meGusta,
       guardados: guardados,
+      sinInteres: {for (final d in docentes) '$d'},
       vistasHoy: hoy?['dia'] == diaDeHoy(DateTime.now())
           ? (hoy?['vistas'] as num? ?? 0).toInt()
           : 0,
@@ -119,6 +122,21 @@ class RepositorioAportesFirebase implements RepositorioAportes {
     for (final ruta in rutasDeAporte(aporte))
       storage.ref(ruta).getDownloadURL(),
   ]);
+
+  @override
+  Future<String?> descarga(Aporte aporte) async {
+    if (!aporte.descargaLista) return null;
+    return storage.ref(rutaDescarga(aporte)).getDownloadURL();
+  }
+
+  @override
+  Future<void> noMeInteresa(String docenteUid, bool valor) async {
+    final cambio = valor
+        ? FieldValue.arrayUnion([docenteUid])
+        : FieldValue.arrayRemove([docenteUid]);
+    final ref = db.collection('aportes_ocultos').doc(_uid);
+    await ref.set({'docentes': cambio}, SetOptions(merge: true));
+  }
 
   Future<Map<String, dynamic>> _llamar(String nombre, Object datos) async {
     try {

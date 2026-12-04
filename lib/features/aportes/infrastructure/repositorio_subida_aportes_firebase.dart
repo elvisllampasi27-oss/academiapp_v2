@@ -20,6 +20,23 @@ class RepositorioSubidaAportesFirebase implements RepositorioSubidaAportes {
        storage = storage ?? FirebaseStorage.instance,
        db = firestore ?? FirebaseFirestore.instance;
 
+  @override
+  Future<List<TemaPedido>> temasPedidos() async {
+    final q = await db
+        .collection('aportes_pedidos')
+        .orderBy('pedidos', descending: true)
+        .limit(6)
+        .get();
+    return [
+      for (final d in q.docs)
+        TemaPedido(
+          curso: d.data()['curso'] as String? ?? '',
+          tema: d.data()['tema'] as String? ?? '',
+          pedidos: (d.data()['pedidos'] as num? ?? 0).toInt(),
+        ),
+    ];
+  }
+
   Future<Map<String, dynamic>> _llamar(String nombre, Object datos) async {
     try {
       final r = await functions.httpsCallable(nombre).call<Object?>(datos);

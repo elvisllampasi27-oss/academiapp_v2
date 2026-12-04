@@ -438,6 +438,8 @@ class _DetalleState extends State<_Detalle> {
               '${fechaPanel(creado)} · ${haceCuanto(creado, widget.ahora)}',
             ),
           if (a.motivo case final motivo?) FilaDato('Motivo', motivo),
+          if (a.estadoDescarga case final descarga?)
+            FilaDato('Descarga', descarga),
           const SizedBox(height: 14),
           Wrap(
             spacing: 10,

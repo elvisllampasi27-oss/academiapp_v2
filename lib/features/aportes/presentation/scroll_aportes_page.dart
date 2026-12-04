@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/presentation/colores_app.dart';
 import '../../../core/presentation/vidrio_liquido.dart';
@@ -67,6 +68,7 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
     final s = await sesion;
     _meGusta.addAll(s.meGusta);
     _guardados.addAll(s.guardados);
+    _sinInteres.addAll(s.sinInteres);
     _vistasPrevias = s.vistasHoy;
     _tope = s.topeDiario;
     return lista;
@@ -144,8 +146,34 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
     }
   }
 
-  void _descargar() {
-    _aviso('La descarga con marca de agua llega en la siguiente parte.');
+  /// PDF y fotos: se baja la copia con marca de agua (un PDF).
+  Future<void> _descargar(Aporte a) async {
+    try {
+      final enlace = await widget.repositorio.descarga(a);
+      if (!mounted) return;
+      if (enlace == null) {
+        _aviso('La descarga se está preparando. Intenta en un rato.');
+        return;
+      }
+      final abierto = await launchUrl(
+        Uri.parse(enlace),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!abierto && mounted) _aviso('No se pudo abrir la descarga.');
+    } catch (_) {
+      if (mounted) _aviso('No se pudo descargar. Revisa tu conexión.');
+    }
+  }
+
+  void _noMeInteresa(Aporte a, bool valor) {
+    setState(() {
+      if (valor) {
+        _sinInteres.add(a.docenteUid);
+      } else {
+        _sinInteres.remove(a.docenteUid);
+      }
+    });
+    widget.repositorio.noMeInteresa(a.docenteUid, valor).ignore();
   }
 
   Future<void> _abrirFiltro(Rect origen) async {
@@ -226,12 +254,12 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
     if (!mounted) return;
     switch (opcion) {
       case 'sinInteres':
-        setState(() => _sinInteres.add(a.docenteUid));
+        _noMeInteresa(a, true);
         _aviso(
           'No verás más aportes de ${a.docenteNombre}.',
           accion: SnackBarAction(
             label: 'Deshacer',
-            onPressed: () => setState(() => _sinInteres.remove(a.docenteUid)),
+            onPressed: () => _noMeInteresa(a, false),
           ),
         );
       case 'reportar':
@@ -260,7 +288,7 @@ class _ScrollAportesPageState extends State<ScrollAportesPage> {
       archivos: _archivos[a.id] ??= widget.repositorio.archivos(a),
       alMeGusta: () => _marcar(a, MarcaAporte.meGusta),
       alGuardar: () => _marcar(a, MarcaAporte.guardado),
-      alDescargar: _descargar,
+      alDescargar: () => _descargar(a),
       alMas: () => _abrirMas(a),
     );
   }

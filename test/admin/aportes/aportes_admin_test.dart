@@ -176,6 +176,21 @@ void main() {
     expect(docentesConMasPublicados(lista), [('Ana', 2), ('Beto', 1)]);
   });
 
+  test('estado de la descarga con marca de agua', () {
+    final base = {'tipo': 'pdf', 'estado': 'aprobada'};
+    AporteRevision pdf(Map<String, Object> extra) {
+      return AporteRevision.desdeMapa('p', {...base, ...extra});
+    }
+
+    expect(pdf({}).estadoDescarga, 'Preparando…');
+    expect(pdf({'descargaLista': true}).estadoDescarga, startsWith('Lista'));
+    expect(
+      pdf({'descargaError': 'Sin páginas'}).estadoDescarga,
+      'No se pudo armar: Sin páginas',
+    );
+    expect(_aporte('v', 'x', EstadoAporte.aprobada).estadoDescarga, isNull);
+  });
+
   test('acciones según el estado', () {
     expect(accionesPara(EstadoAporte.pendiente), [
       AccionAporte.rechazar,

@@ -79,9 +79,17 @@ contadores); solo `aportes_vistas` la escribe la app, porque es un límite
 para el propio alumno. Se prueba en `reglas/reglas.test.js`.
 
 **Parte 5a (sin Bunny).** El video se reproduce desde Storage con
-`video_player`; las fotos, en la app; el PDF se abre fuera de la app hasta la
-parte 5b (visor propio y descarga con marca de agua). «No me interesa este
-docente» dura mientras la app está abierta.
+`video_player`; las fotos, en la app.
+
+**Parte 5b.** Al publicar un PDF o unas fotos, la función
+`prepararDescargaAporte` (con `pdf-lib`) arma `descarga.pdf` junto a los
+originales: el PDF página por página o una página por foto (JPG o PNG), con
+«Sinchi - <docente>» en diagonal y abajo. «Descargar» y «Abrir PDF» usan
+siempre esa copia, nunca el original. Si falla, queda `descargaError` y el
+panel lo muestra. «No me interesa este docente» se guarda en
+`aportes_ocultos/{uid}` (lo escribe la app). Los docentes ven los temas más
+pedidos al subir. El visor de PDF dentro de la app queda fuera por ahora
+(sumaría un paquete nativo).
 
 ## Descartado
 
@@ -103,6 +111,5 @@ docente» dura mientras la app está abierta.
 ## Por verificar
 
 - Peso real de los videos de los celulares de los docentes y si 300 MB alcanza.
-- Cómo marcar con agua los PDF y las fotos (en el servidor al aprobar).
 - Si «No me interesa este docente» cuenta como bloqueo para Google Play.
 - Esquema exacto de la firma de Bunny para HLS y para la subida (tus).

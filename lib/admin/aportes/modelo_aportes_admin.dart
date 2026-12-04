@@ -18,6 +18,10 @@ class AporteRevision {
   final String? motivo;
   final DateTime? creadoEn;
 
+  /// PDF y fotos: la copia con marca de agua (la arma el servidor).
+  final bool descargaLista;
+  final String? descargaError;
+
   const AporteRevision({
     required this.id,
     required this.tipo,
@@ -33,6 +37,8 @@ class AporteRevision {
     this.fotos = 0,
     this.motivo,
     this.creadoEn,
+    this.descargaLista = false,
+    this.descargaError,
   });
 
   /// [m] con `creadoEn` ya convertido a DateTime (o sin él).
@@ -57,7 +63,19 @@ class AporteRevision {
       fotos: entero('fotos'),
       motivo: m['motivoTexto'] as String?,
       creadoEn: creado is DateTime ? creado : null,
+      descargaLista: m['descargaLista'] == true,
+      descargaError: m['descargaError'] as String?,
     );
+  }
+
+  /// Cómo va la descarga con marca de agua (null: videos y no publicados).
+  String? get estadoDescarga {
+    if (tipo == TipoAporte.video || estado != EstadoAporte.aprobada) {
+      return null;
+    }
+    if (descargaLista) return 'Lista, con marca de agua';
+    if (descargaError case final error?) return 'No se pudo armar: $error';
+    return 'Preparando…';
   }
 
   /// «Video · 2:35 · 41.0 MB», «PDF · 1.2 MB», «5 fotos · 2.3 MB».

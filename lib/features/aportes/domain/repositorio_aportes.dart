@@ -8,12 +8,16 @@ enum MarcaAporte { meGusta, guardado }
 class SesionAportes {
   final Set<String> meGusta;
   final Set<String> guardados;
+
+  /// Docentes que marcó «No me interesa».
+  final Set<String> sinInteres;
   final int vistasHoy;
   final int topeDiario;
 
   const SesionAportes({
     this.meGusta = const {},
     this.guardados = const {},
+    this.sinInteres = const {},
     this.vistasHoy = 0,
     this.topeDiario = 40,
   });
@@ -34,6 +38,12 @@ abstract class RepositorioAportes {
 
   /// Enlaces para ver sus archivos (vacío: se muestra la vista de prueba).
   Future<List<String>> archivos(Aporte aporte);
+
+  /// Enlace de la copia con marca de agua (null: aún no está lista).
+  Future<String?> descarga(Aporte aporte);
+
+  /// «No me interesa este docente» (false: deshacer).
+  Future<void> noMeInteresa(String docenteUid, bool valor);
 
   /// Pone o quita la marca. Devuelve el contador del aporte.
   Future<int> marcar(String aporteId, MarcaAporte marca, bool valor);

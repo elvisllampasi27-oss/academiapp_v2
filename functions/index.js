@@ -62,3 +62,4 @@ exports.confirmarSubidaAporte = aportes.confirmarSubidaAporte;
 exports.decidirAporte = aportes.decidirAporte;
 exports.marcarAporte = aportes.marcarAporte;
 exports.pedirTemaAporte = aportes.pedirTemaAporte;
+exports.prepararDescargaAporte = aportes.prepararDescargaAporte;

@@ -25,6 +25,9 @@ class Aporte {
   final int medida;
   final int meGusta;
 
+  /// PDF y fotos: ya está la copia con marca de agua para descargar.
+  final bool descargaLista;
+
   const Aporte({
     required this.id,
     required this.tipo,
@@ -35,6 +38,7 @@ class Aporte {
     required this.tema,
     required this.medida,
     this.meGusta = 0,
+    this.descargaLista = false,
   });
 
   /// La etiqueta de arriba del título: «Video · 2:35», «PDF · 3 páginas».
@@ -65,8 +69,12 @@ Aporte aporteDesdeMapa(String id, Map<String, dynamic> m) {
       TipoAporte.fotos => entero('fotos'),
     },
     meGusta: entero('meGusta'),
+    descargaLista: m['descargaLista'] == true,
   );
 }
+
+/// La copia con marca de agua (la arma el servidor al publicar).
+String rutaDescarga(Aporte a) => 'aportes/${a.docenteUid}/${a.id}/descarga.pdf';
 
 /// Dónde están sus archivos en Storage (las mismas rutas que da el
 /// servidor al subir: video, documento o foto-1 … foto-N).
