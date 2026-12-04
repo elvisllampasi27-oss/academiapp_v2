@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/presentation/animaciones.dart';
@@ -91,7 +90,7 @@ class _TarjetaAporteState extends State<TarjetaAporte> {
     }
     return switch (a.tipo) {
       TipoAporte.video => VideoReal(url: enlaces.first, activo: widget.activa),
-      TipoAporte.pdf => PdfReal(aporte: a, url: enlaces.first),
+      TipoAporte.pdf => PdfReal(aporte: a, alAbrir: widget.alDescargar),
       TipoAporte.fotos => FotosReales(enlaces: enlaces),
     };
   }
@@ -809,13 +808,13 @@ class _VideoRealState extends State<VideoReal> {
   }
 }
 
-/// Un PDF: la portada con el botón para abrirlo (en la parte 5b se verá
-/// aquí mismo, página por página).
+/// Un PDF: la portada con el botón para abrirlo. Se abre la copia con
+/// marca de agua (la misma de «Descargar»), nunca el original.
 class PdfReal extends StatelessWidget {
   final Aporte aporte;
-  final String url;
+  final VoidCallback alAbrir;
 
-  const PdfReal({super.key, required this.aporte, required this.url});
+  const PdfReal({super.key, required this.aporte, required this.alAbrir});
 
   @override
   Widget build(BuildContext context) {
@@ -843,10 +842,7 @@ class PdfReal extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: () => launchUrl(
-                  Uri.parse(url),
-                  mode: LaunchMode.externalApplication,
-                ),
+                onPressed: alAbrir,
                 icon: const Icon(Icons.open_in_new),
                 label: const Text('Abrir PDF'),
               ),

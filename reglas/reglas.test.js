@@ -594,6 +594,12 @@ test('aportes: me gusta, guardados y pedidos solo los escribe el servidor', asyn
   await assertFails(setDoc(doc(alumno(), 'aportes_vistas/alumno'), { dia: '2026-12-04', vistas: 3, premium: true }));
   await assertFails(getDoc(doc(otro(), 'aportes_vistas/alumno')));
 
+  // «No me interesa este docente»: solo su lista.
+  await assertSucceeds(setDoc(doc(alumno(), 'aportes_ocultos/alumno'), { docentes: ['ana'] }));
+  await assertFails(setDoc(doc(alumno(), 'aportes_ocultos/alumno'), { docentes: ['ana'], extra: 1 }));
+  await assertFails(setDoc(doc(alumno(), 'aportes_ocultos/otro'), { docentes: ['ana'] }));
+  await assertFails(getDoc(doc(otro(), 'aportes_ocultos/alumno')));
+
   await assertSucceeds(getDoc(doc(otro(), 'aportes_pedidos/p1')));
   await assertFails(updateDoc(doc(alumno(), 'aportes_pedidos/p1'), { pedidos: 99 }));
   await assertSucceeds(getDoc(doc(alumno(), 'aportes_pedidos_alumnos/p1_alumno')));

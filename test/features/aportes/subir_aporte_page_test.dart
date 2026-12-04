@@ -12,7 +12,9 @@ class _RepoFalso implements RepositorioSubidaAportes {
   final confirmados = <String>[];
   String? falloAlPedir;
 
-  _RepoFalso({this.mios = const []});
+  final List<TemaPedido> pedidosDeAlumnos;
+
+  _RepoFalso({this.mios = const [], this.pedidosDeAlumnos = const []});
 
   @override
   Future<TicketSubida> pedir(PedidoSubida pedido) async {
@@ -43,6 +45,9 @@ class _RepoFalso implements RepositorioSubidaAportes {
 
   @override
   Stream<List<MiAporte>> misAportes(String uid) => Stream.value(mios);
+
+  @override
+  Future<List<TemaPedido>> temasPedidos() async => pedidosDeAlumnos;
 }
 
 Future<List<ArchivoElegido>> _unPdf(TipoAporte tipo, bool camara) async => [
@@ -152,6 +157,28 @@ void main() {
     expect(repo.subidas, hasLength(1));
     expect(repo.confirmados, [repo.pedidos.single.aporteId]);
     expect(find.text('Enviado. Lo revisaremos pronto.'), findsOneWidget);
+  });
+
+  testWidgets('un tema pedido llena curso y tema', (tester) async {
+    final repo = _RepoFalso(
+      pedidosDeAlumnos: const [
+        TemaPedido(curso: 'Biología', tema: 'La célula', pedidos: 4),
+        TemaPedido(curso: 'Física', tema: 'Ondas', pedidos: 9),
+      ],
+    );
+    await _abrir(tester, repo);
+    await tester.tap(find.text('Subir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('PDF'));
+    await tester.pumpAndSettle();
+
+    // Física no está en su temario: no se muestra.
+    expect(find.text('Ondas · 9'), findsNothing);
+    await tester.ensureVisible(find.text('La célula · 4'));
+    await tester.tap(find.text('La célula · 4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Biología'), findsOneWidget);
+    expect(find.text('La célula'), findsOneWidget);
   });
 
   testWidgets('si el servidor dice que no, muestra el motivo', (tester) async {

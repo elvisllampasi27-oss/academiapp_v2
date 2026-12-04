@@ -451,6 +451,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Docentes que el alumno marcó «No me interesa». Lo escribe la app.
+    match /aportes_ocultos/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['docentes'])
+                    && request.resource.data.docentes is list
+                    && request.resource.data.docentes.size() <= 200;
+      allow delete: if false;
+    }
+
     // Temas que piden los alumnos: los ven los docentes al subir.
     match /aportes_pedidos/{pedidoId} {
       allow read: if request.auth != null;

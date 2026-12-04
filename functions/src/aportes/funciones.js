@@ -8,12 +8,14 @@
  * funciones pasan a onCall({ enforceAppCheck: true }, ...).
  */
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onDocumentUpdated } = require('firebase-functions/v2/firestore');
 const admin = require('firebase-admin');
 const { Timestamp } = require('firebase-admin/firestore');
 const { leerConfiguracionAportes } = require('./configuracion');
 const { pedirSubida, confirmarSubida } = require('./subida');
 const { decidir } = require('./decision');
 const { marcar, pedirTema } = require('./interaccion');
+const { prepararDescarga } = require('./marca_agua');
 
 function sesion(request) {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Inicia sesión.');
@@ -96,10 +98,23 @@ const pedirTemaAporte = onCall(async (request) => {
   });
 });
 
+/** Al publicar un PDF o unas fotos: arma la descarga con marca de agua. */
+const prepararDescargaAporte = onDocumentUpdated(
+  { document: 'aportes/{aporteId}', memory: '512MiB', timeoutSeconds: 120 },
+  (event) => prepararDescarga({
+    db: admin.firestore(),
+    bucket: admin.storage().bucket(),
+    aporteId: event.params.aporteId,
+    antes: event.data.before.data(),
+    despues: event.data.after.data(),
+  }),
+);
+
 module.exports = {
   pedirSubidaAporte,
   confirmarSubidaAporte,
   decidirAporte,
   marcarAporte,
   pedirTemaAporte,
+  prepararDescargaAporte,
 };

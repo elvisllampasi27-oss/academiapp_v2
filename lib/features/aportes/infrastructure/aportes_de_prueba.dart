@@ -11,6 +11,7 @@ class RepositorioAportesDePrueba implements RepositorioAportes {
   final meGusta = <String>{};
   final guardadosIds = <String>[];
   final pedidos = <String>{};
+  final sinInteres = <String>{};
   int vistasHoy;
   final int topeDiario;
 
@@ -101,6 +102,7 @@ class RepositorioAportesDePrueba implements RepositorioAportes {
   Future<SesionAportes> sesion() async => SesionAportes(
     meGusta: {...meGusta},
     guardados: {...guardadosIds},
+    sinInteres: {...sinInteres},
     vistasHoy: vistasHoy,
     topeDiario: topeDiario,
   );
@@ -119,6 +121,18 @@ class RepositorioAportesDePrueba implements RepositorioAportes {
 
   @override
   Future<List<String>> archivos(Aporte aporte) async => const [];
+
+  @override
+  Future<String?> descarga(Aporte aporte) async => null;
+
+  @override
+  Future<void> noMeInteresa(String docenteUid, bool valor) async {
+    if (valor) {
+      sinInteres.add(docenteUid);
+    } else {
+      sinInteres.remove(docenteUid);
+    }
+  }
 
   @override
   Future<int> marcar(String aporteId, MarcaAporte marca, bool valor) async {

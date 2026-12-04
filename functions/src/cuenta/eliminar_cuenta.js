@@ -36,6 +36,7 @@ const POR_ID = [
   'docentes',
   'aportes_docente',
   'aportes_vistas',
+  'aportes_ocultos',
 ];
 
 /** ¿El ingreso (auth_time, en segundos) fue hace poco? */

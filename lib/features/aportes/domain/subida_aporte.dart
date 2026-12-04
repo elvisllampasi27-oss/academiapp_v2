@@ -243,6 +243,19 @@ class ErrorSubida implements Exception {
 }
 
 /// Pedir, subir y confirmar un aporte; y la lista del docente.
+/// Un tema que pidieron los alumnos desde el scroll.
+class TemaPedido {
+  final String curso;
+  final String tema;
+  final int pedidos;
+
+  const TemaPedido({
+    required this.curso,
+    required this.tema,
+    required this.pedidos,
+  });
+}
+
 abstract class RepositorioSubidaAportes {
   Future<TicketSubida> pedir(PedidoSubida pedido);
 
@@ -257,4 +270,7 @@ abstract class RepositorioSubidaAportes {
   Future<EstadoAporte> confirmar(String aporteId);
 
   Stream<List<MiAporte>> misAportes(String uid);
+
+  /// Los temas más pedidos por los alumnos, de más a menos.
+  Future<List<TemaPedido>> temasPedidos();
 }
