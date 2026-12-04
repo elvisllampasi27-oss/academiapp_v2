@@ -42,6 +42,12 @@ final _signosAlFinal = RegExp(r'''[)\].,;:!?'"»”’]+$''');
 const enlacePoliticaPrivacidad =
     'https://academiapp-v2-7b9ce.web.app/privacidad/';
 
+/// Términos y condiciones (hosting/terminos/index.html).
+const enlaceTerminos = 'https://academiapp-v2-7b9ce.web.app/terminos/';
+
+/// La parte de los términos sobre Aportes (para los docentes al subir).
+const enlaceReglasAportes = '$enlaceTerminos#aportes';
+
 /// Pago de Premium en la web con Culqi (hosting/premium/). Solo se abre
 /// desde la versión web: en Android, Google Play no permite enlazar a otro
 /// medio de pago.
