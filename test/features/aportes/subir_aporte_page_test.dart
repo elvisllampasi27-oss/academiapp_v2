@@ -60,6 +60,12 @@ Future<void> _abrir(
   _RepoFalso repo, {
   ConfiguracionAportes config = const ConfiguracionAportes(activo: true),
 }) async {
+  // Una pantalla alta: todo el formulario se ve sin desplazar (si no, la
+  // barra de abajo tapa la casilla y el toque le cae al botón).
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
   await tester.pumpWidget(
     MaterialApp(
       home: AportesDocentePage(
@@ -134,7 +140,7 @@ void main() {
       'Repaso general',
     );
     await tester.ensureVisible(find.byType(CheckboxListTile));
-    await tester.tap(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
 
     await tester.tap(enviar);
@@ -171,7 +177,7 @@ void main() {
     await tester.tap(find.text('La célula').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byType(CheckboxListTile));
-    await tester.tap(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FilledButton, 'Enviar a revisión'));
