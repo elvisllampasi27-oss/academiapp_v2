@@ -19,6 +19,8 @@ class ServicioRecordatoriosLocales implements ServicioRecordatorios {
       'recordatorios',
       'Recordatorios de estudio',
       channelDescription: 'Tus temas del día y el examen del sábado.',
+      // Dentro de la notificación, el puma a color (el ícono de la app).
+      largeIcon: DrawableResourceAndroidBitmap('ic_notificacion_grande'),
     ),
   );
 
@@ -26,7 +28,9 @@ class ServicioRecordatoriosLocales implements ServicioRecordatorios {
     zonas.initializeTimeZones();
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // El puma de la app en blanco (res/drawable-*/ic_notificacion.png):
+        // en la barra de arriba Android solo deja íconos de un color.
+        android: AndroidInitializationSettings('ic_notificacion'),
       ),
     );
     return tz.getLocation('America/Lima');
