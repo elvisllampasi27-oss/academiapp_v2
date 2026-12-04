@@ -218,6 +218,15 @@ class PerfilPage extends StatelessWidget {
             ),
           const Card(
             child: ListTile(
+              leading: Icon(Icons.gavel_outlined),
+              title: Text('Términos y condiciones'),
+              subtitle: Text('Las reglas para usar Sinchi'),
+              trailing: Icon(Icons.open_in_new),
+              onTap: abrirTerminos,
+            ),
+          ),
+          const Card(
+            child: ListTile(
               leading: Icon(Icons.privacy_tip_outlined),
               title: Text('Política de privacidad'),
               subtitle: Text('Qué datos guardamos y para qué'),

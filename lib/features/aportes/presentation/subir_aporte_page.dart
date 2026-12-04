@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/enlaces.dart';
 import '../../../core/presentation/colores_app.dart';
 import '../domain/aporte.dart';
 import '../domain/configuracion_aportes.dart';
@@ -253,6 +255,17 @@ class _SubirAportePageState extends State<SubirAportePage> {
               title: const Text(
                 'El material es mío. Está enfocado en un tema y no tiene '
                 'menores, música ni imágenes con derechos de otros.',
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse(enlaceReglasAportes),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: const Text('Leer las reglas de Aportes'),
               ),
             ),
           ],

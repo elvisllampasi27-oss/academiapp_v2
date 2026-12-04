@@ -146,7 +146,10 @@ y la matrícula se hace desde el panel.
 - Seguir `docs/PUBLICAR_ANDROID.md` (clave de firma, `.aab`, huellas de
   Play App Signing en Firebase).
 - Enlaces que pide Play Console: política de privacidad y eliminar cuenta
-  (`/privacidad/` y `/eliminar-cuenta/` del hosting nuevo).
-- Que un abogado revise la política de privacidad y redactar términos y
-  condiciones (Premium sin reembolso, prueba gratis una vez).
+  (`/privacidad/` y `/eliminar-cuenta/` del hosting nuevo). Los términos
+  están en `/terminos/` (se enlazan al registrarse y desde el Perfil).
+- Que un abogado revise la política de privacidad y los términos
+  (`hosting/terminos/`): reembolsos de Premium, permiso que dan los
+  docentes sobre sus Aportes y si hace falta un Libro de Reclamaciones
+  virtual.
 - Revisar la marca "Sinchi" en INDECOPI.
