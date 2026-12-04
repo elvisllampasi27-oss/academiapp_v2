@@ -6,8 +6,12 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     match /comprobantes/{uid}/{archivo} {
+      // El docente y el administrador siempre; los alumnos, cuando ya se
+      // publicó (lo ven en el scroll).
       allow read: if request.auth != null
-                  && (request.auth.uid == uid || request.auth.token.admin == true);
+                  && (request.auth.uid == uid
+                      || request.auth.token.admin == true
+                      || aportePublicado(aporteId));
 
       allow create: if request.auth != null
                     && request.auth.uid == uid
@@ -64,6 +68,10 @@ service firebase.storage {
       return a.docenteUid == uid && a.estado == 'subiendo';
     }
 
+    function aportePublicado(aporteId) {
+      return firestore.get(/databases/(default)/documents/aportes/$(aporteId)).data.estado == 'aprobada';
+    }
+
     function archivoDeAporteValido(archivo) {
       return (archivo == 'video'
               && request.resource.size <= 300 * 1000 * 1000
@@ -77,8 +85,12 @@ service firebase.storage {
     }
 
     match /aportes/{uid}/{aporteId}/{archivo} {
+      // El docente y el administrador siempre; los alumnos, cuando ya se
+      // publicó (lo ven en el scroll).
       allow read: if request.auth != null
-                  && (request.auth.uid == uid || request.auth.token.admin == true);
+                  && (request.auth.uid == uid
+                      || request.auth.token.admin == true
+                      || aportePublicado(aporteId));
 
       allow create: if request.auth != null
                     && request.auth.uid == uid

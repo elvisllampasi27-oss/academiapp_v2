@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../core/presentation/animaciones.dart';
 import '../../../core/presentation/colores_app.dart';
@@ -20,6 +22,12 @@ class TarjetaAporte extends StatefulWidget {
   final bool activa;
   final bool meGusta;
   final bool guardado;
+
+  /// Cuántos «me gusta» tiene (con el del alumno, si lo dio).
+  final int cuentaMeGusta;
+
+  /// Enlaces de sus archivos. Null o vacío: la vista de prueba.
+  final Future<List<String>>? archivos;
   final VoidCallback alMeGusta;
   final VoidCallback alGuardar;
   final VoidCallback alDescargar;
@@ -31,10 +39,12 @@ class TarjetaAporte extends StatefulWidget {
     required this.activa,
     required this.meGusta,
     required this.guardado,
+    required this.cuentaMeGusta,
     required this.alMeGusta,
     required this.alGuardar,
     required this.alDescargar,
     required this.alMas,
+    this.archivos,
   });
 
   @override
@@ -55,6 +65,37 @@ class _TarjetaAporteState extends State<TarjetaAporte> {
     widget.alMeGusta();
   }
 
+  /// Lo de verdad si hay enlaces; si no (vista de prueba), lo de prueba.
+  Widget _contenido(Aporte a, AsyncSnapshot<List<String>> s) {
+    if (widget.archivos != null && s.connectionState != ConnectionState.done) {
+      return const ColoredBox(color: Color(0xFF17181D));
+    }
+    if (s.hasError) {
+      return const ColoredBox(
+        color: Color(0xFF17181D),
+        child: Center(
+          child: Text(
+            'No se pudo cargar. Revisa tu conexión.',
+            style: TextStyle(color: ColoresApp.tenue),
+          ),
+        ),
+      );
+    }
+    final enlaces = s.data ?? const <String>[];
+    if (enlaces.isEmpty) {
+      return switch (a.tipo) {
+        TipoAporte.video => VideoDePrueba(aporte: a, activo: widget.activa),
+        TipoAporte.pdf => PaginasDePrueba(aporte: a),
+        TipoAporte.fotos => FotosDePrueba(aporte: a),
+      };
+    }
+    return switch (a.tipo) {
+      TipoAporte.video => VideoReal(url: enlaces.first, activo: widget.activa),
+      TipoAporte.pdf => PdfReal(aporte: a, url: enlaces.first),
+      TipoAporte.fotos => FotosReales(enlaces: enlaces),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final a = widget.aporte;
@@ -65,11 +106,10 @@ class _TarjetaAporteState extends State<TarjetaAporte> {
       children: [
         GestureDetector(
           onDoubleTap: _dobleToque,
-          child: switch (a.tipo) {
-            TipoAporte.video => VideoDePrueba(aporte: a, activo: widget.activa),
-            TipoAporte.pdf => PaginasDePrueba(aporte: a),
-            TipoAporte.fotos => FotosDePrueba(aporte: a),
-          },
+          child: FutureBuilder<List<String>>(
+            future: widget.archivos,
+            builder: (context, s) => _contenido(a, s),
+          ),
         ),
         if (marcaDeAgua)
           Positioned(
@@ -98,7 +138,7 @@ class _TarjetaAporteState extends State<TarjetaAporte> {
               BotonRiel(
                 icono: widget.meGusta ? Icons.favorite : Icons.favorite_border,
                 etiqueta: 'Me gusta',
-                texto: '${a.meGusta + (widget.meGusta ? 1 : 0)}',
+                texto: '${widget.cuentaMeGusta}',
                 color: widget.meGusta ? ColoresApp.perfil : null,
                 disparo: widget.meGusta,
                 alTocar: _meGusta,
@@ -110,12 +150,14 @@ class _TarjetaAporteState extends State<TarjetaAporte> {
                 disparo: widget.guardado,
                 alTocar: widget.alGuardar,
               ),
-              BotonRiel(
-                icono: Icons.download_rounded,
-                etiqueta: 'Descargar',
-                texto: 'Descargar',
-                alTocar: widget.alDescargar,
-              ),
+              // Los videos no se descargan; los apuntes sí.
+              if (a.tipo != TipoAporte.video)
+                BotonRiel(
+                  icono: Icons.download_rounded,
+                  etiqueta: 'Descargar',
+                  texto: 'Descargar',
+                  alTocar: widget.alDescargar,
+                ),
               BotonRiel(
                 icono: Icons.more_horiz,
                 etiqueta: 'Más opciones',
@@ -630,6 +672,254 @@ class _FotosDePruebaState extends State<FotosDePrueba> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El video del aporte. Solo suena el de la página que se ve, y se pausa
+/// si la pestaña o la pantalla quedan tapadas. Un toque lo pausa.
+class VideoReal extends StatefulWidget {
+  final String url;
+  final bool activo;
+
+  const VideoReal({super.key, required this.url, required this.activo});
+
+  @override
+  State<VideoReal> createState() => _VideoRealState();
+}
+
+class _VideoRealState extends State<VideoReal> {
+  late final VideoPlayerController _video;
+  var _listo = false;
+  var _fallo = false;
+  var _pausado = false;
+  var _visible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _video = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    _video.setLooping(true);
+    _iniciar();
+  }
+
+  Future<void> _iniciar() async {
+    try {
+      await _video.initialize();
+    } catch (_) {
+      if (mounted) setState(() => _fallo = true);
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _listo = true);
+    _sincronizar();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _visible = TickerMode.valuesOf(context).enabled;
+    _sincronizar();
+  }
+
+  @override
+  void didUpdateWidget(VideoReal anterior) {
+    super.didUpdateWidget(anterior);
+    _sincronizar();
+  }
+
+  void _sincronizar() {
+    if (!_listo) return;
+    if (widget.activo && _visible && !_pausado) {
+      _video.play();
+    } else {
+      _video.pause();
+    }
+  }
+
+  void _alternar() {
+    setState(() => _pausado = !_pausado);
+    _sincronizar();
+  }
+
+  @override
+  void dispose() {
+    _video.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _alternar,
+      child: ColoredBox(
+        color: Colors.black,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_listo)
+              Center(
+                child: AspectRatio(
+                  aspectRatio: _video.value.aspectRatio,
+                  child: VideoPlayer(_video),
+                ),
+              )
+            else if (_fallo)
+              const Center(
+                child: Text(
+                  'No se pudo reproducir el video.',
+                  style: TextStyle(color: ColoresApp.tenue),
+                ),
+              )
+            else
+              const Center(child: CircularProgressIndicator()),
+            Center(
+              child: AnimatedOpacity(
+                opacity: _pausado ? 1 : 0,
+                duration: const Duration(milliseconds: 150),
+                child: const Icon(
+                  Icons.play_arrow_rounded,
+                  size: 84,
+                  color: Color(0xCCFFFFFF),
+                ),
+              ),
+            ),
+            if (_listo)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 100,
+                child: VideoProgressIndicator(
+                  _video,
+                  allowScrubbing: true,
+                  padding: EdgeInsets.zero,
+                  colors: const VideoProgressColors(
+                    playedColor: ColoresApp.texto,
+                    bufferedColor: Color(0x55FFFFFF),
+                    backgroundColor: Color(0x33FFFFFF),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Un PDF: la portada con el botón para abrirlo (en la parte 5b se verá
+/// aquí mismo, página por página).
+class PdfReal extends StatelessWidget {
+  final Aporte aporte;
+  final String url;
+
+  const PdfReal({super.key, required this.aporte, required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF17181D),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(40, 0, 40, 160),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.picture_as_pdf_outlined,
+                size: 72,
+                color: ColoresApp.apagado,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                aporte.titulo,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse(url),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Abrir PDF'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Las fotos del aporte: se pasan de lado, con puntos que marcan cuál se ve.
+class FotosReales extends StatefulWidget {
+  final List<String> enlaces;
+
+  const FotosReales({super.key, required this.enlaces});
+
+  @override
+  State<FotosReales> createState() => _FotosRealesState();
+}
+
+class _FotosRealesState extends State<FotosReales> {
+  var _foto = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = widget.enlaces.length;
+    return ColoredBox(
+      color: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          PageView.builder(
+            itemCount: total,
+            onPageChanged: (i) => setState(() => _foto = i),
+            itemBuilder: (context, i) => InteractiveViewer(
+              maxScale: 4,
+              child: Image.network(
+                widget.enlaces[i],
+                fit: BoxFit.contain,
+                loadingBuilder: (context, hijo, avance) => avance == null
+                    ? hijo
+                    : const Center(child: CircularProgressIndicator()),
+                errorBuilder: (_, _, _) => const Center(
+                  child: Icon(Icons.broken_image_outlined, size: 48),
+                ),
+              ),
+            ),
+          ),
+          if (total > 1)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 256,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < total; i++)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: i == _foto ? 16 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i == _foto
+                            ? ColoresApp.texto
+                            : const Color(0x59FFFFFF),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );

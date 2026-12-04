@@ -13,6 +13,7 @@ const { Timestamp } = require('firebase-admin/firestore');
 const { leerConfiguracionAportes } = require('./configuracion');
 const { pedirSubida, confirmarSubida } = require('./subida');
 const { decidir } = require('./decision');
+const { marcar, pedirTema } = require('./interaccion');
 
 function sesion(request) {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Inicia sesión.');
@@ -65,4 +66,40 @@ const decidirAporte = onCall(async (request) => {
   });
 });
 
-module.exports = { pedirSubidaAporte, confirmarSubidaAporte, decidirAporte };
+/** Me gusta y guardar, desde el scroll. */
+const marcarAporte = onCall(async (request) => {
+  const { uid, esAdmin } = sesion(request);
+  const db = admin.firestore();
+  return marcar({
+    db,
+    uid,
+    esAdmin,
+    datos: request.data,
+    config: await leerConfiguracionAportes(db),
+    ahoraMs: Date.now(),
+    marca: Timestamp.fromMillis,
+  });
+});
+
+/** «Pedir este tema», desde el final del scroll. */
+const pedirTemaAporte = onCall(async (request) => {
+  const { uid, esAdmin } = sesion(request);
+  const db = admin.firestore();
+  return pedirTema({
+    db,
+    uid,
+    esAdmin,
+    datos: request.data,
+    config: await leerConfiguracionAportes(db),
+    ahoraMs: Date.now(),
+    marca: Timestamp.fromMillis,
+  });
+});
+
+module.exports = {
+  pedirSubidaAporte,
+  confirmarSubidaAporte,
+  decidirAporte,
+  marcarAporte,
+  pedirTemaAporte,
+};

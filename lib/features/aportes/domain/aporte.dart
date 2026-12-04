@@ -40,8 +40,42 @@ class Aporte {
   /// La etiqueta de arriba del título: «Video · 2:35», «PDF · 3 páginas».
   String get detalle => switch (tipo) {
     TipoAporte.video => 'Video · ${duracionTexto(medida)}',
+    TipoAporte.pdf when medida <= 0 => 'PDF',
     TipoAporte.pdf => 'PDF · $medida ${medida == 1 ? 'página' : 'páginas'}',
     TipoAporte.fotos => 'Fotos · $medida',
+  };
+}
+
+/// Un aporte publicado tal como lo guarda el servidor (colección aportes).
+/// Del PDF no se saben las páginas: queda en 0.
+Aporte aporteDesdeMapa(String id, Map<String, dynamic> m) {
+  int entero(String k) => (m[k] as num?)?.toInt() ?? 0;
+  final tipo = TipoAporte.values.asNameMap()[m['tipo']] ?? TipoAporte.video;
+  return Aporte(
+    id: id,
+    tipo: tipo,
+    titulo: m['titulo'] as String? ?? '',
+    docenteUid: m['docenteUid'] as String? ?? '',
+    docenteNombre: m['docenteNombre'] as String? ?? 'Docente',
+    curso: m['curso'] as String? ?? '',
+    tema: m['tema'] as String? ?? '',
+    medida: switch (tipo) {
+      TipoAporte.video => entero('duracionSeg'),
+      TipoAporte.pdf => 0,
+      TipoAporte.fotos => entero('fotos'),
+    },
+    meGusta: entero('meGusta'),
+  );
+}
+
+/// Dónde están sus archivos en Storage (las mismas rutas que da el
+/// servidor al subir: video, documento o foto-1 … foto-N).
+List<String> rutasDeAporte(Aporte a) {
+  final base = 'aportes/${a.docenteUid}/${a.id}';
+  return switch (a.tipo) {
+    TipoAporte.video => ['$base/video'],
+    TipoAporte.pdf => ['$base/documento'],
+    TipoAporte.fotos => [for (var i = 1; i <= a.medida; i++) '$base/foto-$i'],
   };
 }
 

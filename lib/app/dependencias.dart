@@ -69,6 +69,7 @@ import '../features/tutor/domain/repositories/servicio_tutor.dart';
 import '../features/tutor/infrastructure/services/servicio_tutor_cloud_functions.dart';
 import '../features/aportes/domain/repositorio_aportes.dart';
 import '../features/aportes/infrastructure/aportes_de_prueba.dart';
+import '../features/aportes/infrastructure/repositorio_aportes_firebase.dart';
 import '../features/aportes/domain/repositorio_configuracion_aportes.dart';
 import '../features/aportes/domain/subida_aporte.dart';
 import '../features/aportes/infrastructure/repositorio_configuracion_aportes_firestore.dart';
@@ -138,6 +139,7 @@ class Dependencias {
   final RepositorioPreguntasVideo? preguntasVideo;
 
   /// El scroll de Aportes (null: la última pestaña sigue siendo Perfil).
+  /// Aparece solo si [RepositorioAportes.disponible] lo permite.
   final RepositorioAportes? aportes;
 
   /// Subir aportes y los interruptores de Aportes (null: sin la zona de
@@ -236,7 +238,9 @@ class Dependencias {
           ? ServicioRecordatoriosLocales()
           : null,
       preguntasVideo: RepositorioPreguntasVideoFirestore(),
-      aportes: _aportesDemo ? const RepositorioAportesDePrueba() : null,
+      aportes: _aportesDemo
+          ? RepositorioAportesDePrueba()
+          : RepositorioAportesFirebase(),
       subidaAportes: RepositorioSubidaAportesFirebase(),
       configuracionAportes: RepositorioConfiguracionAportesFirestore(),
     );

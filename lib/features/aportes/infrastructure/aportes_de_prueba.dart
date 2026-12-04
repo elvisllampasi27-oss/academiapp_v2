@@ -5,7 +5,14 @@ import '../domain/repositorio_aportes.dart';
 /// Solo se usan con `--dart-define=APORTES_DEMO=true`; los docentes y
 /// títulos son inventados.
 class RepositorioAportesDePrueba implements RepositorioAportes {
-  const RepositorioAportesDePrueba();
+  RepositorioAportesDePrueba({this.vistasHoy = 0, this.topeDiario = 40});
+
+  /// Lo que hizo el alumno (solo mientras la app está abierta).
+  final meGusta = <String>{};
+  final guardadosIds = <String>[];
+  final pedidos = <String>{};
+  int vistasHoy;
+  final int topeDiario;
 
   static const ejemplos = [
     Aporte(
@@ -88,5 +95,54 @@ class RepositorioAportesDePrueba implements RepositorioAportes {
   ];
 
   @override
-  Future<List<Aporte>> publicados() async => ejemplos;
+  Future<bool> disponible() async => true;
+
+  @override
+  Future<SesionAportes> sesion() async => SesionAportes(
+    meGusta: {...meGusta},
+    guardados: {...guardadosIds},
+    vistasHoy: vistasHoy,
+    topeDiario: topeDiario,
+  );
+
+  @override
+  Future<List<Aporte>> publicados({String? curso, String? tema}) async {
+    final filtro = FiltroAportes(curso: curso, tema: tema);
+    return ejemplos.where(filtro.acepta).toList();
+  }
+
+  @override
+  Future<List<Aporte>> guardados() async => [
+    for (final id in guardadosIds.reversed)
+      ...ejemplos.where((a) => a.id == id),
+  ];
+
+  @override
+  Future<List<String>> archivos(Aporte aporte) async => const [];
+
+  @override
+  Future<int> marcar(String aporteId, MarcaAporte marca, bool valor) async {
+    switch (marca) {
+      case MarcaAporte.meGusta:
+        if (valor) {
+          meGusta.add(aporteId);
+        } else {
+          meGusta.remove(aporteId);
+        }
+      case MarcaAporte.guardado:
+        guardadosIds.remove(aporteId);
+        if (valor) guardadosIds.add(aporteId);
+    }
+    final base = ejemplos.firstWhere((a) => a.id == aporteId).meGusta;
+    return base + (meGusta.contains(aporteId) ? 1 : 0);
+  }
+
+  @override
+  Future<bool> pedirTema(String curso, String tema) async =>
+      pedidos.add('$curso/$tema');
+
+  @override
+  Future<void> anotarVistas(int vistasHoy) async {
+    this.vistasHoy = vistasHoy;
+  }
 }

@@ -153,14 +153,15 @@ service cloud.firestore {
                     && request.resource.data.creadoEn == request.time
                     && request.resource.data.tipo in [
                          'preguntaExamen', 'preguntaPractica', 'video',
-                         'material', 'app', 'otro', 'claseDocente']
+                         'material', 'app', 'otro', 'claseDocente',
+                         'aporte']
                     && request.resource.data.mensaje is string
                     && request.resource.data.mensaje.size() >= 5
                     && request.resource.data.mensaje.size() <= 1000
                     && request.resource.data.contexto is map
                     && request.resource.data.contexto.keys().hasOnly([
                          'titulo', 'examenId', 'preguntaId', 'versionId',
-                         'temaId', 'claseId']);
+                         'temaId', 'claseId', 'aporteId']);
 
       allow update: if esAdmin();
       allow delete: if false;
@@ -426,6 +427,40 @@ service cloud.firestore {
     // Subidas del día en todo el sistema (tope global).
     match /aportes_global/{dia} {
       allow read: if esAdmin();
+      allow write: if false;
+    }
+
+    // Me gusta y guardados de cada alumno (los escribe marcarAporte).
+    match /aportes_marcas/{marcaId} {
+      allow read: if request.auth != null
+                  && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Cuántos aportes vio hoy cada alumno, para el tope diario. Lo escribe
+    // la app (es un límite para el propio alumno, no un cobro).
+    match /aportes_vistas/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['dia', 'vistas'])
+                    && request.resource.data.dia is string
+                    && request.resource.data.vistas is int
+                    && request.resource.data.vistas >= 0
+                    && request.resource.data.vistas <= 1000;
+      allow delete: if false;
+    }
+
+    // Temas que piden los alumnos: los ven los docentes al subir.
+    match /aportes_pedidos/{pedidoId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Quién pidió qué (para contar una vez por alumno).
+    match /aportes_pedidos_alumnos/{id} {
+      allow read: if request.auth != null
+                  && resource.data.uid == request.auth.uid;
       allow write: if false;
     }
 

@@ -12,22 +12,31 @@ const _cursos = [
   CursoDelFiltro(nombre: 'Biología', temas: ['La célula']),
 ];
 
-Future<void> _abrir(WidgetTester tester) async {
+Future<void> _abrir(
+  WidgetTester tester, {
+  RepositorioAportesDePrueba? repositorio,
+  bool soloGuardados = false,
+  ValueChanged<Aporte>? alReportar,
+}) async {
   // Un celular (360 × 780).
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    const MaterialApp(
+    MaterialApp(
       home: Scaffold(
         body: ScrollAportesPage(
-          repositorio: RepositorioAportesDePrueba(),
+          key: ValueKey(soloGuardados),
+          repositorio: repositorio ?? RepositorioAportesDePrueba(),
           cursos: _cursos,
+          soloGuardados: soloGuardados,
+          alReportar: alReportar,
         ),
       ),
     ),
   );
+  await tester.pump();
   await tester.pump();
 }
 
@@ -48,6 +57,53 @@ void main() {
     await tester.tap(find.byTooltip('Me gusta'));
     await tester.pump();
     expect(find.text('129'), findsOneWidget);
+  });
+
+  testWidgets('guardar sale en Mis guardados', (tester) async {
+    final repositorio = RepositorioAportesDePrueba();
+    await _abrir(tester, repositorio: repositorio);
+
+    await tester.tap(find.byTooltip('Guardar'));
+    await tester.pump();
+    expect(repositorio.guardadosIds, ['demo-1']);
+    expect(find.text('Guardado'), findsOneWidget);
+
+    await _abrir(tester, repositorio: repositorio, soloGuardados: true);
+    expect(find.text('Regla de tres compuesta: 3 ejemplos'), findsOneWidget);
+    expect(find.byTooltip('Filtrar'), findsNothing);
+    expect(find.byTooltip('Volver'), findsOneWidget);
+  });
+
+  testWidgets('sin guardados: lo dice', (tester) async {
+    await _abrir(tester, soloGuardados: true);
+    expect(find.text('Aún no guardaste nada'), findsOneWidget);
+  });
+
+  testWidgets('con el tope del día cumplido, no sigue', (tester) async {
+    final repositorio = RepositorioAportesDePrueba(vistasHoy: 40);
+    await _abrir(tester, repositorio: repositorio);
+
+    expect(find.text('Por hoy es todo'), findsOneWidget);
+    expect(find.text('Regla de tres compuesta: 3 ejemplos'), findsNothing);
+  });
+
+  testWidgets('cuenta lo que ve para el tope', (tester) async {
+    final repositorio = RepositorioAportesDePrueba(vistasHoy: 3);
+    await _abrir(tester, repositorio: repositorio);
+    expect(repositorio.vistasHoy, 4);
+  });
+
+  testWidgets('reportar pasa el aporte', (tester) async {
+    final reportados = <Aporte>[];
+    await _abrir(tester, alReportar: reportados.add);
+
+    await tester.tap(find.byTooltip('Más opciones'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Reportar este aporte'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(reportados.single.id, 'demo-1');
   });
 
   testWidgets('el filtro deja solo los PDF', (tester) async {
