@@ -54,3 +54,8 @@ exports.cobrarPremiumWeb = culqi.cobrarPremiumWeb;
 const { estadoSistema } = require('./src/sistema/estado');
 
 exports.estadoSistema = estadoSistema;
+
+const aportes = require('./src/aportes/funciones');
+
+exports.pedirSubidaAporte = aportes.pedirSubidaAporte;
+exports.confirmarSubidaAporte = aportes.confirmarSubidaAporte;

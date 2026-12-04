@@ -55,6 +55,39 @@ service firebase.storage {
                     && request.auth.token.admin == true;
     }
 
+    // Aportes de docentes: cada archivo va en la carpeta del docente y del
+    // aporte, y solo mientras ese aporte esté «subiendo» (lo creó
+    // pedirSubidaAporte). confirmarSubidaAporte revisa el peso y el tipo
+    // reales. Nadie cambia ni borra un archivo desde la app.
+    function aporteSubiendo(aporteId, uid) {
+      let a = firestore.get(/databases/(default)/documents/aportes/$(aporteId)).data;
+      return a.docenteUid == uid && a.estado == 'subiendo';
+    }
+
+    function archivoDeAporteValido(archivo) {
+      return (archivo == 'video'
+              && request.resource.size <= 300 * 1000 * 1000
+              && request.resource.contentType.matches('video/.*'))
+          || (archivo == 'documento'
+              && request.resource.size <= 5 * 1000 * 1000
+              && request.resource.contentType == 'application/pdf')
+          || (archivo.matches('foto-([1-9]|10)')
+              && request.resource.size <= 1000 * 1000
+              && request.resource.contentType.matches('image/.*'));
+    }
+
+    match /aportes/{uid}/{aporteId}/{archivo} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == uid || request.auth.token.admin == true);
+
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && archivoDeAporteValido(archivo)
+                    && aporteSubiendo(aporteId, uid);
+
+      allow update, delete: if false;
+    }
+
     match /{todo=**} {
       allow read, write: if false;
     }

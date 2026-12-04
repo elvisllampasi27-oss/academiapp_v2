@@ -15,7 +15,12 @@ function firestoreFalso(inicial = {}) {
   };
 
   function referencia(c, id) {
-    return { path: `${c}/${id}`, coleccion: c, id, get: async () => leerDoc(c, id) };
+    const r = { path: `${c}/${id}`, coleccion: c, id, get: async () => leerDoc(c, id) };
+    r.set = async (d, o) => escribir(r, d, o);
+    r.delete = async () => {
+      if (datos[c]) delete datos[c][id];
+    };
+    return r;
   }
 
   function consulta(c, filtros = [], limite = null) {
