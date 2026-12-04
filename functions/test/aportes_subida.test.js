@@ -116,7 +116,7 @@ test('pedir: crea el aporte en «subiendo» y cuenta la cuota', async () => {
   assert.strictEqual(a.docenteNombre, 'Prof. Ana Q.');
   assert.strictEqual(a.subidaVenceMs, AHORA + 60 * 60 * 1000);
   assert.strictEqual(db.datos.aportes_privado[ID].hash, HASH);
-  assert.deepStrictEqual(db.datos.aportes_hash[HASH], { aporteId: ID, docenteUid: 'ana' });
+  assert.deepStrictEqual(db.datos.aportes_hash[HASH], { aporteId: ID });
   assert.strictEqual(db.datos.aportes_docente.ana.subidasHoy, 1);
   assert.strictEqual(db.datos.aportes_docente.ana.pendientes, 1);
   assert.strictEqual(db.datos.aportes_global[diaLima(AHORA)].subidas, 1);

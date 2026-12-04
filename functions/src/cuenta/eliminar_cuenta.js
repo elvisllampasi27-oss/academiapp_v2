@@ -28,7 +28,7 @@ const POR_CAMPO = [
 const CLASES_DOCENTE = ['clases_docente', 'docenteUid'];
 
 /** Documentos cuyo id es el uid. */
-const POR_ID = ['usuarios', 'solicitudes_docente', 'docentes'];
+const POR_ID = ['usuarios', 'solicitudes_docente', 'docentes', 'aportes_docente'];
 
 /** ¿El ingreso (auth_time, en segundos) fue hace poco? */
 function ingresoReciente(authTimeSegundos, ahoraMs) {
@@ -84,6 +84,15 @@ async function eliminarDatosDeCuenta({ db, bucket, auth, borrarCampo, uid, quien
     borrados += 1;
   }
 
+  // Aportes del docente: lo público y la parte del servidor (mismo id).
+  const aportes = await db.collection('aportes')
+    .where('docenteUid', '==', uid).select().get();
+  for (const doc of aportes.docs) {
+    anotar(escritor.delete(doc.ref));
+    anotar(escritor.delete(db.collection('aportes_privado').doc(doc.ref.id)));
+    borrados += 2;
+  }
+
   for (const coleccion of POR_ID) {
     anotar(escritor.delete(db.collection(coleccion).doc(uid)));
     borrados += 1;
@@ -119,6 +128,7 @@ async function eliminarDatosDeCuenta({ db, bucket, auth, borrarCampo, uid, quien
   if (errores.length > 0) throw errores[0];
 
   await bucket.deleteFiles({ prefix: `comprobantes/${uid}/` });
+  await bucket.deleteFiles({ prefix: `aportes/${uid}/` });
 
   try {
     await auth.deleteUser(uid);

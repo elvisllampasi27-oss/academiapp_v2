@@ -42,6 +42,8 @@ import 'dependencias.dart';
 import 'estudiante_shell.dart';
 import 'pestanas_estudiante.dart';
 import '../features/aportes/domain/aporte.dart';
+import '../features/aportes/infrastructure/elegir_archivos_aporte.dart';
+import '../features/aportes/presentation/aportes_docente_page.dart';
 import '../features/aportes/presentation/scroll_aportes_page.dart';
 import 'inicio/contexto_academico.dart';
 import 'inicio/inicio_page.dart';
@@ -494,6 +496,27 @@ class _HomeEstudianteState extends State<HomeEstudiante> {
           clases: _d.clasesDocentes,
           temario: temario,
           enVivos: _d.enVivos,
+          onAportes: _d.subidaAportes == null ? null : _abrirAportesDocente,
+        ),
+      ),
+    );
+  }
+
+  void _abrirAportesDocente() {
+    final subida = _d.subidaAportes;
+    final config = _d.configuracionAportes;
+    if (subida == null || config == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AportesDocentePage(
+          uid: widget.usuario.uid,
+          repositorio: subida,
+          configuracion: config.cargar,
+          cursos: () async {
+            final temario = await _d.temarioVigente();
+            return temario == null ? [] : _cursosParaFiltro(temario);
+          },
+          elegir: (tipo, camara) => elegirArchivosAporte(tipo, camara: camara),
         ),
       ),
     );
