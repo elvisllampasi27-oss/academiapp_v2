@@ -80,6 +80,7 @@ funciones que ya están escritas y probadas:
 | `preguntarTutor` | Tutor con IA |
 | `verificarCompraPlay` | Confirmar la compra de Premium en Android y dar los días |
 | `cotizarPremiumWeb`, `cobrarPremiumWeb` | Premium en la web con Culqi (Yape o tarjeta) y canje de becas |
+| Funciones de Aportes | Ver `docs/PILOTO_APORTES.md` |
 
 Antes de eso, la app responde "estará disponible pronto" donde haga falta,
 y la matrícula se hace desde el panel.
