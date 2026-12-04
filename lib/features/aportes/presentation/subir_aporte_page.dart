@@ -8,8 +8,10 @@ import '../domain/subida_aporte.dart';
 import 'archivo_local.dart';
 
 /// Lo que elige el docente (en las pruebas, archivos de mentira).
-typedef ElegirArchivos =
-    Future<List<ArchivoElegido>> Function(TipoAporte tipo, bool camara);
+typedef ElegirArchivos = Future<List<ArchivoElegido>> Function(
+  TipoAporte tipo,
+  bool camara,
+);
 
 IconData iconoDeTipo(TipoAporte tipo) => switch (tipo) {
   TipoAporte.video => Icons.slideshow_outlined,
