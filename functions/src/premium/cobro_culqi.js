@@ -241,7 +241,9 @@ async function cobrar(request, { db, configuracion, cargar, llaveSecreta, ahoraM
   if (!correo) {
     throw new HttpsError('failed-precondition', 'Tu cuenta no tiene correo.');
   }
-  if (!llaveSecreta) {
+  // Mientras no haya cuenta de Culqi, el secreto guarda «pendiente».
+  // Las llaves reales empiezan con sk_test_ o sk_live_.
+  if (typeof llaveSecreta !== 'string' || !llaveSecreta.startsWith('sk_')) {
     throw new HttpsError('unavailable', 'El pago en línea estará disponible pronto.');
   }
 
