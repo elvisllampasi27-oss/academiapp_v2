@@ -39,8 +39,7 @@ final _signosAlFinal = RegExp(r'''[)\].,;:!?'"»”’]+$''');
 
 /// Política de privacidad publicada en Firebase Hosting
 /// (hosting/privacidad/index.html). Play Store pide este enlace.
-const enlacePoliticaPrivacidad =
-    'https://sinchi-165c8.web.app/privacidad/';
+const enlacePoliticaPrivacidad = 'https://sinchi-165c8.web.app/privacidad/';
 
 /// Términos y condiciones (hosting/terminos/index.html).
 const enlaceTerminos = 'https://sinchi-165c8.web.app/terminos/';
