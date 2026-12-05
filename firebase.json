@@ -3,17 +3,17 @@
     "platforms": {
       "android": {
         "default": {
-          "projectId": "academiapp-v2-7b9ce",
-          "appId": "1:952131163064:android:3759d974178ac2b1fff54d",
+          "projectId": "sinchi-165c8",
+          "appId": "1:226286582561:android:d03fbb4ea2b7f057511c60",
           "fileOutput": "android/app/google-services.json"
         }
       },
       "dart": {
         "lib/firebase_options.dart": {
-          "projectId": "academiapp-v2-7b9ce",
+          "projectId": "sinchi-165c8",
           "configurations": {
-            "android": "1:952131163064:android:3759d974178ac2b1fff54d",
-            "web": "1:952131163064:web:81f9b5f79794bc04fff54d"
+            "android": "1:226286582561:android:d03fbb4ea2b7f057511c60",
+            "web": "1:226286582561:web:6059d7f9205ba6fa511c60"
           }
         }
       }

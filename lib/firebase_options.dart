@@ -50,20 +50,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCubqhn70wGubtdFa66IuiTe6PShbhLmfg',
-    appId: '1:952131163064:web:81f9b5f79794bc04fff54d',
-    messagingSenderId: '952131163064',
-    projectId: 'academiapp-v2-7b9ce',
-    authDomain: 'academiapp-v2-7b9ce.firebaseapp.com',
-    storageBucket: 'academiapp-v2-7b9ce.firebasestorage.app',
-    measurementId: 'G-LMT0XP79CV',
+    apiKey: 'AIzaSyDsTkGkkRzvSOvTlllV7xVhwrMBmsGDtQc',
+    appId: '1:226286582561:web:6059d7f9205ba6fa511c60',
+    messagingSenderId: '226286582561',
+    projectId: 'sinchi-165c8',
+    authDomain: 'sinchi-165c8.firebaseapp.com',
+    storageBucket: 'sinchi-165c8.firebasestorage.app',
+    measurementId: 'G-NZCB8FYDYH',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBklSvusRBkvAA_8qGLMztt9vBEmZ-fsEw',
-    appId: '1:952131163064:android:3759d974178ac2b1fff54d',
-    messagingSenderId: '952131163064',
-    projectId: 'academiapp-v2-7b9ce',
-    storageBucket: 'academiapp-v2-7b9ce.firebasestorage.app',
+    apiKey: 'AIzaSyAR3taPxIjthQFnWW-1kJzDNNHdtKgMFfU',
+    appId: '1:226286582561:android:d03fbb4ea2b7f057511c60',
+    messagingSenderId: '226286582561',
+    projectId: 'sinchi-165c8',
+    storageBucket: 'sinchi-165c8.firebasestorage.app',
   );
 }

@@ -4,7 +4,7 @@ import 'dart:convert';
 /// tool/). Dart puro: se prueba sin Flutter ni Firebase.
 
 /// Dónde viven las figuras subidas con `firebase deploy --only hosting`.
-const urlHosting = 'https://academiapp-v2-7b9ce.web.app';
+const urlHosting = 'https://sinchi-165c8.web.app';
 
 class PreguntaImportada {
   /// Posición en el JSON (desde 1).

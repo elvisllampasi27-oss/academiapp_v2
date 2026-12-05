@@ -32,7 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const PROYECTO_ESPERADO = 'academiapp-v2-7b9ce';
+const PROYECTO_ESPERADO = 'sinchi-165c8';
 const ZONA_HORARIA = 'America/Lima';
 const LIMITE_LOTE = 500;
 

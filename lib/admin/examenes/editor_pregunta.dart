@@ -339,7 +339,7 @@ class _CampoImagenState extends State<_CampoImagen> {
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             labelText: widget.etiqueta,
-            hintText: 'https://academiapp-v2-7b9ce.web.app/examenes/...',
+            hintText: 'https://sinchi-165c8.web.app/examenes/...',
           ),
         ),
         if (url.startsWith('https://'))
