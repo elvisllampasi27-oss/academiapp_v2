@@ -1,70 +1,33 @@
 {
   "project_info": {
-    "project_number": "952131163064",
-    "project_id": "academiapp-v2-7b9ce",
-    "storage_bucket": "academiapp-v2-7b9ce.firebasestorage.app"
+    "project_number": "226286582561",
+    "project_id": "sinchi-165c8",
+    "storage_bucket": "sinchi-165c8.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:952131163064:android:bb2dfc9cf820df8ffff54d",
-        "android_client_info": {
-          "package_name": "pe.edu.unsch.academiapp_v2"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "952131163064-3np9p71lu1bajejsvdvt8j28cn94ccsr.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBklSvusRBkvAA_8qGLMztt9vBEmZ-fsEw"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "952131163064-3np9p71lu1bajejsvdvt8j28cn94ccsr.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:952131163064:android:3759d974178ac2b1fff54d",
+        "mobilesdk_app_id": "1:226286582561:android:d03fbb4ea2b7f057511c60",
         "android_client_info": {
           "package_name": "pe.sinchi.academia"
         }
       },
       "oauth_client": [
         {
-          "client_id": "952131163064-tvvfd95i8j481c5dopm1vrrijh7jo3va.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "pe.sinchi.academia",
-            "certificate_hash": "f3cfe1a29f38d5f88dee9d6b5d1d4e91f876d7dd"
-          }
-        },
-        {
-          "client_id": "952131163064-3np9p71lu1bajejsvdvt8j28cn94ccsr.apps.googleusercontent.com",
+          "client_id": "226286582561-enveu2p7q96de0msnv1dk3fptrvj0u08.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBklSvusRBkvAA_8qGLMztt9vBEmZ-fsEw"
+          "current_key": "AIzaSyAR3taPxIjthQFnWW-1kJzDNNHdtKgMFfU"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "952131163064-3np9p71lu1bajejsvdvt8j28cn94ccsr.apps.googleusercontent.com",
+              "client_id": "226286582561-enveu2p7q96de0msnv1dk3fptrvj0u08.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

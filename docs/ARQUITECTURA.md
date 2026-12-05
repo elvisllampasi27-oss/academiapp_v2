@@ -196,7 +196,7 @@ GitHub Actions (`.github/workflows/ci.yml`) corre todo en cada push.
 
 ## Entornos
 
-Hoy el desarrollo usa la base real (`academiapp-v2-7b9ce`) y las funciones en el
+Hoy el desarrollo usa la base real (`sinchi-165c8`) y las funciones en el
 emulador. **Antes de matricular alumnos reales**: crear un proyecto de
 desarrollo aparte (o usar también el emulador de Firestore) y dejar
-`academiapp-v2-7b9ce` solo como producción.
+`sinchi-165c8` solo como producción.

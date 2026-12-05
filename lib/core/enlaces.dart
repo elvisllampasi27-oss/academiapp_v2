@@ -40,10 +40,10 @@ final _signosAlFinal = RegExp(r'''[)\].,;:!?'"»”’]+$''');
 /// Política de privacidad publicada en Firebase Hosting
 /// (hosting/privacidad/index.html). Play Store pide este enlace.
 const enlacePoliticaPrivacidad =
-    'https://academiapp-v2-7b9ce.web.app/privacidad/';
+    'https://sinchi-165c8.web.app/privacidad/';
 
 /// Términos y condiciones (hosting/terminos/index.html).
-const enlaceTerminos = 'https://academiapp-v2-7b9ce.web.app/terminos/';
+const enlaceTerminos = 'https://sinchi-165c8.web.app/terminos/';
 
 /// La parte de los términos sobre Aportes (para los docentes al subir).
 const enlaceReglasAportes = '$enlaceTerminos#aportes';
@@ -51,4 +51,4 @@ const enlaceReglasAportes = '$enlaceTerminos#aportes';
 /// Pago de Premium en la web con Culqi (hosting/premium/). Solo se abre
 /// desde la versión web: en Android, Google Play no permite enlazar a otro
 /// medio de pago.
-const enlacePagoWeb = 'https://academiapp-v2-7b9ce.web.app/premium/';
+const enlacePagoWeb = 'https://sinchi-165c8.web.app/premium/';

@@ -31,7 +31,7 @@ const path = require('path');
 
 const LETRAS = 'abcdefgh';
 const TIPOS = ['ordinario', 'exonerados', 'cepre'];
-const URL_HOSTING = 'https://academiapp-v2-7b9ce.web.app';
+const URL_HOSTING = 'https://sinchi-165c8.web.app';
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 const texto = (v) => (v === undefined || v === null ? '' : String(v).trim());

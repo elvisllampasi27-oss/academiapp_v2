@@ -59,7 +59,7 @@ comprobar que salió bien. **Nunca pegues claves en el chat ni en git.**
    Cloud Shell:
 
    ```powershell
-   gcloud storage buckets update gs://academiapp-v2-7b9ce.firebasestorage.app --cors-file=storage.cors.json
+   gcloud storage buckets update gs://sinchi-165c8.firebasestorage.app --cors-file=storage.cors.json
    ```
 
    *Comprueba:* en la app web se ve una figura subida desde el panel.

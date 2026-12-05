@@ -12,7 +12,7 @@ Hasta hacer este paso, la app de Android **no compila** (el error dice
 
 ```powershell
 dart pub global activate flutterfire_cli
-flutterfire configure --project=academiapp-v2-7b9ce --platforms=android,web --android-package-name=pe.sinchi.academia --web-app-id=1:952131163064:web:81f9b5f79794bc04fff54d
+flutterfire configure --project=sinchi-165c8 --platforms=android,web --android-package-name=pe.sinchi.academia --web-app-id=1:952131163064:web:81f9b5f79794bc04fff54d
 ```
 
 - `--web-app-id` fija la app web que ya existe: no se crea otra.
@@ -89,9 +89,9 @@ Play Store pide un enlace público. La política está en
 firebase deploy --only hosting
 ```
 
-*Comprueba:* abre https://academiapp-v2-7b9ce.web.app/privacidad/ ; ese es
+*Comprueba:* abre https://sinchi-165c8.web.app/privacidad/ ; ese es
 el enlace que va en Play Console. Play Console también pide un enlace para
-eliminar la cuenta: https://academiapp-v2-7b9ce.web.app/eliminar-cuenta/
+eliminar la cuenta: https://sinchi-165c8.web.app/eliminar-cuenta/
 
 La eliminación desde la app usa las funciones `eliminarMiCuenta` y
 `eliminarCuentaAlumno` (panel → ficha del estudiante), y la matrícula
