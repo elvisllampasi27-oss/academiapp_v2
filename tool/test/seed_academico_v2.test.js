@@ -13,6 +13,8 @@ const {
   analizarExistentes,
   documentoCurriculo,
   documentoPublicaciones,
+  documentosVersionNueva,
+  leerArgumentos,
 } = require('../seed_academico_v2');
 
 const curriculo = JSON.parse(
@@ -114,4 +116,31 @@ test('el curriculo cabe en un documento y conserva todo', () => {
 test('el resumen de publicaciones no repite temas', () => {
   const doc = documentoPublicaciones('version-1', ['b', 'a', 'b']);
   assert.deepStrictEqual(doc.temas, ['a', 'b']);
+});
+
+test('proyecto nuevo: la versión nace en preparación, con los campos del panel', () => {
+  const { version, plan } = documentosVersionNueva('version-1', {
+    nombre: 'Ciclo 2027-I', codigo: '2027-I', apertura: '2026-12-07',
+  });
+  assert.deepStrictEqual(Object.keys(version).sort(), ['codigo', 'estado', 'fechaApertura', 'fechaCorte', 'nombre']);
+  assert.strictEqual(version.estado, 'preparacion');
+  assert.strictEqual(version.fechaCorte, null);
+  // Medianoche de Lima = 05:00 UTC.
+  assert.strictEqual(version.fechaApertura.toISOString(), '2026-12-07T05:00:00.000Z');
+  assert.deepStrictEqual(plan, { versionId: 'version-1', nombre: 'Plan Ciclo 2027-I', activo: true });
+});
+
+test('proyecto nuevo: fechas mal escritas se rechazan', () => {
+  for (const apertura of ['07/12/2026', '2026-13-01', '2026-02-30', '']) {
+    assert.throws(() => documentosVersionNueva('version-1', { nombre: 'C', codigo: 'C', apertura }));
+  }
+});
+
+test('argumentos para crear la versión', () => {
+  const args = leerArgumentos(['--crear-version', '--nombre', 'Ciclo 1', '--codigo', 'C1', '--apertura', '2026-12-07']);
+  assert.strictEqual(args.crearVersion, true);
+  assert.strictEqual(args.nombre, 'Ciclo 1');
+  assert.strictEqual(args.codigo, 'C1');
+  assert.strictEqual(args.apertura, '2026-12-07');
+  assert.strictEqual(args.apply, false);
 });
