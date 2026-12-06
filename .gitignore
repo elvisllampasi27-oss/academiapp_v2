@@ -72,7 +72,8 @@ functions/.env.local
 /tool/examenes/
 
 .firebase/
-# Panel compilado (se genera con flutter build web)
+# Panel y app de alumno compilados (se generan con flutter build web)
 /hosting/admin/
+/hosting/app/
 # Figuras de las prácticas (se publican con firebase deploy --only hosting)
 /hosting/temas/

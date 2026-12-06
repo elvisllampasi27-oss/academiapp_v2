@@ -81,9 +81,22 @@ funciones que ya están escritas y probadas:
 | `verificarCompraPlay` | Confirmar la compra de Premium en Android y dar los días |
 | `cotizarPremiumWeb`, `cobrarPremiumWeb` | Premium en la web con Culqi (Yape o tarjeta) y canje de becas |
 | Funciones de Aportes | Ver `docs/PILOTO_APORTES.md` |
+| `registrarReclamo` | Libro de Reclamaciones de la web (número, constancia por correo con el secreto `CORREO_CLAVE_APP`) |
 
 Antes de eso, la app responde "estará disponible pronto" donde haga falta,
 y la matrícula se hace desde el panel.
+
+### Publicar la web
+
+`sinchi-165c8.web.app` tiene la portada y las páginas legales (en git), la
+app de alumno en `/app/` y el panel en `/admin/` (estas dos se compilan y
+no van a git). Cada vez que cambie la app o el panel:
+
+```powershell
+flutter build web --release --base-href /app/ -o hosting/app
+flutter build web --release -t lib/main_admin.dart --base-href /admin/ -o hosting/admin
+firebase deploy --only hosting
+```
 
 ## 3. Cuentas para cobrar (modelo mixto, pago único)
 
