@@ -149,11 +149,11 @@ test('pedir: quién puede subir', async () => {
     pedir(baseConDocente(), {}, { config: apagado }),
     (e) => e.code === 'unavailable',
   );
+  // Con «Solo administradores», el docente aprobado igual sube (lo que no
+  // puede es ver el scroll).
   const soloAdmin = normalizarConfiguracion({ activo: true, soloAdmin: true });
-  await assert.rejects(
-    pedir(baseConDocente(), {}, { config: soloAdmin }),
-    (e) => e.code === 'permission-denied',
-  );
+  const delDocente = await pedir(baseConDocente(), {}, { config: soloAdmin });
+  assert.strictEqual(delDocente.reintento, false);
   // El admin sube aunque no tenga documento de docente.
   const r = await pedirSubida({
     db: firestoreFalso({}), uid: 'jefe', esAdmin: true, datos: video(), config: soloAdmin, ahoraMs: AHORA, marca,

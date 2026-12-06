@@ -130,9 +130,8 @@ function revisarCuotas({ docente, global, ahoraMs, dia, config, esAdmin }) {
  */
 async function pedirSubida({ db, uid, esAdmin, datos, config, ahoraMs, marca }) {
   if (!config.activo) throw new HttpsError('unavailable', 'Aportes está apagado.');
-  if (config.soloAdmin && !esAdmin) {
-    throw new HttpsError('permission-denied', 'Por ahora solo el administrador sube aportes.');
-  }
+  // «Solo administradores» decide quién VE el scroll; los docentes aprobados
+  // suben igual, para que haya contenido antes de abrirlo a los alumnos.
   const docenteSnap = await db.collection('docentes').doc(uid).get();
   if (!esAdmin && !docenteSnap.exists) {
     throw new HttpsError('permission-denied', 'Solo los docentes aprobados suben aportes.');
