@@ -7,6 +7,7 @@ de control web para la academia.
 
 - **App**: Flutter (Android y web) + Firebase (Auth, Firestore, Hosting).
 - **Servidor**: Cloud Functions (Node 22).
+- **Hasta dónde llegó la app y qué sigue**: [docs/ESTADO.md](docs/ESTADO.md).
 - **Arquitectura y reglas del proyecto**: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ## Ejecutar
