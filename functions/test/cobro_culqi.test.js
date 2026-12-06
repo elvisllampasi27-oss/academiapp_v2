@@ -201,6 +201,9 @@ test('pedidos inválidos y sin llave de Culqi', async () => {
   await assertRechaza(cobrar(pedido({ token: TOKEN, autenticacion3DS: { malo: 1 } }), deps), 'invalid-argument');
   const sinLlave = entorno({}, { llave: '' });
   await assertRechaza(cobrar(pedido({ token: TOKEN }), sinLlave.deps), 'unavailable');
+  const pendiente = entorno({}, { llave: 'pendiente' });
+  await assertRechaza(cobrar(pedido({ token: TOKEN }), pendiente.deps), 'unavailable');
+  assert.equal(pendiente.enviados.length, 0);
   const caido = entorno({}, {
     respuesta: () => {
       throw new Error('sin red');
