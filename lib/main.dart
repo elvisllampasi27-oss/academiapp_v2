@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'app/app.dart';
 import 'app/dependencias.dart';
-import 'firebase_options.dart';
+import 'core/opciones_firebase.dart';
 
 /// Activa con: flutter run -d edge --dart-define=EMULADOR_FUNCTIONS=true
 /// Las Cloud Functions se ejecutan en tu PC (firebase emulators:start);
@@ -21,7 +21,7 @@ const _usarEmuladorStorage = bool.fromEnvironment('EMULADOR_STORAGE');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(options: opcionesFirebase());
 
   if (kDebugMode && _usarEmuladorFunctions) {
     // 127.0.0.1 y no "localhost": en Windows "localhost" puede ir por IPv6
