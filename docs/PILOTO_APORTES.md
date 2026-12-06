@@ -34,6 +34,8 @@ Funciones de Aportes:
 ## 2. Encender solo para ti
 
 Panel → **Aportes** → interruptor encendido → **Solo administradores**.
+Los docentes aprobados ya pueden subir; el scroll solo lo ven los
+administradores hasta que elijas 10 %, 50 % o Todos.
 Así nadie más ve la pestaña mientras pruebas.
 
 ## 3. Prueba de punta a punta (con el celular)

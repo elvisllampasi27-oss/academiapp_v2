@@ -23,6 +23,10 @@ const _motivosOcultar = [
   'Tiene un error en la explicación.',
 ];
 
+/// Con Aportes encendido, los docentes aprobados suben aunque el scroll lo
+/// vean solo los administradores.
+const _suben = 'Los docentes aprobados ya pueden subir.';
+
 /// Para quién está encendido el scroll de Aportes.
 enum _Publico {
   soloYo('Solo administradores'),
@@ -268,7 +272,7 @@ class _Interruptor extends StatelessWidget {
             title: const Text('Scroll de Aportes encendido'),
             subtitle: Text(
               config.activo
-                  ? 'Lo ven: ${publico.etiqueta.toLowerCase()}.'
+                  ? 'Lo ven: ${publico.etiqueta.toLowerCase()}. $_suben'
                   : 'Apagado: nadie lo ve y los docentes no pueden subir.',
               style: TextStyle(color: p.apagado, fontSize: 13),
             ),
