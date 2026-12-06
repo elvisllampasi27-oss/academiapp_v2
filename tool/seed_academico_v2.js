@@ -26,6 +26,11 @@
  *   --publicar-hasta-dia <n>  fija manualmente el último día académico a publicar
  *   --inicio <YYYY-MM-DD>     fecha de inicio de referencia (por defecto: la matrícula activa más antigua)
  *   --offline                no se conecta a Firebase; solo muestra el plan calculado
+ *   --crear-version          si la versión no existe (proyecto nuevo), la crea en el mismo lote,
+ *                            en «preparación» (matrículas cerradas hasta publicarla en el panel)
+ *   --nombre <texto>         nombre de la versión nueva (por defecto «Ciclo 1»)
+ *   --codigo <texto>         código corto de la versión nueva (por defecto «C1»)
+ *   --apertura <YYYY-MM-DD>  fecha de apertura de la versión nueva (por defecto hoy, en Lima)
  */
 'use strict';
 
@@ -155,9 +160,43 @@ function leerArgumentos(argv) {
     else if (a === '--buffer-dias') args.bufferDias = Number(argv[++i]);
     else if (a === '--publicar-hasta-dia') args.hastaDia = Number(argv[++i]);
     else if (a === '--inicio') args.inicio = argv[++i];
+    else if (a === '--crear-version') args.crearVersion = true;
+    else if (a === '--nombre') args.nombre = argv[++i];
+    else if (a === '--codigo') args.codigo = argv[++i];
+    else if (a === '--apertura') args.apertura = argv[++i];
     else throw new Error(`Opción desconocida: ${a}`);
   }
   return args;
+}
+
+/** Medianoche de Lima (UTC-5, sin horario de verano) de una fecha YYYY-MM-DD. */
+function medianocheLima(fecha) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '')) {
+    throw new Error(`Fecha inválida: ${fecha}. Usa el formato AAAA-MM-DD.`);
+  }
+  const d = new Date(`${fecha}T05:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== fecha) {
+    throw new Error(`Fecha inválida: ${fecha}.`);
+  }
+  return d;
+}
+
+/**
+ * Documentos de una versión nueva, con los mismos campos que crea el panel
+ * (lib/admin/versiones/repositorio_versiones_admin_firestore.dart). Nace en
+ * «preparación»: nadie se matricula hasta que el admin la publique.
+ */
+function documentosVersionNueva(versionId, { nombre, codigo, apertura }) {
+  return {
+    version: {
+      codigo,
+      nombre,
+      fechaApertura: medianocheLima(apertura),
+      fechaCorte: null,
+      estado: 'preparacion',
+    },
+    plan: { versionId, nombre: `Plan ${nombre}`, activo: true },
+  };
 }
 
 function cargarCurriculo() {
@@ -264,8 +303,25 @@ async function main() {
   const estado = await leerEstado(db, args.version);
 
   console.log(`\nFirestore actual: ${estado.cursos.size} cursos, ${estado.temas.size} temas, ${estado.publicaciones.size} publicaciones de ${args.version}.`);
-  if (!estado.versionExiste) throw new Error(`No existe versiones_academicas/${args.version}. Abortado.`);
-  if (estado.planesActivos !== 1) {
+  let versionNueva = null;
+  if (!estado.versionExiste) {
+    if (!args.crearVersion) {
+      throw new Error(
+        `No existe versiones_academicas/${args.version}. En un proyecto nuevo, agrega --crear-version. Abortado.`,
+      );
+    }
+    versionNueva = documentosVersionNueva(args.version, {
+      nombre: args.nombre || 'Ciclo 1',
+      codigo: args.codigo || 'C1',
+      apertura: args.apertura || fechaLima(new Date()),
+    });
+    const v = versionNueva.version;
+    console.log(`\nSe creará versiones_academicas/${args.version}: «${v.nombre}» (${v.codigo}), abre el ${args.apertura || fechaLima(new Date())}, en preparación.`);
+    console.log(`Se creará planes_academicos/${args.version}__plan.`);
+  } else if (args.crearVersion) {
+    console.log(`\n${args.version} ya existe: --crear-version no hace nada.`);
+  }
+  if (!versionNueva && estado.planesActivos !== 1) {
     console.warn(`AVISO: ${estado.planesActivos} planes activos para ${args.version} (se esperaba 1).`);
   }
 
@@ -312,7 +368,8 @@ async function main() {
 
   const operaciones =
     curriculo.areas.length + curriculo.cursos.length + curriculo.temas.length +
-    temasPublicados.length + borrar.cursos.length + borrar.temas.length + borrar.publicaciones.length + 2;
+    temasPublicados.length + borrar.cursos.length + borrar.temas.length + borrar.publicaciones.length + 2 +
+    (versionNueva ? 2 : 0);
   if (operaciones > LIMITE_LOTE) throw new Error(`Demasiadas operaciones (${operaciones}) para un lote.`);
 
   console.log(`\nOperaciones en el lote: ${operaciones}.`);
@@ -322,6 +379,13 @@ async function main() {
   }
 
   const lote = db.batch();
+  if (versionNueva) {
+    lote.set(db.collection('versiones_academicas').doc(args.version), {
+      ...versionNueva.version,
+      creadaEn: FieldValue.serverTimestamp(),
+    });
+    lote.set(db.collection('planes_academicos').doc(`${args.version}__plan`), versionNueva.plan);
+  }
   for (const id of borrar.publicaciones) lote.delete(db.collection('publicaciones_temas').doc(id));
   for (const id of borrar.temas) lote.delete(db.collection('temas').doc(id));
   for (const id of borrar.cursos) lote.delete(db.collection('cursos').doc(id));
@@ -394,5 +458,7 @@ module.exports = {
   diaAcademicoEn,
   fechaLima,
   analizarExistentes,
+  documentosVersionNueva,
+  leerArgumentos,
   TEMPORALES,
 };
