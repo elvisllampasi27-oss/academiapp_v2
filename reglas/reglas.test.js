@@ -605,3 +605,13 @@ test('aportes: me gusta, guardados y pedidos solo los escribe el servidor', asyn
   await assertSucceeds(getDoc(doc(alumno(), 'aportes_pedidos_alumnos/p1_alumno')));
   await assertFails(getDoc(doc(otro(), 'aportes_pedidos_alumnos/p1_alumno')));
 });
+
+test('libro de reclamaciones: solo el admin lee; nadie escribe desde la app', async () => {
+  await assertFails(getDoc(doc(anonimo(), 'reclamos/LR-2026-000001')));
+  await assertFails(getDoc(doc(alumno(), 'reclamos/LR-2026-000001')));
+  await assertFails(setDoc(doc(anonimo(), 'reclamos/LR-2026-000001'), { nombre: 'x' }));
+  await assertFails(setDoc(doc(admin(), 'reclamos/LR-2026-000001'), { nombre: 'x' }));
+  await assertSucceeds(getDoc(doc(admin(), 'reclamos/LR-2026-000001')));
+  await assertFails(getDoc(doc(admin(), 'contadores/reclamos_2026')));
+  await assertFails(getDoc(doc(anonimo(), 'limites_reclamos/abc')));
+});

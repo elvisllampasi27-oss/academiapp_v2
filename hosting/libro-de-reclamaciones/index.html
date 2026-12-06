@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libro de Reclamaciones · Sinchi</title>
+  <meta name="description" content="Libro de Reclamaciones virtual de Sinchi.">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/estilo/sinchi.css">
+  <style>
+    .titulo { display: flex; align-items: center; gap: 14px; }
+    .titulo svg { width: 40px; height: 40px; color: var(--celeste); flex: none; }
+    form { display: grid; gap: 18px; }
+    fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; }
+    legend { color: #fff; font-weight: 700; font-size: 1.05rem; margin-bottom: 10px; }
+    .dos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    label { display: grid; gap: 6px; font-size: .9rem; color: var(--apagado); }
+    input, select, textarea {
+      font: inherit; font-size: 16px; color: #fff; width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(255,255,255,.05); border: .6px solid rgba(255,255,255,.22);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); outline-offset: 1px; }
+    .opciones { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .opcion { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; border: .6px solid rgba(255,255,255,.2); background: rgba(255,255,255,.03); cursor: pointer; color: #D4D4D8; }
+    .opcion:has(input:checked) { border-color: var(--celeste); background: rgba(124,196,255,.08); }
+    .opcion input, .marca-check input { width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; accent-color: var(--celeste); flex: none; }
+    .opcion b { color: #fff; display: block; }
+    .marca-check { display: flex; gap: 10px; align-items: flex-start; color: #D4D4D8; font-size: .95rem; }
+    .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .nota { font-size: .85rem; color: var(--tenue); }
+    .error { color: #FCA5A5; font-weight: 600; }
+    .numero { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 800; color: var(--celeste); letter-spacing: .02em; }
+    #constancia pre { white-space: pre-wrap; font: inherit; color: #D4D4D8; margin: 0; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="barra vidrio">
+    <a class="marca" href="/"><img src="/img/puma-icono.webp" alt="">Sinchi</a>
+    <a class="volver" href="/">Inicio</a>
+  </div>
+</header>
+<main>
+<div class="ancho">
+  <div class="titulo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+    <h1>Libro de Reclamaciones</h1>
+  </div>
+  <p class="fecha">Hoja de reclamación virtual</p>
+
+  <dl class="datos vidrio">
+    <div><dt>Proveedor</dt><dd>Sinchi · Llampasi Espino Elvis Brayan</dd></div>
+    <div><dt>RUC</dt><dd>10705212631</dd></div>
+    <div><dt>Dirección</dt><dd>Huamanga, Ayacucho, Perú</dd></div>
+    <div><dt>Fecha</dt><dd id="hoy">—</dd></div>
+  </dl>
+
+  <form id="hoja" class="hoja vidrio" novalidate>
+    <fieldset>
+      <legend>1. Tus datos</legend>
+      <label>Nombre completo<input name="nombre" autocomplete="name" required maxlength="120"></label>
+      <div class="dos">
+        <label>Documento<select name="tipoDocumento"><option>DNI</option><option value="CE">Carné de extranjería</option><option>Pasaporte</option></select></label>
+        <label>Número<input name="documento" inputmode="text" required maxlength="15"></label>
+      </div>
+      <label>Domicilio<input name="domicilio" autocomplete="street-address" required maxlength="200"></label>
+      <div class="dos">
+        <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required maxlength="20"></label>
+        <label>Correo<input name="correo" type="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <label class="marca-check"><input type="checkbox" name="menor" id="menor">Soy menor de edad</label>
+      <label id="caja-apoderado" hidden>Nombre de tu padre, madre o apoderado<input name="apoderado" maxlength="120"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Lo que contrataste</legend>
+      <div class="dos">
+        <label>Tipo<select name="bien"><option value="servicio">Servicio</option><option value="producto">Producto</option></select></label>
+        <label>Monto reclamado (S/)<input name="monto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></label>
+      </div>
+      <label>Descripción<input name="descripcion" required maxlength="200" value="Sinchi Premium"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Tu reclamo o queja</legend>
+      <div class="opciones">
+        <label class="opcion"><input type="radio" name="tipo" value="reclamo" checked><span><b>Reclamo</b>Disconformidad relacionada con el producto o servicio.</span></label>
+        <label class="opcion"><input type="radio" name="tipo" value="queja"><span><b>Queja</b>Disconformidad no relacionada con el producto o servicio, o malestar con la atención.</span></label>
+      </div>
+      <label>Detalle<textarea name="detalle" required maxlength="3000"></textarea></label>
+      <label>Tu pedido<textarea name="pedido" required maxlength="1000"></textarea></label>
+      <label class="trampa" aria-hidden="true">Sitio web<input name="sitio" tabindex="-1" autocomplete="off"></label>
+    </fieldset>
+
+    <label class="marca-check"><input type="checkbox" name="aceptaPrivacidad" required>Acepto que Sinchi use estos datos solo para atender mi reclamo, según su <a href="/privacidad/">política de privacidad</a>.</label>
+
+    <p class="nota">La formulación del reclamo no impide acudir a otras vías de solución de
+    controversias ni es requisito previo para interponer una denuncia ante el INDECOPI.
+    El proveedor deberá dar respuesta al reclamo o queja en un plazo no mayor a quince
+    (15) días hábiles improrrogables.</p>
+
+    <p class="error" id="error" hidden></p>
+    <div><button class="boton" id="enviar" type="submit">Enviar hoja</button></div>
+  </form>
+
+  <section id="constancia" class="hoja vidrio" hidden>
+    <p class="apagado">Tu hoja quedó registrada con el número</p>
+    <p class="numero" id="numero"></p>
+    <p id="aviso-correo"></p>
+    <pre id="detalle-constancia"></pre>
+    <div class="acciones no-imprimir" style="margin-top:20px">
+      <button class="boton" type="button" id="imprimir">Guardar o imprimir</button>
+      <a class="boton secundario" href="/">Volver al inicio</a>
+    </div>
+  </section>
+</div>
+</main>
+<footer>
+  <div class="ancho">
+    <nav><a href="/">Inicio</a><a href="/terminos/">Términos</a><a href="/devoluciones/">Devoluciones</a><a href="/privacidad/">Privacidad</a></nav>
+    <p>Sinchi · Llampasi Espino Elvis Brayan · RUC 10705212631 · Huamanga, Ayacucho</p>
+  </div>
+</footer>
+<script type="module" src="libro.js"></script>
+</body>
+</html>
