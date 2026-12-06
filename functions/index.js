@@ -64,3 +64,7 @@ exports.marcarAporte = aportes.marcarAporte;
 exports.pedirTemaAporte = aportes.pedirTemaAporte;
 exports.prepararDescargaAporte = aportes.prepararDescargaAporte;
 exports.limpiarSubidasAportes = aportes.limpiarSubidasAportes;
+
+const { registrarReclamo } = require('./src/reclamos/registrar_reclamo');
+
+exports.registrarReclamo = registrarReclamo;

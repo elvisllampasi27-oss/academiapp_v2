@@ -733,5 +733,14 @@ service cloud.firestore {
 
       allow write: if false;
     }
+
+    // LIBRO DE RECLAMACIONES: lo escribe solo la función registrarReclamo;
+    // el administrador lo lee para responder. Contadores y límites, nadie.
+    match /reclamos/{numero} {
+
+      allow read: if esAdmin();
+
+      allow write: if false;
+    }
   }
 }
