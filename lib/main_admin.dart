@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'admin/app_admin.dart';
-import 'firebase_options.dart';
+import 'core/opciones_firebase.dart';
 
 /// Panel de control (web). Se ejecuta con:
 ///   flutter run -d edge -t lib/main_admin.dart
@@ -20,7 +20,7 @@ const _usarEmuladorStorage = bool.fromEnvironment('EMULADOR_STORAGE');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(options: opcionesFirebase());
   if (kDebugMode && _usarEmuladorFunctions) {
     FirebaseFunctions.instance.useFunctionsEmulator('localhost', 5001);
   }

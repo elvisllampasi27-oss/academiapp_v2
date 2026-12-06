@@ -98,6 +98,13 @@ flutter build web --release -t lib/main_admin.dart --base-href /admin/ -o hostin
 firebase deploy --only hosting
 ```
 
+El inicio con Google en la web se abre en el mismo dominio por el que se
+entró (`lib/core/opciones_firebase.dart`). Para que funcione también desde
+`web.app`, en Google Cloud → APIs y servicios → Credenciales → «Web client
+(auto created by Google Service)» → URI de redireccionamiento autorizados,
+debe estar `https://sinchi-165c8.web.app/__/auth/handler` (además del de
+`firebaseapp.com`).
+
 ## 3. Cuentas para cobrar (modelo mixto, pago único)
 
 - **App de Android**: solo Google Play Billing (la política de Play lo
