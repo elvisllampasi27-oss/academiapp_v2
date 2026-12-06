@@ -26,4 +26,19 @@ void main() {
       expect(traducirCodigoFirebaseAuth(codigo), esperado, reason: codigo);
     });
   });
+
+  test('Google nativo: cancelar no es un error', () {
+    expect(
+      traducirCodigoGoogleNativo('canceled'),
+      TipoErrorAutenticacion.cancelado,
+    );
+    expect(
+      traducirCodigoGoogleNativo('interrupted'),
+      TipoErrorAutenticacion.cancelado,
+    );
+    expect(
+      traducirCodigoGoogleNativo('clientConfigurationError'),
+      TipoErrorAutenticacion.desconocido,
+    );
+  });
 }

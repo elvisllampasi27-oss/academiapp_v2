@@ -6,6 +6,7 @@ import '../../domain/errors/excepcion_autenticacion.dart';
 import '../../domain/repositories/servicio_eliminacion_cuenta.dart';
 import '../../domain/values/avisos_eliminacion.dart';
 import 'codigos_error_firebase_auth.dart';
+import 'google_nativo.dart';
 
 class FirebaseServicioEliminacionCuenta implements ServicioEliminacionCuenta {
   final FirebaseAuth auth;
@@ -55,13 +56,14 @@ class FirebaseServicioEliminacionCuenta implements ServicioEliminacionCuenta {
   @override
   Future<void> reautenticarConGoogle() async {
     final usuario = _usuario;
-    final proveedor = GoogleAuthProvider()
-      ..setCustomParameters({'prompt': 'select_account'});
-    await _traducir(
-      () => kIsWeb
-          ? usuario.reauthenticateWithPopup(proveedor)
-          : usuario.reauthenticateWithProvider(proveedor),
-    );
+    if (kIsWeb) {
+      final proveedor = GoogleAuthProvider()
+        ..setCustomParameters({'prompt': 'select_account'});
+      await _traducir(() => usuario.reauthenticateWithPopup(proveedor));
+      return;
+    }
+    final google = await credencialGoogleNativa();
+    await _traducir(() => usuario.reauthenticateWithCredential(google));
   }
 
   @override
