@@ -25,3 +25,12 @@ TipoErrorAutenticacion traducirCodigoFirebaseAuth(String codigo) {
     _ => TipoErrorAutenticacion.desconocido,
   };
 }
+
+/// Traduce los códigos de Google Sign-In nativo (nombre del
+/// GoogleSignInExceptionCode) al lenguaje del dominio.
+TipoErrorAutenticacion traducirCodigoGoogleNativo(String codigo) {
+  return switch (codigo) {
+    'canceled' || 'interrupted' => TipoErrorAutenticacion.cancelado,
+    _ => TipoErrorAutenticacion.desconocido,
+  };
+}

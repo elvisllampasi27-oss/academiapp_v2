@@ -7,6 +7,7 @@ import '../../domain/repositories/servicio_autenticacion.dart';
 import '../../domain/repositories/servicio_autenticacion_google.dart';
 import '../../domain/repositories/servicio_recuperacion_contrasena.dart';
 import 'codigos_error_firebase_auth.dart';
+import 'google_nativo.dart';
 
 class FirebaseServicioAutenticacion
     implements
@@ -50,16 +51,21 @@ class FirebaseServicioAutenticacion
 
   @override
   Future<UsuarioAutenticado> iniciarConGoogle() async {
-    final proveedor = GoogleAuthProvider()
-      ..setCustomParameters({'prompt': 'select_account'});
-
-    // Web: ventana emergente de Google. Móvil: flujo del proveedor de
-    // Firebase (no requiere el paquete google_sign_in).
-    final credencial = await _traducirErrores(
-      () => kIsWeb
-          ? firebaseAuth.signInWithPopup(proveedor)
-          : firebaseAuth.signInWithProvider(proveedor),
-    );
+    // Web: ventana emergente de Google. Android: hoja nativa para elegir la
+    // cuenta (sin abrir el navegador).
+    final UserCredential credencial;
+    if (kIsWeb) {
+      final proveedor = GoogleAuthProvider()
+        ..setCustomParameters({'prompt': 'select_account'});
+      credencial = await _traducirErrores(
+        () => firebaseAuth.signInWithPopup(proveedor),
+      );
+    } else {
+      final google = await credencialGoogleNativa();
+      credencial = await _traducirErrores(
+        () => firebaseAuth.signInWithCredential(google),
+      );
+    }
 
     return _convertirUsuario(credencial.user);
   }
