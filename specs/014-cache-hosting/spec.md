@@ -58,11 +58,33 @@ datos móviles en Ayacucho, cada visita descarga de nuevo lo pesado.
 - Imágenes y fuentes: 7 días (no un año), porque `puma.webp` y otras no
   cambian de nombre si se actualizan.
 
-## 7. Trazabilidad
+## 7. Cambio por evidencia (7 dic 2026, después de desplegar)
+
+La prueba de carga (spec 016) repetida con esta configuración mostró que el
+supuesto de §6 («`no-cache` + ETag: igual de rápido en bytes») **no se cumple
+en Firebase Hosting** para los archivos grandes:
+
+| Medición | Antes (`max-age=3600`) | Con `no-cache` |
+|---|---|---|
+| k6 «carga»: datos recibidos | 1,21 GB | 10,79 GB |
+| k6 «carga»: revalidaciones con 304 | — | 0 % |
+| k6 «carga»: Hosting p95 | 23 ms | 143 ms |
+
+Con `curl -v`, enviando el mismo ETag entre comillas, Hosting respondió
+`200 OK` con el archivo entero y `X-Cache: MISS` (nodo de Lima): con
+`no-cache` la CDN no guarda el archivo y el servidor de origen no responde 304.
+
+Decisión: `main.dart.js` (y `.mjs`/`.wasm`) y `canvaskit/` vuelven a
+`public, max-age=3600` (lo que pedía RF-014-3 al principio): quedan en la CDN
+y en el celular 1 hora. Lo liviano (HTML, JSON, CSS, `flutter_bootstrap.js` y
+los JS de las páginas) sigue con `no-cache`. Una versión nueva llega a todos
+en menos de una hora.
+
+## 8. Trazabilidad
 
 | Criterio | Código | Prueba |
 |---|---|---|
-| CA-1.1, CA-1.3, RF-014-1, RF-014-3 | `firebase.json` (`hosting.headers`) | `tool/test/cache_hosting.test.js` |
+| CA-1.1, CA-1.3, RF-014-1, RF-014-3 | `firebase.json` (`hosting.headers`) | `tool/test/cache_hosting.test.js` (incluye «lo compilado y pesado: 1 hora») |
 | CA-1.2, RF-014-2, RNF-014-3 | `firebase.json` | `tool/test/cache_hosting.test.js` |
 | CA-2.1, RF-014-4 | `functions/src/comun/plan.js` | `functions/test/plan.test.js` |
 | RNF-014-1 | — | medición con DevTools (informe, cap. 11) |
