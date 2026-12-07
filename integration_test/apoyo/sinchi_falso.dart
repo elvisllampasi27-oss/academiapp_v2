@@ -6,27 +6,41 @@ import 'package:academiapp_v2/features/academic/domain/entities/contenido.dart';
 import 'package:academiapp_v2/features/academic/domain/entities/curriculo.dart';
 import 'package:academiapp_v2/features/academic/domain/entities/curso.dart';
 import 'package:academiapp_v2/features/academic/domain/entities/plan_academico.dart';
+import 'package:academiapp_v2/features/academic/domain/entities/progreso_clase.dart';
 import 'package:academiapp_v2/features/academic/domain/entities/publicacion_tema.dart';
 import 'package:academiapp_v2/features/academic/domain/entities/recurso.dart';
 import 'package:academiapp_v2/features/academic/domain/entities/tema.dart';
 import 'package:academiapp_v2/features/academic/domain/entities/version_academica.dart';
+import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_contenido.dart';
 import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_curriculo.dart';
 import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_curso.dart';
 import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_plan_academico.dart';
+import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_progreso_clase.dart';
+import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_recurso.dart';
 import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_tema.dart';
 import 'package:academiapp_v2/features/academic/domain/repositories/repositorio_version_academica.dart';
 import 'package:academiapp_v2/features/assessment/domain/entities/correccion_intento.dart';
 import 'package:academiapp_v2/features/assessment/domain/entities/evaluacion.dart';
+import 'package:academiapp_v2/features/assessment/domain/entities/pregunta.dart';
 import 'package:academiapp_v2/features/assessment/domain/entities/pregunta_presentada.dart';
+import 'package:academiapp_v2/features/assessment/domain/entities/resultado_evaluacion.dart';
 import 'package:academiapp_v2/features/assessment/domain/repositories/repositorio_evaluacion.dart';
+import 'package:academiapp_v2/features/assessment/domain/repositories/servicio_correccion_evaluacion.dart';
 import 'package:academiapp_v2/features/avisos/domain/aviso.dart';
 import 'package:academiapp_v2/features/enrollment/domain/entities/matricula.dart';
 import 'package:academiapp_v2/features/enrollment/domain/repositories/repositorio_matricula.dart';
 import 'package:academiapp_v2/features/enrollment/domain/services/servicio_preparacion_cuenta.dart';
+import 'package:academiapp_v2/features/exams/domain/entities/examen.dart';
 import 'package:academiapp_v2/features/exams/domain/entities/simulacro.dart';
+import 'package:academiapp_v2/features/exams/domain/repositories/repositorio_examenes.dart';
+import 'package:academiapp_v2/features/exams/domain/repositories/servicio_examenes.dart';
 import 'package:academiapp_v2/features/identity/domain/entities/usuario_academiapp.dart';
 import 'package:academiapp_v2/features/identity/domain/entities/usuario_autenticado.dart';
 import 'package:academiapp_v2/features/identity/domain/repositories/registro_actividad.dart';
+import 'package:academiapp_v2/features/identity/domain/repositories/repositorio_usuario.dart';
+import 'package:academiapp_v2/features/identity/domain/repositories/servicio_autenticacion.dart';
+import 'package:academiapp_v2/features/identity/domain/repositories/servicio_autenticacion_google.dart';
+import 'package:academiapp_v2/features/identity/domain/repositories/servicio_recuperacion_contrasena.dart';
 import 'package:academiapp_v2/features/narrations/domain/narracion.dart';
 import 'package:academiapp_v2/features/premium/domain/configuracion_academia.dart';
 import 'package:academiapp_v2/features/premium/domain/cupon.dart';
@@ -35,19 +49,13 @@ import 'package:academiapp_v2/features/premium/domain/repositorio_premium.dart';
 import 'package:academiapp_v2/features/reportes/domain/reporte.dart';
 import 'package:academiapp_v2/features/seminars/domain/seminario.dart';
 import 'package:academiapp_v2/features/student_model/domain/entities/evidencia.dart';
+import 'package:academiapp_v2/features/student_model/domain/repositories/repositorio_evidencia.dart';
 import 'package:academiapp_v2/features/teachers/domain/clase_docente.dart';
 import 'package:academiapp_v2/features/teachers/domain/en_vivo.dart';
 import 'package:academiapp_v2/features/teachers/domain/solicitud_docente.dart';
 import 'package:academiapp_v2/features/tutor/domain/entities/mensaje_tutor.dart';
 import 'package:academiapp_v2/features/tutor/domain/entities/respuesta_tutor.dart';
 import 'package:academiapp_v2/features/tutor/domain/repositories/servicio_tutor.dart';
-
-// Los mismos dobles que usan las pruebas de widgets.
-import '../../test/features/academic/fakes_material.dart';
-import '../../test/features/adaptive_engine/fakes_mi_ruta.dart';
-import '../../test/features/assessment/fakes_practica.dart';
-import '../../test/features/exams/fakes_examenes.dart';
-import '../../test/features/identity/fakes_identidad.dart';
 
 /// Desde dónde empieza cada flujo de punta a punta.
 enum Escenario {
@@ -92,14 +100,14 @@ class SinchiFalso {
   static DateTime _mas(DateTime dia, int dias) =>
       DateTime(dia.year, dia.month, dia.day + dias);
 
-  final auth = AuthFalsoConfigurable();
-  final usuarios = RepositorioUsuarioEnMemoria();
+  final auth = AuthFalso();
+  final usuarios = UsuariosEnMemoria();
   final matriculas = MatriculasEnMemoria();
   final premium = PremiumEnMemoria();
 
   /// Lo que el servidor guarda al corregir: la entrada del BKT.
   final evidencias = <Evidencia>[];
-  late final correccion = CorreccionQueGuardaEvidencias(this);
+  late final correccion = CorreccionFalsa(this);
   late final examenes = ExamenesSemanalesFalsos(hoy);
 
   void _conSesion() {
@@ -164,7 +172,7 @@ class SinchiFalso {
       ),
       planes: const PlanesEnMemoria(),
       curriculoDe: (_) => curriculo,
-      contenidos: RepositorioContenidoEnMemoria(const [
+      contenidos: const ContenidosEnMemoria([
         Contenido(
           id: 'contenido-1',
           temaId: temaPractica,
@@ -172,24 +180,22 @@ class SinchiFalso {
           orden: 1,
         ),
       ]),
-      recursos: RepositorioRecursoEnMemoria([
-        recurso(
-          'ejercicios-polinomios',
-          tipo: TipoRecurso.ejercicio,
-          titulo: 'Ejercicios de polinomios',
+      recursos: const RecursosEnMemoria([
+        Recurso(
+          id: 'ejercicios-polinomios',
           temaId: temaPractica,
           versionId: versionE2E,
+          tipo: TipoRecurso.ejercicio,
+          titulo: 'Ejercicios de polinomios',
           ubicacion: 'https://ejemplo.pe/polinomios.pdf',
         ),
       ]),
-      progresoClases: RepositorioProgresoClaseEnMemoria(),
+      progresoClases: ProgresoEnMemoria(),
       evaluaciones: const EvaluacionesEnMemoria(),
       correccion: correccion,
-      evidencias: RepositorioEvidenciaEnMemoria(evidencias, const {
-        habilidadPractica: temaPractica,
-      }),
+      evidencias: EvidenciasEnMemoria(evidencias),
       tutor: const TutorFalso(),
-      examenes: RepositorioExamenesEnMemoria(),
+      examenes: const ExamenesPasadosVacios(),
       servicioExamenes: examenes,
       seminarios: const SeminariosVacios(),
       narraciones: const NarracionesVacias(),
@@ -220,7 +226,12 @@ const curriculoE2E = Curriculo(
       orden: 1,
     ),
     Curso(id: 'algebra', areaId: 'matematica', nombre: 'Álgebra', orden: 2),
-    Curso(id: 'lenguaje', areaId: 'comunicacion', nombre: 'Lenguaje', orden: 3),
+    Curso(
+      id: 'lenguaje',
+      areaId: 'comunicacion',
+      nombre: 'Lenguaje',
+      orden: 3,
+    ),
   ],
   temas: [
     Tema(
@@ -235,8 +246,18 @@ const curriculoE2E = Curriculo(
       titulo: 'Fracciones',
       orden: 2,
     ),
-    Tema(id: 'algebra-01', cursoId: 'algebra', titulo: 'Exponentes', orden: 1),
-    Tema(id: temaPractica, cursoId: 'algebra', titulo: 'Polinomios', orden: 2),
+    Tema(
+      id: 'algebra-01',
+      cursoId: 'algebra',
+      titulo: 'Exponentes',
+      orden: 1,
+    ),
+    Tema(
+      id: temaPractica,
+      cursoId: 'algebra',
+      titulo: 'Polinomios',
+      orden: 2,
+    ),
     Tema(
       id: 'lenguaje-01',
       cursoId: 'lenguaje',
@@ -353,17 +374,35 @@ class EvaluacionesEnMemoria implements RepositorioEvaluacion {
   Future<List<PreguntaPresentada>> obtenerPreguntas(
     String evaluacionId,
   ) async => [
-    pregunta('p1', 1, '¿Cuál es el grado de 3x² + 2x − 5?'),
-    pregunta('p2', 2, '¿Cuántos términos tiene x³ − x?'),
+    _pregunta('p1', 1, '¿Cuál es el grado de 3x² + 2x − 5?'),
+    _pregunta('p2', 2, '¿Cuántos términos tiene x³ − x?'),
   ];
+
+  static PreguntaPresentada _pregunta(String id, int orden, String texto) {
+    return PreguntaPresentada(
+      id: id,
+      evaluacionId: 'quiz-polinomios',
+      enunciado: texto,
+      dificultad: DificultadPregunta.basica,
+      orden: orden,
+      opciones: const [
+        OpcionPresentada(id: 'a', texto: 'Opción uno'),
+        OpcionPresentada(id: 'b', texto: 'Opción dos'),
+      ],
+    );
+  }
 }
 
-/// El servidor falso corrige como `enviarIntentoEvaluacion` y deja las
-/// evidencias que después lee el BKT.
-class CorreccionQueGuardaEvidencias extends CorreccionFalsa {
+/// El servidor falso corrige como `enviarIntentoEvaluacion` (la correcta
+/// es siempre la «b») y deja las evidencias que después lee el BKT.
+class CorreccionFalsa implements ServicioCorreccionEvaluacion {
   final SinchiFalso sinchi;
 
-  CorreccionQueGuardaEvidencias(this.sinchi) : super({'p1': 'b', 'p2': 'b'});
+  /// Los intentoId recibidos, en orden.
+  final intentos = <String>[];
+  Map<String, String>? ultimasRespuestas;
+
+  CorreccionFalsa(this.sinchi);
 
   @override
   Future<CorreccionIntento> enviar({
@@ -372,22 +411,30 @@ class CorreccionQueGuardaEvidencias extends CorreccionFalsa {
     required Map<String, String> respuestas,
     required Map<String, int> tiemposMs,
   }) async {
-    final correccion = await super.enviar(
-      intentoId: intentoId,
-      evaluacionId: evaluacionId,
-      respuestas: respuestas,
-      tiemposMs: tiemposMs,
-    );
+    intentos.add(intentoId);
+    ultimasRespuestas = respuestas;
+    final detalle = [
+      for (final id in const ['p1', 'p2'])
+        CorreccionPregunta(
+          preguntaId: id,
+          opcionElegidaId: respuestas[id],
+          opcionCorrectaId: 'b',
+          esCorrecta: respuestas[id] == 'b',
+          explicacion: 'Explicación de $id',
+        ),
+    ];
+    final correctas = detalle.where((d) => d.esCorrecta).length;
+
     final uid = sinchi.auth.usuarioActual!.uid;
-    for (final (i, detalle) in correccion.detalle.indexed) {
+    for (final (i, d) in detalle.indexed) {
       sinchi.evidencias.add(
         Evidencia(
           id: '$intentoId-$i',
           matriculaId: 'matricula-$uid',
-          respuestaId: '$intentoId-${detalle.preguntaId}',
+          respuestaId: '$intentoId-${d.preguntaId}',
           habilidadId: habilidadPractica,
           origen: OrigenEvidencia.practica,
-          resultado: detalle.esCorrecta
+          resultado: d.esCorrecta
               ? ResultadoEvidencia.correcta
               : ResultadoEvidencia.incorrecta,
           dificultad: DificultadEvidencia.basica,
@@ -397,22 +444,54 @@ class CorreccionQueGuardaEvidencias extends CorreccionFalsa {
         ),
       );
     }
-    return correccion;
+
+    return CorreccionIntento(
+      intentoId: intentoId,
+      resultado: ResultadoEvaluacion(
+        totalPreguntas: detalle.length,
+        respuestasCorrectas: correctas,
+        respuestasIncorrectas: detalle.length - correctas,
+        puntaje: correctas / detalle.length * 100,
+      ),
+      detalle: detalle,
+    );
   }
 }
 
-/// El examen de la semana 1 abierto; al enviarlo, Ana queda primera.
-class ExamenesSemanalesFalsos extends ServicioExamenesFalso {
+/// El examen de la semana 1 abierto (la correcta es siempre la «b»); al
+/// enviarlo, Ana queda primera en el ranking.
+class ExamenesSemanalesFalsos implements ServicioExamenes {
   final DateTime hoy;
   int envios = 0;
+  late EstadoExamenSemanal estado;
+  RankingSemanal? rankingSemanal;
 
-  ExamenesSemanalesFalsos(this.hoy)
-    : super(
-        preguntasSimulacro: [
-          preguntaExamen('e1'),
-          preguntaExamen('e2', seccion: 'Comunicación'),
-        ],
-      ) {
+  final preguntas = const [
+    PreguntaExamen(
+      id: 'e1',
+      numero: 1,
+      seccion: 'Matemática',
+      enunciado: 'Enunciado e1',
+      opciones: [
+        OpcionExamen(id: 'a', texto: 'Opción uno'),
+        OpcionExamen(id: 'b', texto: 'Opción dos'),
+        OpcionExamen(id: 'c', texto: 'Opción tres'),
+      ],
+    ),
+    PreguntaExamen(
+      id: 'e2',
+      numero: 2,
+      seccion: 'Comunicación',
+      enunciado: 'Enunciado e2',
+      opciones: [
+        OpcionExamen(id: 'a', texto: 'Opción uno'),
+        OpcionExamen(id: 'b', texto: 'Opción dos'),
+        OpcionExamen(id: 'c', texto: 'Opción tres'),
+      ],
+    ),
+  ];
+
+  ExamenesSemanalesFalsos(this.hoy) {
     estado = EstadoExamenSemanal(
       semana: 1,
       titulo: 'Semana 1 · Ciclo E2E',
@@ -423,12 +502,31 @@ class ExamenesSemanalesFalsos extends ServicioExamenesFalso {
   }
 
   @override
+  Future<RevisionPregunta> revisar({
+    required String preguntaId,
+    required String opcionId,
+  }) async => RevisionPregunta(
+    esCorrecta: opcionId == 'b',
+    opcionCorrectaId: 'b',
+    solucion: 'Solución de $preguntaId',
+  );
+
+  @override
+  Future<EstadoExamenSemanal> estadoSemanal() async => estado;
+
+  @override
+  Future<RankingSemanal?> ranking() async => rankingSemanal;
+
+  @override
+  Future<HistorialSemanal> historialSemanal() async => const HistorialSemanal();
+
+  @override
   Future<Simulacro> iniciarSimulacro() async => Simulacro(
     id: 'simulacro-e2e',
     titulo: 'Semana 1 · Ciclo E2E',
     duracionSegundos: 2400,
     vence: DateTime.now().add(const Duration(minutes: 40)),
-    preguntas: preguntasSimulacro,
+    preguntas: preguntas,
   );
 
   @override
@@ -437,17 +535,24 @@ class ExamenesSemanalesFalsos extends ServicioExamenesFalso {
     required Map<String, String> respuestas,
   }) async {
     envios++;
-    final resultado = await super.enviarSimulacro(
-      simulacroId: simulacroId,
-      respuestas: respuestas,
-    );
+    final detalle = [
+      for (final p in preguntas)
+        DetalleRespuesta(
+          preguntaId: p.id,
+          opcionElegidaId: respuestas[p.id],
+          opcionCorrectaId: 'b',
+          esCorrecta: respuestas[p.id] == 'b',
+        ),
+    ];
+    final correctas = detalle.where((d) => d.esCorrecta).length;
+    final puntaje = correctas * 100 ~/ detalle.length;
     final ana = PuestoRanking(
       puesto: 1,
       nombre: 'Ana Q.',
-      puntaje: resultado.puntaje,
-      correctas: resultado.correctas,
-      total: resultado.total,
-      tiempoUsadoSegundos: resultado.tiempoUsadoSegundos,
+      puntaje: puntaje,
+      correctas: correctas,
+      total: detalle.length,
+      tiempoUsadoSegundos: 754,
       soyYo: true,
     );
     rankingSemanal = RankingSemanal(
@@ -462,10 +567,33 @@ class ExamenesSemanalesFalsos extends ServicioExamenesFalso {
       publicado: true,
       totalPreguntas: 2,
       intento: EstadoIntento.completado,
-      puntaje: resultado.puntaje,
+      puntaje: puntaje,
     );
-    return resultado;
+    return ResultadoSimulacro(
+      correctas: correctas,
+      total: detalle.length,
+      puntaje: puntaje,
+      tiempoUsadoSegundos: 754,
+      porSeccion: [
+        ResultadoSeccion(
+          nombre: 'General',
+          correctas: correctas,
+          total: detalle.length,
+        ),
+      ],
+      detalle: detalle,
+    );
   }
+}
+
+class ExamenesPasadosVacios implements RepositorioExamenes {
+  const ExamenesPasadosVacios();
+
+  @override
+  Future<List<ExamenPasado>> listar() async => const [];
+
+  @override
+  Future<List<PreguntaExamen>> preguntas(String examenId) async => const [];
 }
 
 class PremiumEnMemoria implements RepositorioPremium {
@@ -664,4 +792,128 @@ class AvisosVacios implements RepositorioAvisos {
 
   @override
   Future<List<Aviso>> activos() async => const [];
+}
+
+/// Firebase Auth falso: registrarse crea `uid-nuevo`.
+class AuthFalso
+    implements
+        ServicioAutenticacion,
+        ServicioRecuperacionContrasena,
+        ServicioAutenticacionGoogle {
+  UsuarioAutenticado? usuarioActual;
+
+  @override
+  Future<UsuarioAutenticado> registrar({
+    required String correo,
+    required String contrasena,
+  }) async {
+    usuarioActual = UsuarioAutenticado(uid: 'uid-nuevo', correo: correo);
+    return usuarioActual!;
+  }
+
+  @override
+  Future<UsuarioAutenticado> iniciarSesion({
+    required String correo,
+    required String contrasena,
+  }) async {
+    usuarioActual = UsuarioAutenticado(uid: 'uid-ana', correo: correo);
+    return usuarioActual!;
+  }
+
+  @override
+  Future<UsuarioAutenticado> iniciarConGoogle() async {
+    usuarioActual = const UsuarioAutenticado(
+      uid: 'uid-google',
+      correo: 'ana@gmail.com',
+      nombre: 'Ana Quispe',
+    );
+    return usuarioActual!;
+  }
+
+  @override
+  Future<void> enviarCorreoRecuperacion(String correo) async {}
+
+  @override
+  Future<void> cerrarSesion() async {
+    usuarioActual = null;
+  }
+
+  @override
+  Future<void> eliminarUsuarioActual() async {
+    usuarioActual = null;
+  }
+
+  @override
+  UsuarioAutenticado? obtenerUsuarioActual() => usuarioActual;
+}
+
+class UsuariosEnMemoria implements RepositorioUsuario {
+  final Map<String, UsuarioAcademiApp> usuarios = {};
+
+  @override
+  Future<void> guardar(UsuarioAcademiApp usuario) async {
+    usuarios[usuario.uid] = usuario;
+  }
+
+  @override
+  Future<UsuarioAcademiApp?> buscarPorUid(String uid) async => usuarios[uid];
+}
+
+class ContenidosEnMemoria implements RepositorioContenido {
+  final List<Contenido> contenidos;
+
+  const ContenidosEnMemoria(this.contenidos);
+
+  @override
+  Future<List<Contenido>> obtenerActivosPorTema(String temaId) async =>
+      contenidos.where((c) => c.temaId == temaId).toList();
+}
+
+class RecursosEnMemoria implements RepositorioRecurso {
+  final List<Recurso> recursos;
+
+  const RecursosEnMemoria(this.recursos);
+
+  @override
+  Future<List<Recurso>> obtenerActivosPorTema({
+    required String temaId,
+    required String versionId,
+  }) async => recursos
+      .where((r) => r.temaId == temaId && r.versionId == versionId)
+      .toList();
+}
+
+class ProgresoEnMemoria implements RepositorioProgresoClase {
+  final Map<String, ProgresoClase> guardados = {};
+
+  @override
+  Future<ProgresoClase?> obtener({
+    required String usuarioId,
+    required String versionId,
+    required String temaId,
+  }) async => guardados['$usuarioId|$versionId|$temaId'];
+
+  @override
+  Future<void> guardar({
+    required String usuarioId,
+    required ProgresoClase progreso,
+  }) async {
+    guardados['$usuarioId|${progreso.versionId}|${progreso.temaId}'] = progreso;
+  }
+}
+
+/// Las evidencias que dejó el servidor; todas son del tema del quiz.
+class EvidenciasEnMemoria implements RepositorioEvidencia {
+  final List<Evidencia> evidencias;
+
+  EvidenciasEnMemoria(this.evidencias);
+
+  @override
+  Future<RegistroEvidencias> obtenerDeMatricula({
+    required String usuarioId,
+    required String matriculaId,
+  }) async => RegistroEvidencias(
+    evidencias: evidencias,
+    temaPorHabilidad: const {habilidadPractica: temaPractica},
+  );
 }

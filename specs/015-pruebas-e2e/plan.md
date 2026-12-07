@@ -18,7 +18,7 @@ evidencia; en la PC se puede correr en el celular.
 |---|---|
 | Herramienta | `integration_test` + `flutter_driver` (SDK de Flutter, sin paquetes externos) |
 | Punto de entrada | `AcademiApp(dependencias: …)`: sin `Firebase.initializeApp` |
-| Datos | `integration_test/apoyo/sinchi_falso.dart`: un `Dependencias` con las 27 piezas falsas; reutiliza los dobles de `test/` (`AuthFalsoConfigurable`, repositorios en memoria) |
+| Datos | `integration_test/apoyo/sinchi_falso.dart`: un `Dependencias` con las 27 piezas falsas. Los dobles viven **dentro** de `integration_test/`: al compilar para la web, Flutter solo ve esa carpeta y `lib/` (no puede importar `test/`) |
 | Fecha | Real (`DateTime.now()`); los datos se arman respecto a hoy |
 | Esperas | Sin `pumpAndSettle`: la app tiene animaciones que no terminan (fondo de puntos, esfera del tutor). Se espera cuadro a cuadro hasta que aparece lo buscado, con límite de tiempo |
 | CI | Workflow aparte `.github/workflows/e2e.yml` (no toca `ci.yml` ni `cd.yml`): Chrome + chromedriver, `flutter drive -d web-server` |
