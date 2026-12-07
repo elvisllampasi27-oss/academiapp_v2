@@ -1,3 +1,4 @@
+import 'package:academiapp_v2/app/estudiante_shell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,12 +85,15 @@ Future<void> escribir(WidgetTester tester, Finder campo, String texto) async {
 Future<void> irAPestana(WidgetTester tester, String etiqueta) async {
   await tocar(
     tester,
-    find.byWidgetPredicate(
-      (widget) =>
-          widget is Semantics &&
-          widget.properties.label == etiqueta &&
-          (widget.properties.button ?? false),
-      description: 'pestaña «$etiqueta»',
+    find.descendant(
+      of: find.byType(BarraNavegacionApp),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == etiqueta &&
+            (widget.properties.button ?? false),
+        description: 'pestaña «$etiqueta»',
+      ),
     ),
   );
 }
