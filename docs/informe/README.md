@@ -18,7 +18,7 @@ repositorio. El informe final (criterio 15) une estos capítulos.
 | 11 | Caché | [11](11-cache.md) | `specs/014`, `firebase.json`, `functions/src/comun/plan.js` | ✅ |
 | 12 | CI/CD | [12](12-ci-cd.md) | `.github/workflows/` (ci, e2e, cd, carga), `specs/013`, `docs/CD.md` | ✅ |
 | 13 | Pruebas de carga k6 | [13](13-pruebas-carga.md) | `k6/`, `.github/workflows/carga.yml` | ✅ |
-| 14 | Código fuente y base de datos en GitHub | 14 (pendiente) | reglas, índices, seeds en `tool/` | ⏳ |
+| 14 | Código fuente y base de datos en GitHub | [14](14-github-codigo-bd.md) | `firestore.rules`, `firestore.indexes.json`, `storage.rules`, seeds en `tool/`, flujo de PR | ✅ |
 | 15 | Informe final | — | Documento que une todo | ⏳ |
 | 16 | Presentación | — | Diapositivas y guion | ⏳ |
 
