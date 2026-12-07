@@ -9,9 +9,9 @@ repositorio. El informe final (criterio 15) une estos capítulos.
 | 2 | Análisis y diseño del sistema | [02](02-analisis-diseno.md) | Diagramas de casos de uso, dominio, datos, secuencia y estado | ✅ |
 | 3 | Arquitectura de alto y bajo nivel | [03](03-arquitectura.md) | C4, capas, clases, despliegue; `docs/ARQUITECTURA.md` | ✅ |
 | 4 | Desarrollo basado en SDD | [`docs/SDD.md`](../SDD.md) | `.specify/`, `specs/` | ✅ |
-| 5 | Pruebas unitarias e integración | 05 (pendiente) | `test/`, `functions/test/`, `tool/test/`, `reglas/` | ⏳ falta cobertura |
+| 5 | Pruebas unitarias e integración | [05](05-pruebas-unitarias-integracion.md) | 659 pruebas; cobertura 77,4 % en cada push (`tool/cobertura.js`) | ✅ |
 | 6 | Pruebas End to End | [06](06-pruebas-e2e.md) | `integration_test/`, `.github/workflows/e2e.yml` | ✅ |
-| 7 | Interfaz y experiencia de usuario | 07 (pendiente) | capturas | ⏳ |
+| 7 | Interfaz y experiencia de usuario | [07](07-interfaz-ux.md) | `docs/informe/capturas/` (26 capturas de la app y el panel) | ✅ |
 | 8 | Escalabilidad del frontend y backend | 08 (pendiente) | Hosting/CDN, Functions serverless | ⏳ |
 | 9 | Escalabilidad de la base de datos | 09 (pendiente) | Firestore, índices, ids con significado | ⏳ |
 | 10 | Dominio, DNS y CDN | 10 (pendiente) | `specs/017` | ⏳ |
