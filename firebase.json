@@ -88,7 +88,34 @@
         ]
       },
       {
-        "source": "**/*.@(html|js|mjs|json|wasm|bin|css)",
+        "source": "**/main.dart.@(js|mjs|wasm)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
+          }
+        ]
+      },
+      {
+        "source": "**/canvaskit/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(html|json|bin|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "**/@(flutter_bootstrap|flutter_service_worker|flutter|premium|libro).js",
         "headers": [
           {
             "key": "Cache-Control",

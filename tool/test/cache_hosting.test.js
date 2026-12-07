@@ -53,6 +53,7 @@ function cacheDe(ruta) {
 
 const SIETE_DIAS = 'public, max-age=604800';
 const REVALIDAR = 'no-cache';
+const UNA_HORA = 'public, max-age=3600';
 
 test('el traductor de globs entiende los patrones del proyecto', () => {
   assert.ok(globARegex('**/*.@(png|webp)').test('img/puma.webp'));
@@ -82,7 +83,6 @@ test('código y puntos de entrada: se revalidan siempre (no quedan viejos)', () 
     '/index.html',
     '/premium/index.html',
     '/app/index.html',
-    '/app/main.dart.js',
     '/app/flutter_bootstrap.js',
     '/app/flutter_service_worker.js',
     '/app/version.json',
@@ -90,11 +90,28 @@ test('código y puntos de entrada: se revalidan siempre (no quedan viejos)', () 
     '/app/assets/AssetManifest.bin',
     '/app/assets/AssetManifest.bin.json',
     '/app/assets/FontManifest.json',
-    '/admin/main.dart.js',
-    '/app/canvaskit/canvaskit.wasm',
     '/estilo/sinchi.css',
+    '/premium/premium.js',
+    '/libro-de-reclamaciones/libro.js',
   ]) {
     assert.deepStrictEqual(cacheDe(ruta), [REVALIDAR], ruta);
+  }
+});
+
+// Cambio por evidencia (7 dic 2026): con no-cache, Firebase Hosting respondió
+// 200 con el archivo entero aunque el ETag coincidía (X-Cache: MISS) y la
+// prueba de carga bajó 10,79 GB en vez de 1,21 GB. Lo pesado vuelve a 1 hora
+// y queda en la CDN; lo liviano sigue revalidándose.
+test('lo compilado y pesado (main.dart.js, canvaskit): 1 hora y en la CDN', () => {
+  for (const ruta of [
+    '/app/main.dart.js',
+    '/admin/main.dart.js',
+    '/app/main.dart.wasm',
+    '/app/canvaskit/canvaskit.wasm',
+    '/app/canvaskit/canvaskit.js',
+    '/app/canvaskit/chromium/canvaskit.wasm',
+  ]) {
+    assert.deepStrictEqual(cacheDe(ruta), [UNA_HORA], ruta);
   }
 });
 
@@ -124,6 +141,8 @@ test('ninguna ruta recibe dos Cache-Control distintos', () => {
     '/app/assets/NOTICES',
     '/app/',
     '/img/puma-icono.webp',
+    '/app/main.dart.js',
+    '/app/canvaskit/canvaskit.js',
   ];
   for (const ruta of muestras) assert.ok(cacheDe(ruta).length <= 1, `${ruta}: ${cacheDe(ruta)}`);
 });
