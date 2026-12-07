@@ -2,7 +2,7 @@
 
 - **Id:** `NNN-nombre-corto` · **Rama:** `feat/NNN-nombre-corto`
 - **Estado:** borrador | aprobada | implementada | retroactiva
-- **Fecha:** AAAA-MM-DD · **Autor:** 
+- **Fecha:** AAAA-MM-DD · **Autor:** [nombre]
 - **Pedido original:** «[lo que pidió el usuario o el docente, con sus palabras]»
 
 > La especificación dice **qué** y **por qué**. Nada de clases, colecciones
