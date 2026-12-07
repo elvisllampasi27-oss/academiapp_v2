@@ -1,7 +1,7 @@
 # Especificación: Pruebas de punta a punta (E2E)
 
 - **Id:** `015-pruebas-e2e` · **Rama:** `feat/015-pruebas-e2e`
-- **Estado:** aprobada (SDD: escrita antes del código, 6 dic 2026; aclarada al planificar, ver §6)
+- **Estado:** implementada (6 dic 2026): CI «E2E / Flujos del alumno en Chrome» y Xiaomi en verde
 - **Pedido original:** «Probar los flujos completos como los usaría un alumno, no solo piezas sueltas.»
 
 ## 1. Contexto y problema

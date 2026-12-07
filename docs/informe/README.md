@@ -10,14 +10,14 @@ repositorio. El informe final (criterio 15) une estos capítulos.
 | 3 | Arquitectura de alto y bajo nivel | [03](03-arquitectura.md) | C4, capas, clases, despliegue; `docs/ARQUITECTURA.md` | ✅ |
 | 4 | Desarrollo basado en SDD | [`docs/SDD.md`](../SDD.md) | `.specify/`, `specs/` | ✅ |
 | 5 | Pruebas unitarias e integración | 05 (pendiente) | `test/`, `functions/test/`, `tool/test/`, `reglas/` | ⏳ falta cobertura |
-| 6 | Pruebas End to End | 06 (pendiente) | `specs/015` → `integration_test/` | ⏳ |
+| 6 | Pruebas End to End | [06](06-pruebas-e2e.md) | `integration_test/`, `.github/workflows/e2e.yml` | ✅ |
 | 7 | Interfaz y experiencia de usuario | 07 (pendiente) | capturas | ⏳ |
 | 8 | Escalabilidad del frontend y backend | 08 (pendiente) | Hosting/CDN, Functions serverless | ⏳ |
 | 9 | Escalabilidad de la base de datos | 09 (pendiente) | Firestore, índices, ids con significado | ⏳ |
 | 10 | Dominio, DNS y CDN | 10 (pendiente) | `specs/017` | ⏳ |
-| 11 | Caché | 11 (pendiente) | `specs/014`, `firebase.json` | ⏳ |
-| 12 | CI/CD | 12 (pendiente) | `.github/workflows/`, `specs/013` | ⏳ falta CD |
-| 13 | Pruebas de carga k6 | 13 (pendiente) | `specs/016` → `k6/` | ⏳ |
+| 11 | Caché | [11](11-cache.md) | `specs/014`, `firebase.json`, `functions/src/comun/plan.js` | ✅ |
+| 12 | CI/CD | [12](12-ci-cd.md) | `.github/workflows/` (ci, e2e, cd, carga), `specs/013`, `docs/CD.md` | ✅ |
+| 13 | Pruebas de carga k6 | [13](13-pruebas-carga.md) | `k6/`, `.github/workflows/carga.yml` | ✅ |
 | 14 | Código fuente y base de datos en GitHub | 14 (pendiente) | reglas, índices, seeds en `tool/` | ⏳ |
 | 15 | Informe final | — | Documento que une todo | ⏳ |
 | 16 | Presentación | — | Diapositivas y guion | ⏳ |
