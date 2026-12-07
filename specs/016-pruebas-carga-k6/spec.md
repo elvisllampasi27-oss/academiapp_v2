@@ -1,7 +1,7 @@
 # Especificación: Pruebas de carga con k6
 
 - **Id:** `016-pruebas-carga-k6` · **Rama:** `feat/016-pruebas-carga-k6`
-- **Estado:** aprobada (SDD: escrita antes del código, 6 dic 2026)
+- **Estado:** aprobada (SDD: escrita antes del código, 6 dic 2026; aclarada al planificar, ver §6)
 - **Pedido original:** «Saber cuántos postulantes aguanta Sinchi a la vez, sobre todo el sábado del examen.»
 
 ## 1. Contexto y problema
@@ -45,3 +45,29 @@ portada `/`, `index.html` y `main.dart.js` de `/app/`, y una función
 
 - Probar Gemini o Culqi bajo carga (tienen cuotas y costo propios).
 - Pruebas de carga del examen escribiendo intentos reales.
+
+## 6. Aclaraciones al planificar (6 dic 2026)
+
+Cambios hechos **en la especificación antes del código** (constitución, art. I):
+
+1. **El usuario virtual se comporta como un navegador con caché.** Guarda lo
+   que descargó y respeta `Cache-Control` y `ETag`: si un archivo sigue
+   fresco no lo vuelve a pedir; si no, lo revalida (`If-None-Match` → 304).
+   Así se mide lo que pasa de verdad un sábado (casi todos ya abrieron la
+   app antes) y además se comprueba la caché (criterio 11). En cada visita,
+   un 10 % de los usuarios llega con el celular «vacío» (primera vez).
+2. **La función medida es `estadoExamenSemanal`.** Es lo primero que pide la
+   app al abrir Exámenes el sábado, solo lee (unas 6 lecturas de Firestore) y
+   no escribe nada (RNF-016-4).
+3. **Una cuenta de prueba compartida.** Todos los usuarios virtuales usan el
+   token de la misma cuenta (creada por Elvis en la app; la clave va como
+   secreto de GitHub, nunca en el repositorio). Sin cuenta, la prueba mide
+   solo Hosting.
+4. **Solo a mano.** El workflow de k6 nunca corre solo (ni en cada push): se
+   lanza desde Actions eligiendo el escenario, uno a la vez.
+5. **Umbrales por escenario.** Humo y carga usan los de §4 (deben pasar).
+   Estrés y pico buscan el límite: sus umbrales son más amplios (fallos
+   < 5 %, Hosting p95 < 1500 ms, función p95 < 3000 ms) y si se cruzan es un
+   hallazgo para el informe, no un error del script.
+6. **Costo estimado** de correr los 4 escenarios una vez: menos de 5 GB de
+   Hosting y menos de 100 000 lecturas de Firestore (centavos de dólar).
