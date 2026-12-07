@@ -24,7 +24,7 @@ correos y teléfonos se desenfocaron.
 | **Una sola cosa que hacer hoy** | El Inicio no muestra el temario entero sino «Tu ruta de hoy»: 3 temas elegidos por el BKT (spec 005) | 7.3 |
 | **Retroalimentación al instante** | El quiz se corrige en el servidor y muestra la respuesta correcta y la explicación de cada pregunta | 7.4 |
 | **El error no castiga** | «Vas por buen camino», «Para reforzar»; los temas débiles vuelven como práctica, no como nota roja | 7.4 |
-| **Identidad propia** | Puma andino (Sinchi = «fuerte» en quechua), fondo oscuro, acento naranja, constelación como avatar | 7.2 |
+| **Identidad propia** | Puma andino (Sinchi = «fuerte» en quechua), fondo oscuro con tarjetas de vidrio, constelación como avatar; el panel usa grafito y ámbar para no confundirse con la app | 7.2 |
 | **Mobile first** | Barra inferior con 5 pestañas, botones al alcance del pulgar, sin tablas en la app del alumno | todo 7.2–7.5 |
 | **El panel explica cada pantalla** | Cada sección del panel dice en una línea qué es y qué se espera del administrador | 7.6 |
 | **Nada se borra sin querer** | Pagos «aprobados/rechazados», solicitudes «no aprobadas»: se cambia el estado, el registro queda | 7.6 |
@@ -115,9 +115,10 @@ valor en el panel y verlo en la app sin publicar una versión nueva.
 
 ## 7.7 Accesibilidad y detalles
 
-- **Contraste:** texto claro sobre fondo casi negro; el naranja se reserva
-  para la acción principal de cada pantalla («Matricular estudiante»,
-  «Guardar cambios», «Empezar quiz»).
+- **Contraste:** texto claro sobre fondo casi negro. La acción principal de
+  cada pantalla se distingue: botón blanco en la app («Empezar quiz»,
+  «Hazte Premium») y ámbar en el panel («Matricular estudiante», «Guardar
+  cambios»).
 - **Tamaño de toque:** opciones del quiz y botones principales a todo el ancho, fáciles de tocar con el pulgar.
 - **Lectores de pantalla:** 35 botones de ícono con `tooltip` y 13 widgets
   con `Semantics`, para que TalkBack lea qué hacen.
