@@ -9,6 +9,8 @@ de control web para la academia.
 - **Servidor**: Cloud Functions (Node 22).
 - **Hasta dónde llegó la app y qué sigue**: [docs/ESTADO.md](docs/ESTADO.md).
 - **Arquitectura y reglas del proyecto**: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+- **Especificaciones (SDD)**: [specs/](specs/README.md), proceso en [docs/SDD.md](docs/SDD.md).
+- **Informe para el curso (criterio por criterio)**: [docs/informe/](docs/informe/README.md).
 
 ## Ejecutar
 
