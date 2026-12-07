@@ -12,9 +12,24 @@ const CONFIGURACION_POR_DEFECTO = Object.freeze({
   simulacroSoloPremium: true,
 });
 
-async function leerConfiguracion(db) {
+/** Cuánto vive la copia en memoria de cada instancia (specs/014, RF-014-4). */
+const CACHE_MS = 60 * 1000;
+
+/** Una copia por base de datos (en las pruebas, cada una usa la suya). */
+const cache = new WeakMap();
+
+/**
+ * Lee config/academia con una caché de 60 s por instancia: un cambio en el
+ * panel (precio, límites) tarda como mucho un minuto en llegar a todas las
+ * funciones, y el examen del sábado o el tutor no la leen en cada llamada.
+ */
+async function leerConfiguracion(db, ahoraMs = Date.now()) {
+  const guardada = cache.get(db);
+  if (guardada && ahoraMs < guardada.hastaMs) return guardada.valor;
   const snap = await db.collection('config').doc('academia').get();
-  return { ...CONFIGURACION_POR_DEFECTO, ...(snap.exists ? snap.data() : {}) };
+  const valor = { ...CONFIGURACION_POR_DEFECTO, ...(snap.exists ? snap.data() : {}) };
+  cache.set(db, { valor, hastaMs: ahoraMs + CACHE_MS });
+  return valor;
 }
 
 /** Premium vigente según usuarios/{uid}.premiumHasta. */

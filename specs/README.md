@@ -28,7 +28,7 @@ Reglas que todas cumplen: [`.specify/memory/constitution.md`](../.specify/memory
 | 011 | [Comunicación: avisos, reportes, recordatorios, seminarios, narraciones, Libro de Reclamaciones](011-comunicacion/spec.md) | retroactiva | Todos |
 | 012 | [Panel de administración](012-panel-administracion/spec.md) | retroactiva | Admin |
 | 013 | [Despliegue continuo (CD)](013-despliegue-continuo/spec.md) | implementada | Desarrollador |
-| 014 | [Caché de la web y del servidor](014-cache-hosting/spec.md) | aprobada | Postulante |
+| 014 | [Caché de la web y del servidor](014-cache-hosting/spec.md) | implementada | Postulante |
 | 015 | [Pruebas de punta a punta](015-pruebas-e2e/spec.md) | aprobada | Desarrollador |
 | 016 | [Pruebas de carga con k6](016-pruebas-carga-k6/spec.md) | aprobada | Desarrollador |
 | 017 | [Dominio propio, DNS y CDN](017-dominio-dns-cdn/spec.md) | borrador | Postulante |
