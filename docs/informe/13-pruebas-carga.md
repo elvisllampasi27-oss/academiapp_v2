@@ -42,26 +42,62 @@ flowchart LR
 
 *p95: el 95 % de los pedidos tardó menos que ese valor.*
 
-## 13.4 Resultados
+## 13.4 Resultados (6 de diciembre de 2026, desde GitHub Actions)
 
-> Se completan con las tablas que genera cada ejecución (Summary de la
-> ejecución en Actions o `k6/resultados/<escenario>.md`) y una captura del
-> reporte HTML.
+Las cuatro ejecuciones se lanzaron a mano desde **Actions → Carga (k6)**,
+contra producción, antes de aplicar la configuración de caché del cap. 11.
+Cada una deja su tabla en el *Summary* de la ejecución y el artefacto
+`resultados-k6-<escenario>` (Markdown, JSON y reporte HTML con gráficos).
 
-| Escenario | Usuarios máx. | Pedidos/s | Fallos | Hosting p95 | Función p95 | 304 en revalidaciones | ¿Umbrales? |
-|---|---|---|---|---|---|---|---|
-| Humo (EE. UU.) | | | | | | | |
-| Humo (Ayacucho) | | | | | | | |
-| Carga | | | | | | | |
-| Pico | | | | | | | |
-| Estrés | | | | | | | |
+| Escenario | Usuarios máx. | Visitas | Pedidos (por s) | Fallos | Hosting p95 / prom. | Función p95 / prom. | Archivos servidos desde la caché | Datos recibidos | Duración | Umbrales |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Humo | 2 | 18 | 43 (0,7) | 0 % | 260 / 61 ms | 178 / 114 ms | 45 | 22,6 MB | 1 min 4 s | ✅ 4 de 4 |
+| Carga | 50 | 2494 | 3926 (9,8) | 0 % | 23 / 6 ms | 78 / 60 ms | 8340 | 1,21 GB | 6 min 40 s | ✅ 4 de 4 |
+| Pico (sábado) | 150 | 2076 | 3901 (24,4) | 0 % | 20 / 6 ms | 90 / 75 ms | 6267 | 1,55 GB | 2 min 40 s | ✅ 4 de 4 |
+| Estrés | 200 | 8244 | 13 603 (26,2) | 0 % | 52 / 21 ms | 80 / 59 ms | 26 928 | 4,47 GB | 8 min 38 s | ✅ 4 de 4 |
+
+En las cuatro, el 100 % de las comprobaciones fueron correctas.
+
+```mermaid
+xychart-beta
+  title "p95 (ms) según alumnos a la vez"
+  x-axis ["2 (humo)", "50 (carga)", "150 (pico)", "200 (estrés)"]
+  y-axis "milisegundos" 0 --> 300
+  bar [260, 23, 20, 52]
+  line [178, 78, 90, 80]
+```
+
+*Barras: Hosting. Línea: función `estadoExamenSemanal`.*
 
 ## 13.5 Análisis
 
-> Se escribe con los números: dónde empezó a subir el p95, si aparecieron
-> errores 429/503 de Functions (límite `maxInstances: 10`), cuánto ahorró la
-> caché y qué cambiar (subir `maxInstances`, `minInstances: 1` el sábado para
-> evitar arranques en frío, más caché en Hosting).
+1. **No se encontró el límite.** Con 200 alumnos a la vez (26 pedidos por
+   segundo) no falló ni un pedido, y el p95 quedó muy por debajo de los
+   umbrales: 52 ms en Hosting (umbral de 1500 ms) y 80 ms en la función
+   (umbral de 3000 ms). Sinchi aguanta al menos **200 postulantes
+   simultáneos**; el límite está más arriba.
+2. **El pico del sábado no se notó.** Pasar de 10 a 150 alumnos en 30
+   segundos no subió los tiempos (p95 de la función: 90 ms). Es el efecto de
+   la arquitectura serverless (cap. 8): Cloud Functions crea instancias
+   nuevas sola, y cada instancia atiende varios pedidos a la vez, así que el
+   tope de `maxInstances: 10` no se alcanzó.
+3. **Hosting fue más rápido con más gente.** El humo (260 ms de p95) tuvo
+   arranques «en frío» de la CDN; con carga sostenida los archivos ya
+   estaban en los nodos cercanos y bajó a 20-50 ms.
+4. **La caché del navegador hizo la mayor parte del trabajo.** En estrés se
+   evitaron 26 928 descargas porque el «celular» ya tenía el archivo
+   fresco. Lo que más pesa son las primeras visitas: con solo un 10 % de
+   celulares nuevos se recibieron 4,47 GB, casi todo `main.dart.js` (la app
+   compilada).
+5. **No hubo revalidaciones (304)** porque Firebase Hosting entrega por
+   defecto `max-age=3600` (1 hora) y ninguna prueba duró tanto: todo lo
+   guardado seguía fresco. Con la configuración del cap. 11 (`no-cache` en
+   HTML y JS) sí aparecerán, y se repetirá «carga» para comparar.
+
+**Qué se haría si crece:** subir `maxInstances` antes de abrir al público,
+`minInstances: 1` los sábados para evitar arranques en frío, y la
+configuración de caché del cap. 11 para que una versión nueva llegue al
+momento sin volver a descargar lo que no cambió.
 
 ## 13.6 Límites de la prueba
 
@@ -71,3 +107,10 @@ flowchart LR
   propios.
 - No se escribe nada: el envío del examen bajo carga queda fuera (spec 016,
   §5).
+- La cuenta de prueba empieza su plan el lunes 7 de diciembre, así que la
+  función respondió «semana 0»: valida el token y lee usuario y matrícula
+  (2 lecturas) pero no llega a leer el examen. Repetir «pico» desde el
+  sábado 12, con su examen abierto, mide el camino completo (6 lecturas).
+- Las pruebas salen de servidores de GitHub en EE. UU., cerca de
+  `us-central1`; desde Ayacucho cada pedido suma la latencia de la red
+  (se puede medir con `humo` desde la PC, ver `k6/README.md`).

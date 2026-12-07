@@ -1,7 +1,7 @@
 # Especificación: Pruebas de carga con k6
 
 - **Id:** `016-pruebas-carga-k6` · **Rama:** `feat/016-pruebas-carga-k6`
-- **Estado:** aprobada (SDD: escrita antes del código, 6 dic 2026; aclarada al planificar, ver §6)
+- **Estado:** implementada (6 dic 2026): humo, carga, pico y estrés en verde; resultados en `docs/informe/13-pruebas-carga.md`
 - **Pedido original:** «Saber cuántos postulantes aguanta Sinchi a la vez, sobre todo el sábado del examen.»
 
 ## 1. Contexto y problema
