@@ -1,7 +1,7 @@
 # Especificación: Caché de la web y del servidor
 
 - **Id:** `014-cache-hosting` · **Rama:** `feat/014-cache-hosting`
-- **Estado:** aprobada (SDD: escrita antes del código, 6 dic 2026)
+- **Estado:** implementada (spec 6 dic 2026; ajustada al planificar, ver §6)
 - **Pedido original:** «Que la app cargue rápido con datos móviles y que no se descargue lo mismo cada vez.»
 
 ## 1. Contexto y problema
@@ -31,17 +31,16 @@ datos móviles en Ayacucho, cada visita descarga de nuevo lo pesado.
 
 | Id | El sistema debe… |
 |---|---|
-| RF-014-1 | Archivos con versión o que casi no cambian (imágenes, fuentes, `canvaskit/`, `assets/`): `public, max-age=31536000, immutable` o al menos 30 días |
-| RF-014-2 | Puntos de entrada (`index.html`, `flutter_bootstrap.js`, `flutter_service_worker.js`, `version.json`, `manifest.json`): `no-cache` (se revalidan siempre) |
-| RF-014-3 | `main.dart.js`: caché corta con revalidación (`max-age=3600`) porque su nombre no cambia entre versiones |
-| RF-014-4 | Mantener las reglas existentes de `/examenes/**` y `/temas/**` |
-| RF-014-5 | Cachear en memoria la configuración de la academia en Functions por 60 s |
+| RF-014-1 | Imágenes, fuentes, audio y video (`png, jpg, jpeg, webp, gif, svg, ico, woff, woff2, ttf, otf, mp3, mp4`): `public, max-age=604800` (7 días) |
+| RF-014-2 | Código y puntos de entrada (`html, js, mjs, json, wasm, bin`, y las rutas sin extensión como `/app/`): `no-cache` — el navegador guarda la copia y pregunta con ETag; si no cambió recibe `304` sin volver a bajarla |
+| RF-014-3 | Mantener `/examenes/**` y `/temas/**` con 7 días y CORS abierto |
+| RF-014-4 | Cachear en memoria la configuración de la academia (`config/academia`) en Functions por 60 s por instancia |
 
 ## 4. Requisitos no funcionales
 
 | Id | Categoría | Requisito medible |
 |---|---|---|
-| RNF-014-1 | Rendimiento | En la segunda carga, más del 80 % de los bytes vienen de caché (medido con DevTools) |
+| RNF-014-1 | Rendimiento | En la segunda carga, más del 80 % de los bytes no se vuelven a bajar (caché o `304`; medido con DevTools) |
 | RNF-014-2 | Exactitud | Una versión nueva se ve a más tardar en la siguiente recarga |
 | RNF-014-3 | Verificable | Una prueba revisa `firebase.json` y falla si un punto de entrada queda con caché larga |
 
@@ -49,3 +48,21 @@ datos móviles en Ayacucho, cada visita descarga de nuevo lo pesado.
 
 - CDN externa (Cloudflare); Firebase Hosting ya sirve desde una CDN global.
 - Caché offline completa de Firestore en la web.
+
+## 6. Cambios al planificar
+
+- Se descartó `max-age` de un año con `immutable` para el código: Flutter no
+  pone huella en los nombres (`main.dart.js`, `AssetManifest.bin`), así que
+  una caché larga mostraría versiones viejas mezcladas. Se usa `no-cache` +
+  ETag: igual de rápido en bytes, nunca viejo.
+- Imágenes y fuentes: 7 días (no un año), porque `puma.webp` y otras no
+  cambian de nombre si se actualizan.
+
+## 7. Trazabilidad
+
+| Criterio | Código | Prueba |
+|---|---|---|
+| CA-1.1, CA-1.3, RF-014-1, RF-014-3 | `firebase.json` (`hosting.headers`) | `tool/test/cache_hosting.test.js` |
+| CA-1.2, RF-014-2, RNF-014-3 | `firebase.json` | `tool/test/cache_hosting.test.js` |
+| CA-2.1, RF-014-4 | `functions/src/comun/plan.js` | `functions/test/plan.test.js` |
+| RNF-014-1 | — | medición con DevTools (informe, cap. 11) |
