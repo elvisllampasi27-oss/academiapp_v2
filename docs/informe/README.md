@@ -12,8 +12,8 @@ repositorio. El informe final (criterio 15) une estos capítulos.
 | 5 | Pruebas unitarias e integración | [05](05-pruebas-unitarias-integracion.md) | 659 pruebas; cobertura 77,4 % en cada push (`tool/cobertura.js`) | ✅ |
 | 6 | Pruebas End to End | [06](06-pruebas-e2e.md) | `integration_test/`, `.github/workflows/e2e.yml` | ✅ |
 | 7 | Interfaz y experiencia de usuario | [07](07-interfaz-ux.md) | `docs/informe/capturas/` (26 capturas de la app y el panel) | ✅ |
-| 8 | Escalabilidad del frontend y backend | 08 (pendiente) | Hosting/CDN, Functions serverless | ⏳ |
-| 9 | Escalabilidad de la base de datos | 09 (pendiente) | Firestore, índices, ids con significado | ⏳ |
+| 8 | Escalabilidad del frontend y backend | [08](08-escalabilidad-front-back.md) | `functions/index.js` (0 → 10 instancias × 80), CDN, k6 hasta 200 alumnos | ✅ |
+| 9 | Escalabilidad de la base de datos | [09](09-escalabilidad-bd.md) | Documentos resumen (220 → 2 lecturas), ids con significado, `firestore.indexes.json` | ✅ |
 | 10 | Dominio, DNS y CDN | [10](10-dominio-dns-cdn.md) | `nslookup` y cabeceras (nodo CDN en Lima, HSTS); dominio propio en `specs/017` | ✅ |
 | 11 | Caché | [11](11-cache.md) | `specs/014`, `firebase.json`, `functions/src/comun/plan.js` | ✅ |
 | 12 | CI/CD | [12](12-ci-cd.md) | `.github/workflows/` (ci, e2e, cd, carga), `specs/013`, `docs/CD.md` | ✅ |
