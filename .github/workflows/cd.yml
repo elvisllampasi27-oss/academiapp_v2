@@ -1,0 +1,108 @@
+# Despliegue continuo (specs/013-despliegue-continuo).
+# Corre cuando el CI termina en verde sobre main, o a mano desde Actions.
+# Publica en sinchi-165c8: app (/app/), panel (/admin/), páginas, reglas,
+# índices y, si cambió functions/, las Cloud Functions.
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      funciones:
+        description: 'Desplegar también las Cloud Functions'
+        type: boolean
+        default: false
+
+# Nunca dos despliegues a la vez; el segundo espera.
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  desplegar:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: https://sinchi-165c8.web.app
+    env:
+      PROYECTO: sinchi-165c8
+      FUNCTIONS_DISCOVERY_TIMEOUT: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # El commit que pasó el CI, no uno posterior.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+
+      - name: ¿Cambiaron las funciones?
+        id: cambios
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "funciones=${{ inputs.funciones }}" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet HEAD~1 HEAD -- functions/; then
+            echo "funciones=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "funciones=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          cache: true
+      - run: flutter pub get
+      - name: Compilar la app del alumno (/app/)
+        run: flutter build web --release --base-href /app/ -o hosting/app
+      - name: Compilar el panel (/admin/)
+        run: flutter build web --release -t lib/main_admin.dart --base-href /admin/ -o hosting/admin
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix tool
+
+      - name: Credencial de Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SINCHI }}
+
+      # Las figuras de /examenes/, /temas/ y /video/ no están en git: se bajan
+      # del sitio publicado para que el despliegue no las borre (CA-1.6).
+      - name: Conservar figuras publicadas
+        run: node tool/conservar_hosting.js --sitio "$PROYECTO" --dir hosting
+
+      - run: npm install -g firebase-tools
+
+      - name: Desplegar Hosting, reglas e índices
+        run: >-
+          firebase deploy --project "$PROYECTO" --non-interactive
+          --only hosting,firestore:rules,firestore:indexes,storage
+
+      - name: Desplegar Cloud Functions
+        if: steps.cambios.outputs.funciones == 'true'
+        run: |
+          npm ci --prefix functions
+          firebase deploy --project "$PROYECTO" --non-interactive --only functions
+
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "## Despliegue a \`$PROYECTO\`"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Commit | \`$(git rev-parse --short HEAD)\` $(git log -1 --pretty=%s) |"
+            echo "| Hosting, reglas, índices, storage | ${{ job.status }} |"
+            echo "| Cloud Functions | ${{ steps.cambios.outputs.funciones == 'true' && 'desplegadas' || 'sin cambios, no se tocaron' }} |"
+            echo "| Sitio | https://$PROYECTO.web.app (/app/, /admin/) |"
+          } >> "$GITHUB_STEP_SUMMARY"

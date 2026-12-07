@@ -1,7 +1,7 @@
 # Especificación: Despliegue continuo (CD)
 
 - **Id:** `013-despliegue-continuo` · **Rama:** `feat/013-despliegue-continuo`
-- **Estado:** aprobada (SDD: escrita antes del código, 6 dic 2026)
+- **Estado:** implementada (spec 6 dic 2026; plan, tareas y código después)
 - **Pedido original:** «Que lo que se fusiona a main llegue solo a producción, sin desplegar a mano.»
 
 ## 1. Contexto y problema
@@ -25,6 +25,7 @@ panel, las reglas y las funciones, para no depender de mi PC.
 | CA-1.3 | cambió algo en `functions/` | se fusiona | también se despliegan las funciones |
 | CA-1.4 | no cambió `functions/` | se fusiona | las funciones no se tocan (más rápido y sin riesgo) |
 | CA-1.5 | el despliegue terminó | abro el resumen del workflow | veo qué se desplegó y la URL |
+| CA-1.6 | en producción hay figuras en `/examenes/`, `/temas/` o `/video/` que no están en git | el CD despliega Hosting | esas figuras siguen publicadas (no se borran) |
 
 ### HU-2 · Desplegar a mano si hace falta (P3)
 
@@ -40,6 +41,7 @@ panel, las reglas y las funciones, para no depender de mi PC.
 | RF-013-2 | Compilar con la misma versión de Flutter que el CI (3.47.7) |
 | RF-013-3 | Desplegar siempre a `sinchi-165c8`, explícito en el comando |
 | RF-013-4 | Detectar cambios en `functions/` para decidir si desplegarlas |
+| RF-013-5 | Antes de desplegar Hosting, descargar del sitio publicado los archivos de `/examenes/`, `/temas/` y `/video/` que no estén en la compilación |
 
 ## 4. Requisitos no funcionales
 
@@ -52,6 +54,10 @@ panel, las reglas y las funciones, para no depender de mi PC.
 
 ## 5. Casos límite
 
+- **Descubierto al planificar (6 dic):** `hosting/examenes/` y `hosting/temas/` están en
+  `.gitignore` (se generan en la PC con `tool/`). Un despliegue de Hosting reemplaza
+  el sitio entero, así que desde GitHub las borraría. Por eso se agregaron CA-1.6 y RF-013-5.
+
 - Dos merges seguidos: el segundo espera al primero.
 - Falla el despliegue de funciones: Hosting ya quedó publicado; el job queda en rojo y se ve en GitHub.
 
@@ -59,3 +65,12 @@ panel, las reglas y las funciones, para no depender de mi PC.
 
 - Entorno de *staging* separado (se anota como mejora).
 - Publicar la app de Android en Play Store.
+
+## 7. Trazabilidad
+
+| Criterio | Código | Prueba |
+|---|---|---|
+| CA-1.1–1.5, RF-013-1–4, RNF-013-4 | `.github/workflows/cd.yml` | ejecución del workflow en GitHub Actions (evidencia en el informe, cap. 12) |
+| CA-1.6, RF-013-5 | `tool/conservar_hosting.js` | `tool/test/conservar_hosting.test.js` |
+| CA-2.1 | `.github/workflows/cd.yml` (`workflow_dispatch`) | ejecución manual |
+| RNF-013-1/2 | secreto `FIREBASE_SERVICE_ACCOUNT_SINCHI`, roles en `docs/CD.md` | — |
