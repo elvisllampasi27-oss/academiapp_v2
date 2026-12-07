@@ -25,6 +25,6 @@
 
 ## Fase 4 · Ejecución (Elvis)
 
-- [ ] T011 Crear la cuenta de prueba en la app y los secretos `K6_CORREO` y `K6_CLAVE`
-- [ ] T012 Correr **humo**; si pasa, carga → pico → estrés
-- [ ] T013 Bajar los artefactos y llenar los números del capítulo 13
+- [x] T011 Crear la cuenta de prueba en la app y los secretos `K6_CORREO` y `K6_CLAVE`
+- [x] T012 Correr **humo**; si pasa, carga → pico → estrés
+- [x] T013 Bajar los artefactos y llenar los números del capítulo 13
