@@ -1,0 +1,9 @@
+{
+  "name": "sinchi-k6",
+  "private": true,
+  "description": "Pruebas de carga con k6 (spec 016). Node solo prueba la lógica de k6/lib.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

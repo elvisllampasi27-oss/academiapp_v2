@@ -1,0 +1,55 @@
+# Pruebas de carga con k6 (spec 016). Solo a mano: Actions → «Carga (k6)» →
+# Run workflow → escenario. Siempre primero «humo». Prueba contra producción.
+name: Carga (k6)
+
+on:
+  workflow_dispatch:
+    inputs:
+      escenario:
+        description: 'Escenario (empieza por humo)'
+        required: true
+        default: humo
+        type: choice
+        options: [humo, carga, pico, estres]
+
+permissions:
+  contents: read
+
+# Nunca dos pruebas de carga a la vez.
+concurrency:
+  group: carga-k6
+  cancel-in-progress: false
+
+jobs:
+  k6:
+    name: k6 · ${{ inputs.escenario }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pruebas de la lógica del script
+        run: npm test --prefix k6
+      - uses: grafana/setup-k6-action@v1
+      - name: k6 run ${{ inputs.escenario }}
+        env:
+          K6_CORREO: ${{ secrets.K6_CORREO }}
+          K6_CLAVE: ${{ secrets.K6_CLAVE }}
+          K6_WEB_DASHBOARD: 'true'
+          K6_WEB_DASHBOARD_EXPORT: k6/resultados/${{ inputs.escenario }}.html
+        run: k6 run k6/${{ inputs.escenario }}.js
+      - name: Resumen en la página de la ejecución
+        if: always()
+        run: cat k6/resultados/${{ inputs.escenario }}.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-k6-${{ inputs.escenario }}
+          path: |
+            k6/resultados/*.md
+            k6/resultados/*.json
+            k6/resultados/*.html
+          if-no-files-found: warn
