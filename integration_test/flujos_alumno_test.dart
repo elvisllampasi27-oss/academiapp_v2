@@ -169,7 +169,8 @@ void main() {
     // Su puesto en el ranking.
     await tocar(tester, find.text('Ver mi puesto en el ranking'));
     await esperar(tester, find.text('12 estudiantes lo dieron'));
-    expect(find.text('Ana Q.'), findsWidgets);
+    // Su propia fila va marcada como suya.
+    expect(find.text('Ana Q. (tú)'), findsWidgets);
     await capturar(binding, tester, 'e2e3_4_ranking');
 
     await cerrar(tester);
