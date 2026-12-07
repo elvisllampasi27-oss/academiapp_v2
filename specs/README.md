@@ -29,8 +29,8 @@ Reglas que todas cumplen: [`.specify/memory/constitution.md`](../.specify/memory
 | 012 | [Panel de administración](012-panel-administracion/spec.md) | retroactiva | Admin |
 | 013 | [Despliegue continuo (CD)](013-despliegue-continuo/spec.md) | implementada | Desarrollador |
 | 014 | [Caché de la web y del servidor](014-cache-hosting/spec.md) | implementada | Postulante |
-| 015 | [Pruebas de punta a punta](015-pruebas-e2e/spec.md) | aprobada | Desarrollador |
-| 016 | [Pruebas de carga con k6](016-pruebas-carga-k6/spec.md) | aprobada | Desarrollador |
+| 015 | [Pruebas de punta a punta](015-pruebas-e2e/spec.md) | implementada | Desarrollador |
+| 016 | [Pruebas de carga con k6](016-pruebas-carga-k6/spec.md) | implementada | Desarrollador |
 | 017 | [Dominio propio, DNS y CDN](017-dominio-dns-cdn/spec.md) | borrador | Postulante |
 
 ## Nueva funcionalidad

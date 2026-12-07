@@ -91,13 +91,14 @@ xychart-beta
    compilada).
 5. **No hubo revalidaciones (304)** porque Firebase Hosting entrega por
    defecto `max-age=3600` (1 hora) y ninguna prueba duró tanto: todo lo
-   guardado seguía fresco. Con la configuración del cap. 11 (`no-cache` en
-   HTML y JS) sí aparecerán, y se repetirá «carga» para comparar.
+   guardado seguía fresco. Al repetir «carga» con la caché configurada se
+   descubrió que Firebase Hosting no responde 304 con `no-cache`: la
+   comparación de las tres mediciones está en el cap. 11.
 
 **Qué se haría si crece:** subir `maxInstances` antes de abrir al público,
-`minInstances: 1` los sábados para evitar arranques en frío, y la
-configuración de caché del cap. 11 para que una versión nueva llegue al
-momento sin volver a descargar lo que no cambió.
+`minInstances: 1` los sábados para evitar arranques en frío, y mantener la
+caché del cap. 11 (lo pesado 1 hora en la CDN, lo liviano siempre
+revalidado).
 
 ## 13.6 Límites de la prueba
 
