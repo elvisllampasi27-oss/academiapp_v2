@@ -110,6 +110,11 @@ Future<void> capturar(
   String nombre,
 ) async {
   if (!_conCapturas) return;
+  // Un segundo para que terminen las entradas animadas (diálogos, fundidos):
+  // sin esto, «plan preparado» y «pausa» salían en negro.
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(_paso);
+  }
   try {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
