@@ -1,0 +1,53 @@
+# Pruebas de punta a punta (spec 015): la app real en Chrome, sin Firebase
+# (todo en memoria). Va aparte de ci.yml para no tocar el CI ni el CD.
+name: E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chrome:
+    name: Flujos del alumno en Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          cache: true
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          chrome-version: stable
+          install-chromedriver: true
+      - run: flutter pub get
+      - name: Iniciar chromedriver
+        run: |
+          "${{ steps.chrome.outputs.chromedriver-path }}" --port=4444 &
+          sleep 3
+      - name: Flujos E2E-1 a E2E-4
+        env:
+          CHROME_EXECUTABLE: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          flutter drive \
+            --driver=test_driver/integration_test.dart \
+            --target=integration_test/flujos_alumno_test.dart \
+            -d web-server \
+            --browser-name=chrome \
+            --browser-dimension=430,932 \
+            --dart-define=CAPTURAS=true
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-e2e
+          path: build/capturas_e2e/
+          if-no-files-found: warn
