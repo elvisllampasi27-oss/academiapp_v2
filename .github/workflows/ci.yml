@@ -25,7 +25,15 @@ jobs:
             exit 1
           }
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --coverage
+      # Tabla de cobertura por capa y módulo en el resumen del job (cap. 5).
+      # Falla si la cobertura total baja de 75 %.
+      - run: node tool/cobertura.js coverage/lcov.info --minimo 75
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-lcov
+          path: coverage/lcov.info
+          retention-days: 30
 
   node:
     runs-on: ubuntu-latest
