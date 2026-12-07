@@ -14,7 +14,7 @@ repositorio. El informe final (criterio 15) une estos capítulos.
 | 7 | Interfaz y experiencia de usuario | [07](07-interfaz-ux.md) | `docs/informe/capturas/` (26 capturas de la app y el panel) | ✅ |
 | 8 | Escalabilidad del frontend y backend | 08 (pendiente) | Hosting/CDN, Functions serverless | ⏳ |
 | 9 | Escalabilidad de la base de datos | 09 (pendiente) | Firestore, índices, ids con significado | ⏳ |
-| 10 | Dominio, DNS y CDN | 10 (pendiente) | `specs/017` | ⏳ |
+| 10 | Dominio, DNS y CDN | [10](10-dominio-dns-cdn.md) | `nslookup` y cabeceras (nodo CDN en Lima, HSTS); dominio propio en `specs/017` | ✅ |
 | 11 | Caché | [11](11-cache.md) | `specs/014`, `firebase.json`, `functions/src/comun/plan.js` | ✅ |
 | 12 | CI/CD | [12](12-ci-cd.md) | `.github/workflows/` (ci, e2e, cd, carga), `specs/013`, `docs/CD.md` | ✅ |
 | 13 | Pruebas de carga k6 | [13](13-pruebas-carga.md) | `k6/`, `.github/workflows/carga.yml` | ✅ |
